@@ -52,6 +52,13 @@ class MoneyFst(GraphFst):
 
         lira_suffix = pynini.string_file(get_abs_path("data/money/lira_suffix.tsv"))
         integer = pynutil.insert('integer_part: "') + cardinal.graph + pynutil.insert('"')
+        # with a minor part, "0,50 TL" is only "elli kuruş": no zero major path, so there is no tie for Sparrowhawk
+        # to break differently from pynini
+        nonzero_integer = (
+            pynutil.insert('integer_part: "')
+            + ((pynini.closure(NEMO_DIGIT | ".", 1) - "0") @ cardinal.graph)
+            + pynutil.insert('"')
+        )
 
         # minor unit as hundredths: "5" -> "elli", "05" -> "beş", "50" -> "elli"; "0" / "00" is not read
         minor_digits = (
@@ -68,7 +75,7 @@ class MoneyFst(GraphFst):
             mino = pynutil.insert(f' currency_min: "{minor}"')
             amount = pynini.union(
                 integer + pynini.closure(no_minor, 0, 1) + maj,
-                integer + maj + fractional + mino,
+                nonzero_integer + maj + fractional + mino,
                 pynutil.delete("0") + fractional + mino,
             )
             amount += pynutil.insert(" preserve_order: true")

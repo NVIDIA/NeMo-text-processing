@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst, convert_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SIGMA, GraphFst
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path, load_labels
 
 
@@ -28,7 +28,7 @@ class WhiteListFst(GraphFst):
     """
     Finite state transducer for classifying whitelist, e.g.
         "Dr." -> tokens { name: "doktor" }
-        "vb." -> tokens { name: "ve benzeri" }
+        "vb." -> tokens { name: "ve" } tokens { name: "benzeri" }
     This class has highest priority among all classifier grammars. Whitelisted tokens are defined and loaded from
     "data/whitelist.tsv".
 
@@ -52,5 +52,8 @@ class WhiteListFst(GraphFst):
         if input_file:
             graph = _get_whitelist_graph(input_case, input_file)
 
-        self.graph = convert_space(graph).optimize()
+        # A multi-word expansion becomes one name token per word ("vb." -> "ve", "benzeri"). Sparrowhawk prints a name
+        # token as it is, so a non-breaking space (convert_space) would stay in its output.
+        split_words = pynini.cdrewrite(pynini.cross(" ", '" } tokens { name: "'), "", "", NEMO_SIGMA)
+        self.graph = (graph @ split_words).optimize()
         self.fst = (pynutil.insert('name: "') + self.graph + pynutil.insert('"')).optimize()
