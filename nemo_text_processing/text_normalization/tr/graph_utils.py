@@ -13,35 +13,28 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SIGMA
+from nemo_text_processing.text_normalization.tr.inflection import MARK, get_suffix_rewrite
 
 TR_LOWER = pynini.union(*"abcçdefgğhıijklmnoöprsştuüvyzâîûqwx").optimize()
 TR_UPPER = pynini.union(*"ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX").optimize()
 TR_ALPHA = pynini.union(TR_LOWER, TR_UPPER).optimize()
-TR_VOWEL = pynini.union(*"aeıioöuüâîû").optimize()
 
 # Turkish separates a case or possessive suffix from a numeral with an apostrophe: "4'e", "2024'te", "10:30'da".
-APOSTROPHE = pynini.union("'", "’")
-SUFFIX = pynini.closure(TR_LOWER, 1).optimize()
-
-# "dört" is the only number word whose final consonant softens before a vowel: "4'e" -> "dörde", "4'ü" -> "dördü".
-SOFTEN_DORT = pynini.cdrewrite(pynini.cross("dört", "dörd"), "", TR_VOWEL, NEMO_SIGMA).optimize()
+APOSTROPHE = pynini.union("'", "’", "‘", "´")
+SUFFIX = pynini.closure(TR_ALPHA, 1).optimize()
 
 
 def attach_suffix(graph: "pynini.FstLike") -> "pynini.FstLike":
     """
-    Appends the suffix written after an apostrophe to the spoken form of a number, e.g.
-        "4'e" -> "dörde", "1990'da" -> "bin dokuz yüz doksanda", "3,5'e" -> "üç virgül beşe"
-
-    The written suffix already agrees with how the number is read (vowel harmony and voicing follow the spoken
-    number), so it is copied as written; only "dört" changes its final consonant.
+    Appends the suffix written after an apostrophe to the spoken form, rebuilt for its last word, e.g.
+        "4'e" -> "dörde", "1990'lı" -> "bin dokuz yüz doksanlı", "4'de" -> "dörtte", "100 TL'ye" -> "yüz liraya"
+    See inflection.py.
 
     Args:
-        graph: an fst whose output is the spoken form of a number
+        graph: an fst whose output is spoken words
 
     Returns:
         an fst that accepts the input of graph followed by an apostrophe and a suffix
     """
-    return ((graph + pynutil.delete(APOSTROPHE) + SUFFIX) @ SOFTEN_DORT).optimize()
+    return ((graph + pynini.cross(APOSTROPHE, MARK) + SUFFIX) @ get_suffix_rewrite()).optimize()

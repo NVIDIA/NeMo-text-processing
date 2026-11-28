@@ -15,9 +15,10 @@
 import pynini
 from pynini.lib import pynutil, rewrite
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_DIGIT, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
-from nemo_text_processing.text_normalization.tr.utils import get_abs_path, load_labels
+from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
 class DateFst(GraphFst):
@@ -60,6 +61,9 @@ class DateFst(GraphFst):
         year_digits = pynini.union("1", "2") + NEMO_DIGIT**3
         plain_year = (year_digits @ cardinal.graph).optimize()
         year = plain_year | attach_suffix(plain_year)
+        # "14.03.88": a two-digit year is read as written
+        short_year = (NEMO_DIGIT**2 @ cardinal.two_digits).optimize()
+        short_year |= attach_suffix(short_year)
 
         def field(name, graph, first=False):
             return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
@@ -68,28 +72,35 @@ class DateFst(GraphFst):
 
         numeric = []
         for sep in [".", "/", "-"]:
+            years = year | short_year if sep != "-" else year
             numeric.append(
                 field("day", day, first=True)
                 + pynutil.delete(sep)
                 + field("month", month)
                 + pynutil.delete(sep)
-                + field("year", year)
+                + field("year", years)
             )
         numeric = pynini.union(*numeric)
 
-        # ISO: the day and month come last in writing but first in speech
-        iso = []
+        # ISO: the day and month come last in writing but first in speech, so they are enumerated; a suffix written
+        # after the day goes on the year, the last word read ("2026-03-15'te" -> "... iki bin yirmi altıda")
+        iso_year = plain_year + pynutil.delete("-" + NEMO_DIGIT**2 + "-" + NEMO_DIGIT**2)
+        iso_year = (iso_year | attach_suffix(iso_year)).optimize()
+        # Each branch inserts its day and month and copies the input; one composition then reads the year.
+        branches = []
         for month_number, month_name in month_numbers:
             for day_value in day_values:
                 spoken_day = rewrite.top_rewrite(day_value, cardinal.graph)
-                iso.append(
-                    pynutil.insert(f'day: "{spoken_day}" month: "{month_name}"')
-                    + field("year", plain_year)
-                    + pynutil.delete(f"-{int(month_number):02d}-{int(day_value):02d}")
+                branches.append(
+                    pynutil.insert(f'day: "{spoken_day}" month: "{month_name}" year: "')
+                    + year_digits
+                    + f"-{int(month_number):02d}-{int(day_value):02d}"
+                    + pynini.closure(APOSTROPHE + SUFFIX, 0, 1)
                 )
-        iso = pynini.union(*iso)
+        read_year = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT)) + iso_year + pynutil.insert('"')
+        iso = pynini.compose(pynini.union(*branches).optimize(), read_year)
 
-        month_name = month_names | month_names + pynutil.delete(APOSTROPHE) + SUFFIX
+        month_name = month_names | attach_suffix(month_names)
         textual = (
             field("day", day, first=True)
             + pynutil.delete(NEMO_SPACE)
@@ -97,5 +108,15 @@ class DateFst(GraphFst):
             + pynini.closure(pynutil.delete(NEMO_SPACE) + field("year", year), 0, 1)
         )
 
-        self.graph = (numeric | iso | textual) + preserve
+        # month and year only, as on a card: "08/2028" -> "ağustos iki bin yirmi sekiz"; the month is written with two
+        # digits and the year is 19xx or 20xx, so that fractions such as "1/1000" are not taken for dates
+        two_digit_month = pynini.compose(NEMO_DIGIT**2, month)
+        modern_year = pynini.compose(pynini.union("19", "20") + NEMO_DIGIT**2, plain_year)
+        month_year = (
+            field("month", two_digit_month, first=True)
+            + pynutil.delete("/")
+            + field("year", modern_year | attach_suffix(modern_year))
+        )
+
+        self.graph = (numeric | iso | textual | month_year) + preserve
         self.fst = self.add_tokens(self.graph).optimize()

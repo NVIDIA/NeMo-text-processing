@@ -16,6 +16,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
 
 class TelephoneFst(GraphFst):
@@ -80,6 +81,8 @@ class TelephoneFst(GraphFst):
         # call centre numbers: "444 0 123"
         call_centre = group(3) + delete_sep + comma + group(1) + delete_sep + comma + group(3)
 
-        number_part = pynutil.insert('number_part: "') + (national | call_centre) + pynutil.insert('"')
+        # a suffix goes on the last group: "0532 123 45 67'den" -> "... altmış yediden"
+        numbers = national | call_centre
+        number_part = pynutil.insert('number_part: "') + (numbers | attach_suffix(numbers)) + pynutil.insert('"')
         self.graph = (number_part | international).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

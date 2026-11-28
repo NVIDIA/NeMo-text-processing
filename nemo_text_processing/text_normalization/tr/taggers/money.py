@@ -16,12 +16,12 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
-from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE
-from nemo_text_processing.text_normalization.tr.utils import get_abs_path, load_labels
+from nemo_text_processing.text_normalization.en.utils import load_labels
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
+from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 # Symbols that may also stand before the amount: "$100", "₺1.250,50"
 PREFIX_SYMBOLS = {"$", "€", "£", "₺"}
-LIRA_CODES = {"TL", "₺", "TRY"}
 
 
 class MoneyFst(GraphFst):
@@ -31,15 +31,17 @@ class MoneyFst(GraphFst):
             currency_min: "kuruş" preserve_order: true }
         "2450.75 TL" -> money { integer_part: "iki bin dört yüz elli" currency_maj: "lira" fractional_part: "yetmiş beş"
             currency_min: "kuruş" preserve_order: true }
-        "$100" -> money { integer_part: "yüz" currency_maj: "dolar" preserve_order: true }
         "0,50 TL" -> money { fractional_part: "elli" currency_min: "kuruş" preserve_order: true }
-        "100 TL'ye" -> money { integer_part: "yüz" currency_maj: "liraya" preserve_order: true }
+        "1.250,50 TL'ye" -> money { ... fractional_part: "elli" currency_min: "kuruşa" preserve_order: true }
+        "100 TL'dir" -> money { integer_part: "yüz" currency_maj: "liradır" preserve_order: true }
+        "$1,250.00" -> money { integer_part: "bin iki yüz elli" currency_maj: "dolar" preserve_order: true }
 
-    The minor unit is read as a number of hundredths: "1,5 TL" is "bir lira elli kuruş". A dot followed by one or two
-    digits is a decimal point ("2450.75 TL"); followed by three it groups thousands ("1.250 TL").
+    The minor unit is read as hundredths: "1,5 TL" is "bir lira elli kuruş". A dot followed by one or two digits is a
+    decimal point ("2450.75 TL"); followed by three it groups thousands ("1.250 TL"). A comma followed by three digits
+    groups thousands the English way ("10,000 TL"), since an amount has at most two minor digits.
 
-    A suffix written after "TL" follows how the letters are read ("TL'ye"), so it is re-harmonised for "lira"
-    ("liraya").
+    A suffix after the currency goes on the last word read (the minor unit if there is one) and is rebuilt for it,
+    since the writer chose it for the letters ("TL'ye" -> "liraya").
 
     Args:
         cardinal: CardinalFst
@@ -50,51 +52,73 @@ class MoneyFst(GraphFst):
     def __init__(self, cardinal: GraphFst, deterministic: bool = True):
         super().__init__(name="money", kind="classify", deterministic=deterministic)
 
-        lira_suffix = pynini.string_file(get_abs_path("data/money/lira_suffix.tsv"))
-        integer = pynutil.insert('integer_part: "') + cardinal.graph + pynutil.insert('"')
-        # with a minor part, "0,50 TL" is only "elli kuruş": no zero major path, so there is no tie for Sparrowhawk
-        # to break differently from pynini
-        nonzero_integer = (
-            pynutil.insert('integer_part: "')
-            + ((pynini.closure(NEMO_DIGIT | ".", 1) - "0") @ cardinal.graph)
-            + pynutil.insert('"')
-        )
+        def field(name, graph, first=False):
+            return pynutil.insert(("" if first else " ") + f"{name}: \"") + graph + pynutil.insert("\"")
+
+        def with_optional_suffix(graph):
+            return graph | attach_suffix(graph)
+
+        up_to_three = pynini.closure(NEMO_DIGIT, 1, 3) - pynini.union("0", "00", "000")
+        english_thousands = up_to_three + pynini.closure(pynutil.delete(",") + NEMO_DIGIT**3, 1)
+        nonzero = pynini.closure(NEMO_DIGIT | pynini.union(".", ","), 1) - "0"  # written amounts other than "0"
 
         # minor unit as hundredths: "5" -> "elli", "05" -> "beş", "50" -> "elli"; "0" / "00" is not read
         minor_digits = (
             pynini.union((NEMO_DIGIT - "0") + pynutil.insert("0"), NEMO_DIGIT**2 - "00") @ cardinal.two_digits
         ).optimize()
-        no_minor = pynutil.delete(pynini.union(",", ".") + pynini.union("0", "00"))
-        separator = pynutil.delete(pynini.union(",", "."))
+        zero_minor = pynini.union("0", "00")
+
+        # (integer reading, separator before the minor unit)
+        amounts = [
+            (cardinal.graph, pynini.union(",", ".")),
+            (english_thousands @ cardinal.graph, pynini.accep(".")),
+        ]
         optional_space = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
 
         graphs = []
-        for code, major, minor in load_labels(get_abs_path("data/money/currency.tsv")):
-            maj = pynutil.insert(f' currency_maj: "{major}"')
-            fractional = pynutil.insert(' fractional_part: "') + separator + minor_digits + pynutil.insert('"')
-            mino = pynutil.insert(f' currency_min: "{minor}"')
-            amount = pynini.union(
-                integer + pynini.closure(no_minor, 0, 1) + maj,
-                nonzero_integer + maj + fractional + mino,
-                pynutil.delete("0") + fractional + mino,
-            )
-            amount += pynutil.insert(" preserve_order: true")
+        currencies = load_labels(get_abs_path("data/money/currency.tsv"))
+        currencies += [[code.lower(), major, minor] for code, major, minor in currencies if code.lower() != code]
+        for code, major, minor in currencies:
             delete_code = pynutil.delete(code)
-            graphs.append(amount + optional_space + delete_code)
-            if code in PREFIX_SYMBOLS:
-                graphs.append(delete_code + optional_space + amount)
-            if code in LIRA_CODES:
-                inflected = (
-                    integer
-                    + pynini.closure(no_minor, 0, 1)
-                    + pynutil.insert(f' currency_maj: "{major}')
-                    + optional_space
-                    + delete_code
-                    + pynutil.delete(APOSTROPHE)
-                    + lira_suffix
-                    + pynutil.insert('" preserve_order: true')
-                )
-                graphs.append(inflected)
+            for integer, sep in amounts:
+                integer_part = field("integer_part", integer, first=True)
+                nonzero_part = field("integer_part", nonzero @ integer, first=True)
+                fractional = field("fractional_part", pynutil.delete(sep) + minor_digits)
+                fractional_first = field("fractional_part", pynutil.delete(sep) + minor_digits, first=True)
+                no_minor = pynini.closure(pynutil.delete(sep + zero_minor), 0, 1)
 
-        self.graph = pynini.union(*graphs).optimize()
+                after = optional_space + delete_code  # "100 TL"
+                major_only = (
+                    integer_part
+                    + no_minor
+                    + field("currency_maj", with_optional_suffix(after + pynutil.insert(major)))
+                )
+                with_minor = (
+                    nonzero_part
+                    + field("currency_maj", pynutil.insert(major))
+                    + fractional
+                    + field("currency_min", with_optional_suffix(after + pynutil.insert(minor)))
+                )
+                minor_only = (
+                    pynutil.delete("0")
+                    + fractional_first
+                    + field("currency_min", with_optional_suffix(after + pynutil.insert(minor)))
+                )
+                graphs += [major_only, with_minor, minor_only]
+
+                if code in PREFIX_SYMBOLS:  # "$100", "₺1.250,50"; a suffix follows the digits: "$100'e"
+                    before = delete_code + optional_space
+                    graphs += [
+                        before
+                        + integer_part
+                        + no_minor
+                        + field("currency_maj", with_optional_suffix(pynutil.insert(major))),
+                        before
+                        + nonzero_part
+                        + field("currency_maj", pynutil.insert(major))
+                        + fractional
+                        + field("currency_min", with_optional_suffix(pynutil.insert(minor))),
+                    ]
+
+        self.graph = (pynini.union(*graphs) + pynutil.insert(" preserve_order: true")).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

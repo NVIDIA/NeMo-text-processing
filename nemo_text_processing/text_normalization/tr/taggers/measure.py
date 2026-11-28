@@ -16,21 +16,22 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SPACE, GraphFst
-from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
 class MeasureFst(GraphFst):
     """
-    Finite state transducer for classifying measures, e.g.
+    Finite state transducer for classifying measures and percentages, e.g.
         "5 km" -> measure { cardinal { integer: "beş" } units: "kilometre" }
-        "2,5 kg" -> measure { decimal { integer_part: "iki" fractional_part: "beş" } units: "kilogram" }
-        "5 km'ye" -> measure { cardinal { integer: "beş" } units: "kilometreye" }
+        "5 kg'ye" -> measure { cardinal { integer: "beş" } units: "kilograma" }
         "%18" -> measure { units: "yüzde" cardinal { integer: "on sekiz" } preserve_order: true }
+        "%2,5" -> measure { units: "yüzde" decimal { integer_part: "iki buçuk" } preserve_order: true }
         "%14'ü" -> measure { units: "yüzde" cardinal { integer: "on dördü" } preserve_order: true }
+        "15%" -> measure { units: "yüzde" cardinal { integer: "on beş" } preserve_order: true }
 
     Turkish writes the percent sign before the number and reads it first ("yüzde on sekiz"); the English order
-    "15%" is read the same way. A suffix after a unit abbreviation follows the full word ("km'ye" -> "kilometreye").
+    "15%" is read the same way.
 
     Args:
         cardinal: CardinalFst
@@ -42,12 +43,10 @@ class MeasureFst(GraphFst):
     def __init__(self, cardinal: GraphFst, decimal: GraphFst, deterministic: bool = True):
         super().__init__(name="measure", kind="classify", deterministic=deterministic)
 
-        units = pynini.string_file(get_abs_path("data/measures/units.tsv"))
-        units |= units + pynutil.delete(APOSTROPHE) + SUFFIX
         optional_space = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
 
         def wrap_cardinal(graph):
-            return pynutil.insert('cardinal { integer: "') + graph + pynutil.insert('" }')
+            return pynutil.insert("cardinal { integer: \"") + graph + pynutil.insert("\" }")
 
         def wrap_decimal(graph):
             return pynutil.insert("decimal { ") + graph + pynutil.insert(" }")
@@ -57,12 +56,41 @@ class MeasureFst(GraphFst):
             decimal.final_graph_wo_negative
         )
 
-        unit_graph = number + optional_space + pynutil.insert(' units: "') + units + pynutil.insert('"')
-
-        percent = pynutil.insert('units: "yüzde" ')
+        percent = pynutil.insert("units: \"yüzde\" ")
         preserve = pynutil.insert(" preserve_order: true")
         percent_first = pynutil.delete("%") + optional_space + percent + number_with_suffix + preserve
         percent_last = percent + number + optional_space + pynutil.delete("%") + preserve
+
+        # "5 km", "2,5 kg", "5 km'ye" -> "beş kilometreye" (the suffix is rebuilt for the full word); "-3 °C"
+        units = pynini.string_file(get_abs_path("data/measures/units.tsv"))
+        units |= attach_suffix(units)
+        minus = pynini.closure(pynutil.insert("negative: ") + pynini.cross("-", "\"true\" "), 0, 1)
+        signed = (
+            pynutil.insert("cardinal { ")
+            + minus
+            + pynutil.insert("integer: \"")
+            + cardinal.graph
+            + pynutil.insert("\" }")
+        ) | wrap_decimal(decimal.final_graph)
+
+        def with_units(number_graph, unit_graph):
+            return number_graph + optional_space + pynutil.insert(" units: \"") + unit_graph + pynutil.insert("\"")
+
+        unit_graph = with_units(signed, units)
+
+        # dimensions: "30x20x10 cm" -> "otuz çarpı yirmi çarpı on santimetre"
+        times = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + pynini.cross(pynini.union("x", "×"), " çarpı ")
+        times += pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
+        dimensions = cardinal.graph + pynini.closure(times + cardinal.graph, 1, 2)
+        unit_graph |= with_units(wrap_cardinal(dimensions), units)
+
+        # speeds read "per hour first": "120 km/sa" -> "saatte yüz yirmi kilometre", "10 m/s" -> "saniyede on metre"
+        for written, per, unit in (("km/sa", "saatte", "kilometre"), ("km/saat", "saatte", "kilometre"),
+                                   ("m/s", "saniyede", "metre")):  # fmt: skip
+            speed_unit = pynini.cross(written, unit)
+            speed_unit |= attach_suffix(speed_unit)
+            per_number = wrap_cardinal(pynutil.insert(per + " ") + cardinal.graph)
+            unit_graph |= with_units(per_number, speed_unit)
 
         self.graph = (unit_graph | percent_first | percent_last).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

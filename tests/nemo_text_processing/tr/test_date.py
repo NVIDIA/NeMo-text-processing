@@ -21,10 +21,10 @@ from ..utils import CACHE_DIR, parse_test_case_file
 
 
 class TestDate:
-    normalizer_tr = Normalizer(input_case="cased", lang="tr", cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer_tr = Normalizer(input_case='cased', lang='tr', cache_dir=CACHE_DIR, overwrite_cache=False)
 
-    @parameterized.expand(parse_test_case_file("tr/data_text_normalization/test_cases_date.txt"))
-    @pytest.mark.run_only_on("CPU")
+    @parameterized.expand(parse_test_case_file('tr/data_text_normalization/test_cases_date.txt'))
+    @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit
     def test_norm(self, test_input, expected):
         pred = self.normalizer_tr.normalize(test_input, verbose=False)

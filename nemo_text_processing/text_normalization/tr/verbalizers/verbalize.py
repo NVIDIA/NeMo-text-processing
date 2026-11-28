@@ -44,12 +44,12 @@ class VerbalizeFst(GraphFst):
             cardinal.fst
             | decimal.fst
             | OrdinalFst(deterministic=deterministic).fst
-            | FractionFst(deterministic=deterministic).fst
             | MeasureFst(cardinal=cardinal, decimal=decimal, deterministic=deterministic).fst
             | MoneyFst(deterministic=deterministic).fst
             | DateFst(deterministic=deterministic).fst
             | TimeFst(deterministic=deterministic).fst
             | TelephoneFst(deterministic=deterministic).fst
+            | FractionFst(deterministic=deterministic).fst
             | WhiteListFst(deterministic=deterministic).fst
         )
         self.fst = graph

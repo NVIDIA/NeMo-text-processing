@@ -1,13 +1,25 @@
-5 km~beş kilometre
-5km~beş kilometre
-2,5 kg~iki virgül beş kilogram
-120 m²~yüz yirmi metrekare
-25 °C~yirmi beş santigrat derece
-5 km'ye~beş kilometreye
-30 dk~otuz dakika
 %18~yüzde on sekiz
 % 18~yüzde on sekiz
-%3,5~yüzde üç virgül beş
-%3.5~yüzde üç virgül beş
+%3,5~yüzde üç buçuk
+%3.5~yüzde üç buçuk
+%0,25~yüzde sıfır virgül yirmi beş
 %14'ü~yüzde on dördü
+%20'si~yüzde yirmisi
+%2,5'luk~yüzde iki buçukluk
 15%~yüzde on beş
+5 km~beş kilometre
+5km~beş kilometre
+2,5 kg~iki buçuk kilogram
+120 m²~yüz yirmi metrekare
+25 °C~yirmi beş santigrat derece
+30 dk~otuz dakika
+5 km'ye~beş kilometreye
+5 kg'ye~beş kilograma
+35 mm'dir~otuz beş milimetredir
+500 gr~beş yüz gram
+-3 °C~eksi üç santigrat derece
+30x20x10 cm~otuz çarpı yirmi çarpı on santimetre
+120 km/sa~saatte yüz yirmi kilometre
+50 km/sa'tir~saatte elli kilometredir
+6 GHz~altı gigahertz
+15 dk.~on beş dakika

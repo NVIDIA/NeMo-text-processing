@@ -46,5 +46,8 @@ class DecimalFst(GraphFst):
             + pynini.closure(NEMO_NOT_QUOTE, 1)
             + pynutil.delete('"')
         )
-        self.numbers = optional_sign + integer + delete_space + pynutil.insert(" virgül ") + fractional
+        # "iki buçuk" comes as an integer part alone
+        self.numbers = (
+            optional_sign + integer + pynini.closure(delete_space + pynutil.insert(" virgül ") + fractional, 0, 1)
+        )
         self.fst = self.delete_tokens(self.numbers).optimize()

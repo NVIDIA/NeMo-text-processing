@@ -72,7 +72,14 @@ class DecimalFst(GraphFst):
         comma = integer_part + pynutil.delete(",") + fractional_part(pynini.closure(NEMO_DIGIT, 1))
         dot = plain_integer_part + pynutil.delete(".") + fractional_part(dot_fraction_digits)
 
-        self.final_graph_wo_negative = (comma | pynutil.add_weight(dot, 0.01)).optimize()
+        # ",5" after a non-zero integer is "buçuk": "2,5" -> "iki buçuk", "%2,5'luk" -> "yüzde iki buçukluk"
+        nonzero = (pynini.closure(NEMO_DIGIT | ".", 1) - "0") @ cardinal.graph
+        half = (nonzero + pynutil.delete(pynini.union(",", ".") + "5") + pynutil.insert(" buçuk")).optimize()
+        half = pynutil.insert('integer_part: "') + (half | attach_suffix(half)) + pynutil.insert('"')
+
+        self.final_graph_wo_negative = (
+            half | pynutil.add_weight(comma, 0.01) | pynutil.add_weight(dot, 0.02)
+        ).optimize()
 
         optional_minus = pynini.closure(pynutil.insert("negative: ") + pynini.cross("-", '"true" '), 0, 1)
         self.final_graph = optional_minus + self.final_graph_wo_negative

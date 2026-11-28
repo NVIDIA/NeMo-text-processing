@@ -26,7 +26,6 @@ from nemo_text_processing.text_normalization.en.graph_utils import (
 class MeasureFst(GraphFst):
     """
     Finite state transducer for verbalizing measures, e.g.
-        measure { cardinal { integer: "beş" } units: "kilometre" } -> beş kilometre
         measure { units: "yüzde" cardinal { integer: "on sekiz" } preserve_order: true } -> yüzde on sekiz
 
     Args:

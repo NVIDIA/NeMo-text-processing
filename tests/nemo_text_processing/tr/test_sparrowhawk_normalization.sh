@@ -37,11 +37,6 @@ testTNDecimal() {
   runtest $input
 }
 
-testTNFraction() {
-  input=$PROJECT_DIR/tr/data_text_normalization/test_cases_fraction.txt
-  runtest $input
-}
-
 testTNMoney() {
   input=$PROJECT_DIR/tr/data_text_normalization/test_cases_money.txt
   runtest $input
@@ -49,6 +44,11 @@ testTNMoney() {
 
 testTNMeasure() {
   input=$PROJECT_DIR/tr/data_text_normalization/test_cases_measure.txt
+  runtest $input
+}
+
+testTNTelephone() {
+  input=$PROJECT_DIR/tr/data_text_normalization/test_cases_telephone.txt
   runtest $input
 }
 
@@ -62,11 +62,6 @@ testTNTime() {
   runtest $input
 }
 
-testTNTelephone() {
-  input=$PROJECT_DIR/tr/data_text_normalization/test_cases_telephone.txt
-  runtest $input
-}
-
 testTNWhitelist() {
   input=$PROJECT_DIR/tr/data_text_normalization/test_cases_whitelist.txt
   runtest $input
@@ -74,6 +69,16 @@ testTNWhitelist() {
 
 testTNWord() {
   input=$PROJECT_DIR/tr/data_text_normalization/test_cases_word.txt
+  runtest $input
+}
+
+testTNSentences() {
+  input=$PROJECT_DIR/tr/data_text_normalization/test_cases_sentences.txt
+  runtest $input
+}
+
+testTNFraction() {
+  input=$PROJECT_DIR/tr/data_text_normalization/test_cases_fraction.txt
   runtest $input
 }
 

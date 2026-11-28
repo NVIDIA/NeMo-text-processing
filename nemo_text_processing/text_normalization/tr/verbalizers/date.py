@@ -48,4 +48,5 @@ class DateFst(GraphFst):
 
         space = delete_space + pynutil.insert(" ")
         graph = field("day") + space + field("month") + pynini.closure(space + field("year"), 0, 1)
+        graph |= field("month") + space + field("year")
         self.fst = self.delete_tokens(graph + delete_preserve_order).optimize()

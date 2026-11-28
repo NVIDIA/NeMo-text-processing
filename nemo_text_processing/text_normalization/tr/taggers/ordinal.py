@@ -23,6 +23,16 @@ from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 WRITTEN_ENDINGS = pynini.union("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü")
 
 
+def to_roman(number: int) -> str:
+    """1 -> "I", 14 -> "XIV", 100 -> "C"."""
+    out = ""
+    for value, letters in ((100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV")):
+        while number >= value:
+            out += letters
+            number -= value
+    return out + "I" * number
+
+
 class OrdinalFst(GraphFst):
     """
     Finite state transducer for classifying ordinals, e.g.
@@ -55,3 +65,10 @@ class OrdinalFst(GraphFst):
 
         self.fst = self.add_tokens(pynutil.insert('integer: "') + written + pynutil.insert('"')).optimize()
         self.fst_dot = self.add_tokens(pynutil.insert('integer: "') + dotted + pynutil.insert('"')).optimize()
+
+        # Roman numerals with a dot are ordinals: "XX. yüzyıl", "II. Mehmet", "XVI. Louis". Single letters other
+        # than I, V and X are left alone, so that initials ("Lyndon B. Johnson", "C. Fernandez") stay names.
+        romans = [(to_roman(n), str(n)) for n in range(1, 101)]
+        romans = [(r, n) for r, n in romans if len(r) > 1 or r in ("I", "V", "X")]
+        roman = (pynini.string_map(romans) @ self.graph) + pynutil.delete(".")
+        self.fst_roman_dot = self.add_tokens(pynutil.insert('integer: "') + roman + pynutil.insert('"')).optimize()

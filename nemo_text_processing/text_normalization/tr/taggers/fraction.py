@@ -16,8 +16,9 @@ import pynini
 from pynini.lib import pynutil, rewrite
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SIGMA, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
-from nemo_text_processing.text_normalization.tr.utils import get_abs_path, load_labels
+from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 # Denominators read the Turkish way, denominator first in the locative: "3/4" -> "dörtte üç"
 NAMED_DENOMINATORS = list(range(2, 101)) + [1000]

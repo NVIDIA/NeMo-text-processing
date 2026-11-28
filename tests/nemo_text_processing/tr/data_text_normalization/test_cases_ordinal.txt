@@ -10,3 +10,4 @@
 1000'inci~bininci
 3. taksit~üçüncü taksit
 1. ve 2. sırada~birinci ve ikinci sırada
+1., 2. ve 3. taksit~birinci , ikinci ve üçüncü taksit

@@ -8,7 +8,18 @@
 100,00 TL~yüz lira
 100 TL'ye~yüz liraya
 50 TL'lik~elli liralık
+100 TL'dir~yüz liradır
+10 TL'si~on lirası
+50 TL'ydi~elli liraydı
+1.250,50 TL'ye~bin iki yüz elli lira elli kuruşa
+12.450,75 TL'dir~on iki bin dört yüz elli lira yetmiş beş kuruştur
+0,50 TL'ye~elli kuruşa
+10,000 TL~on bin lira
+$1,250.00~bin iki yüz elli dolar
+1,000.50 USD~bin dolar elli sent
+100 tl~yüz lira
 $100~yüz dolar
-25 €~yirmi beş avro
+$100'e~yüz dolara
+25 €~yirmi beş euro
 10,50 USD~on dolar elli sent
 £5~beş sterlin

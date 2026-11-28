@@ -16,7 +16,9 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SIGMA, GraphFst
-from nemo_text_processing.text_normalization.tr.utils import get_abs_path, load_labels
+from nemo_text_processing.text_normalization.en.utils import load_labels
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
+from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
 def turkish_lower(text: str) -> str:
@@ -51,6 +53,14 @@ class WhiteListFst(GraphFst):
         graph = _get_whitelist_graph(input_case, get_abs_path("data/whitelist.tsv"))
         if input_file:
             graph = _get_whitelist_graph(input_case, input_file)
+
+        # a currency code on its own, after a scale word: "3,7 milyar TL'ye" -> "... milyar liraya"
+        codes = [
+            (code, major) for code, major, _ in load_labels(get_abs_path("data/money/currency.tsv")) if code.isalpha()
+        ]
+        codes += [(code.lower(), major) for code, major in codes]
+        currency = pynini.string_map(codes)
+        graph |= currency | attach_suffix(currency)
 
         # A multi-word expansion becomes one name token per word ("vb." -> "ve", "benzeri"). Sparrowhawk prints a name
         # token as it is, so a non-breaking space (convert_space) would stay in its output.

@@ -42,11 +42,12 @@ class TimeFst(GraphFst):
     def __init__(self, cardinal: GraphFst, deterministic: bool = True):
         super().__init__(name="time", kind="classify", deterministic=deterministic)
 
-        hour_values = pynini.union(*[str(h) for h in range(0, 24)])
+        hour_values = pynini.union(*[str(h) for h in range(0, 25)])
         hours_padded = pynini.union(*[f"0{h}" for h in range(0, 10)])
         to_words = pynini.closure(pynutil.delete("0"), 0, 1) + cardinal.graph
         hours = ((hour_values | hours_padded) @ to_words).optimize()
         hours_leading_zero = (hours_padded @ to_words).optimize()
+        zero_hour = pynini.union("0", "00")
 
         # "01".."59": "05" -> "sıfır beş", "30" -> "otuz"; "00" is handled by the callers
         minutes = pynini.union(
@@ -59,24 +60,37 @@ class TimeFst(GraphFst):
 
         def build(hour_graph, sep, with_suffix):
             suffix = attach_suffix if with_suffix else (lambda g: g)
+            no_seconds = pynini.closure(pynutil.delete(sep + "00"), 0, 1) if sep == ":" else pynini.accep("")
             with_minutes = (
-                field("hours", hour_graph, first=True) + pynutil.delete(sep) + field("minutes", suffix(minutes))
-            )
-            full_hour = field("hours", suffix(hour_graph + pynutil.delete(sep + "00")), first=True)
-            with_seconds = (
                 field("hours", hour_graph, first=True)
                 + pynutil.delete(sep)
-                + field("minutes", minutes | pynini.cross("00", "sıfır"))
-                + pynutil.delete(sep)
-                + field("seconds", suffix(minutes | pynini.cross("00", "sıfır")))
+                + field("minutes", suffix(minutes + no_seconds))
             )
+            # "10:00" -> "on", "24:00'te" -> "yirmi dörtte"; midnight is "sıfır sıfır"
+            full = pynini.difference(pynini.project(hour_graph, "input"), zero_hour) @ hour_graph
+            midnight = pynini.cross(zero_hour, "sıfır sıfır")
+            full_hour = field("hours", suffix((full | midnight) + pynutil.delete(sep + "00") + no_seconds), first=True)
             graphs = [with_minutes, full_hour]
             if sep == ":":
+                with_seconds = (
+                    field("hours", hour_graph, first=True)
+                    + pynutil.delete(sep)
+                    + field("minutes", minutes | pynini.cross("00", "sıfır"))
+                    + pynutil.delete(sep)
+                    + field("seconds", suffix(minutes))
+                )
                 graphs.append(with_seconds)
             return pynini.union(*graphs)
 
         colon = build(hours, ":", False) | build(hours, ":", True)
         dot = build(hours, ".", True) | build(hours_leading_zero, ".", False)
+        # a full hour with a dot ("akşam 19.00") is a time; a decimal is not written with ".00"
+        dot |= pynini.compose(pynini.closure(NEMO_DIGIT, 1, 2) + ".00", build(hours, ".", False))
+
+        # without a suffix or a leading zero, "17.30" is a time only in context ("saat 17.30", "09.00-17.30");
+        # tokenize_and_classify uses these
+        self.colon = build(hours, ":", False).optimize()
+        self.dot_in_context = build(hours, ".", False).optimize()
 
         self.graph = (colon | dot).optimize()
         self.fst = self.add_tokens(self.graph).optimize()
