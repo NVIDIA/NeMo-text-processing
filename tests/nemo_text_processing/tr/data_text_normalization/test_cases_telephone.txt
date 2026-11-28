@@ -1,0 +1,8 @@
+0532 123 45 67~sıfır beş yüz otuz iki, yüz yirmi üç, kırk beş, altmış yedi
+0850-222-23-35~sıfır sekiz yüz elli, iki yüz yirmi iki, yirmi üç, otuz beş
+0212 555 04 33~sıfır iki yüz on iki, beş yüz elli beş, sıfır dört, otuz üç
+(0212) 555 44 33~sıfır iki yüz on iki, beş yüz elli beş, kırk dört, otuz üç
+05321234567~sıfır beş yüz otuz iki, yüz yirmi üç, kırk beş, altmış yedi
++90 532 123 45 67~artı doksan, beş yüz otuz iki, yüz yirmi üç, kırk beş, altmış yedi
++905321234567~artı doksan, beş yüz otuz iki, yüz yirmi üç, kırk beş, altmış yedi
+444 0 123~dört yüz kırk dört, sıfır, yüz yirmi üç

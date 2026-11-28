@@ -1,0 +1,13 @@
+5 km~beş kilometre
+5km~beş kilometre
+2,5 kg~iki virgül beş kilogram
+120 m²~yüz yirmi metrekare
+25 °C~yirmi beş santigrat derece
+5 km'ye~beş kilometreye
+30 dk~otuz dakika
+%18~yüzde on sekiz
+% 18~yüzde on sekiz
+%3,5~yüzde üç virgül beş
+%3.5~yüzde üç virgül beş
+%14'ü~yüzde on dördü
+15%~yüzde on beş

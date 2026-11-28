@@ -1,0 +1,10 @@
+3,5~üç virgül beş
+0,25~sıfır virgül yirmi beş
+3,05~üç virgül sıfır beş
+3,50~üç virgül elli
+1.250,75~bin iki yüz elli virgül yetmiş beş
+-0,5~eksi sıfır virgül beş
+3.5~üç virgül beş
+3,5'e~üç virgül beşe
+3,4'ü~üç virgül dördü
+1,5 milyon~bir virgül beş milyon

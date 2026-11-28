@@ -1,0 +1,26 @@
+1~bir
+10~on
+11~on bir
+45~kırk beş
+100~yüz
+101~yüz bir
+999~dokuz yüz doksan dokuz
+1000~bin
+1001~bin bir
+1250~bin iki yüz elli
+2000~iki bin
+11000~on bir bin
+100000~yüz bin
+1000000~bir milyon
+1.250.000~bir milyon iki yüz elli bin
+2.000.000.000~iki milyar
+123456789012~yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki
+-5~eksi beş
+4'e~dörde
+4'ü~dördü
+2024'te~iki bin yirmi dörtte
+1990'lı~bin dokuz yüz doksanlı
+100'den~yüzden
+6'ya~altıya
+0532~sıfır beş üç iki
+004512~sıfır sıfır dört beş bir iki

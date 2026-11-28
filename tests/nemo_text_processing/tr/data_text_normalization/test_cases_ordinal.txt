@@ -1,0 +1,12 @@
+1'inci~birinci
+2'nci~ikinci
+3'üncü~üçüncü
+4üncü~dördüncü
+6'ncı~altıncı
+9'uncu~dokuzuncu
+21'inci~yirmi birinci
+40'ıncı~kırkıncı
+100'üncü~yüzüncü
+1000'inci~bininci
+3. taksit~üçüncü taksit
+1. ve 2. sırada~birinci ve ikinci sırada
