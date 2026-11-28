@@ -207,9 +207,10 @@ class ClassifyFst(GraphFst):
 
         # ranges
         time_any = tok(self.time.fst, 1.09) | tok(time_in_context, 1.09)
+        # four-digit numbers on both sides: years ("1914-1918"), also before Christ ("MÖ 3000-1200")
         year = self.cardinal.add_tokens(
             pynutil.insert("integer: \"")
-            + ((pynini.union("1", "2") + NEMO_DIGIT**3) @ self.cardinal.graph)
+            + (((NEMO_DIGIT - "0") + NEMO_DIGIT**3) @ self.cardinal.graph)
             + pynutil.insert("\"")
         )
         cardinal, decimal, measure = (
@@ -225,7 +226,10 @@ class ClassifyFst(GraphFst):
             | decimal + dash + ile + (decimal | cardinal)
             | cardinal + dash + ile + decimal
             | cardinal + dash + ile + tok(self.date.fst, 1.09)  # "23-25 Aralık"
+            | tok(self.date.fst, 1.09) + dash + ile + tok(self.date.fst, 1.09)  # "12 Nisan - 30 Haziran 2024"
         )
+        # "saatte 330 km/sa": the text already says "saatte"
+        ranges |= words(["saatte", "Saatte"]) + space + tok(self.measure.fst_speed_after_per_word, 1.0)
         # small numbers: "3-5 iş günü" is a range (a < b), "11-9" and "6-6'ya" are scores (a >= b)
         written_suffix = pynini.closure(APOSTROPHE + pynini.closure(TR_ALPHA, 1), 0, 1)
         less, not_less = number_pairs()
@@ -276,6 +280,9 @@ def number_pairs():
         return (NEMO_DIGIT - "0") + digits(n - 1)
 
     less, more, equal = [], [], []
+    # zero on either side is a score: "3-0", "2-0'lık", "0-3 yenildi", "0-0"
+    more.append(pynini.union("0") + separator + pynini.union(*[number(n) for n in range(1, 4)], "0"))
+    more.append(pynini.union(*[number(n) for n in range(1, 4)]) + separator + "0")
     for na in range(1, 4):
         for nb in range(1, 4):
             if na < nb:

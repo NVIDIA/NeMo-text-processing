@@ -80,6 +80,8 @@ class TelephoneFst(GraphFst):
         )
         # call centre numbers: "444 0 123"
         call_centre = group(3) + delete_sep + comma + group(1) + delete_sep + comma + group(3)
+        # with an area code: "0212 444 0 123"
+        call_centre |= area + delete_sep + comma + call_centre
 
         # a suffix goes on the last group: "0532 123 45 67'den" -> "... altmış yediden"
         numbers = national | call_centre

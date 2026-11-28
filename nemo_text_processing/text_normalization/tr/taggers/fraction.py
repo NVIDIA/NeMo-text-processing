@@ -54,21 +54,24 @@ class FractionFst(GraphFst):
         named = []
         for denominator in NAMED_DENOMINATORS:
             spoken = rewrite.top_rewrite(str(denominator), to_locative)
+            # only proper fractions: "140/90" (a blood pressure) is not "doksanda yüz kırk" but "yüz kırk bölü doksan"
+            proper = pynini.union(*[str(n) for n in range(1, min(denominator, 1000))]) @ numerator
             # a suffix goes on the numerator, the last word read: "3/4'ü" -> "dörtte üçü"
-            body = numerator + pynutil.delete(f"/{denominator}")
+            body = proper + pynutil.delete(f"/{denominator}")
             named.append(
                 pynutil.insert(f'denominator: "{spoken}" numerator: "')
                 + (body | attach_suffix(body))
                 + pynutil.insert('" preserve_order: true')
             )
         named = pynini.union(*named)
+        symbols = []
         for symbol, num, den in load_labels(get_abs_path("data/fractions/fraction_symbols.tsv")):
             spoken_den = rewrite.top_rewrite(den, to_locative)
             spoken_num = rewrite.top_rewrite(num, cardinal.graph)
-            named |= pynini.cross(
-                symbol,
-                f'denominator: "{spoken_den}" numerator: "{spoken_num}" preserve_order: true',
+            symbols.append(
+                pynini.cross(symbol, f'denominator: "{spoken_den}" numerator: "{spoken_num}" preserve_order: true')
             )
+        symbols = pynini.union(*symbols)
 
         other = (
             pynutil.insert('numerator: "')
@@ -78,9 +81,11 @@ class FractionFst(GraphFst):
             + pynutil.insert('"')
         )
 
-        fraction = named | pynutil.add_weight(other, 0.1)
+        fraction = named | symbols | pynutil.add_weight(other, 0.1)
         integer_part = pynutil.insert('integer_part: "') + plain_number + pynutil.insert('" ')
-        mixed = integer_part + pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + named
+        # "2 1/2" needs the space ("140/90" is not "1" and "40/90"); "2½" does not
+        mixed = integer_part + pynutil.delete(NEMO_SPACE) + named
+        mixed |= integer_part + pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + symbols
 
         self.graph = (fraction | mixed).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

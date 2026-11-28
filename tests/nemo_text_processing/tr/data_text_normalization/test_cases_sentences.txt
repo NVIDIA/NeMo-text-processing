@@ -29,3 +29,15 @@ Görüntü oranı 3:2 olarak belirlendi.~Görüntü oranı üçe iki olarak beli
 Python 3.12.1 sürümü yayımlandı.~Python üç nokta on iki nokta bir sürümü yayımlandı.
 Şirketin karı 3,7 milyar TL'ye ulaştı.~Şirketin karı üç virgül yedi milyar liraya ulaştı.
 Tahminlere göre 1.sırada yer alan takım.~Tahminlere göre birinci sırada yer alan takım.
+Cihaz 802.11g ile uyumlu.~Cihaz 802.11g ile uyumlu.
+Tansiyon 140/90 mmHg üzerinde.~Tansiyon yüz kırk bölü doksan milimetre cıva üzerinde.
+Bizi 0212 444 0 123 numarasından arayın.~Bizi sıfır iki yüz on iki, dört yüz kırk dört, sıfır, yüz yirmi üç numarasından arayın.
+Takım 2-0'lık skorla turladı.~Takım iki sıfırlık skorla turladı.
+Sırbistan'a 0-3 yenildi.~Sırbistan'a sıfır üç yenildi.
+Sergi 12 Nisan - 30 Haziran 2024 tarihleri arasında açık.~Sergi on iki nisan ile otuz haziran iki bin yirmi dört tarihleri arasında açık.
+Eserler MÖ 3000-1200 yıllarına ait.~Eserler MÖ üç bin ile bin iki yüz yıllarına ait.
+Araç saatte 330 km/sa hıza ulaştı.~Araç saatte üç yüz otuz kilometre hıza ulaştı.
+Porsiyonda 320 kcal var.~Porsiyonda üç yüz yirmi kilokalori var.
+Paket 500 g geldi.~Paket beş yüz gram geldi.
+Paket 2,5kg geldi.~Paket iki buçuk kilogram geldi.
+Şirket 5G altyapısına yatırım yaptı.~Şirket 5G altyapısına yatırım yaptı.

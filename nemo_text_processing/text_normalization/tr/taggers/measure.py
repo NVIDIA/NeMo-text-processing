@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
@@ -76,7 +76,18 @@ class MeasureFst(GraphFst):
         def with_units(number_graph, unit_graph):
             return number_graph + optional_space + pynutil.insert(" units: \"") + unit_graph + pynutil.insert("\"")
 
-        unit_graph = with_units(signed, units)
+        # A unit written without a space must have two or more letters and follow a number without a dot ("5km",
+        # "2,5kg"): a single letter right after a number is too often part of a name ("802.11g", "5G", "M3").
+        space = pynutil.delete(NEMO_SPACE)
+        no_dot = pynini.closure(pynini.difference(NEMO_CHAR, "."))
+        long_written = pynini.closure(NEMO_CHAR, 2) - pynini.union("m²", "m³", "m2", "m3")
+        long_units = pynini.compose(long_written, units)
+        unit_graph = signed + space + pynutil.insert(" units: \"") + units + pynutil.insert("\"")
+        unit_graph |= pynini.compose(no_dot, signed) + pynutil.insert(" units: \"") + long_units + pynutil.insert("\"")
+
+        # "140/90 mmHg" -> "yüz kırk bölü doksan milimetre cıva"
+        plain = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph
+        unit_graph |= with_units(wrap_cardinal(plain + pynini.cross("/", " bölü ") + plain), units)
 
         # dimensions: "30x20x10 cm" -> "otuz çarpı yirmi çarpı on santimetre"
         times = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + pynini.cross(pynini.union("x", "×"), " çarpı ")
@@ -85,12 +96,16 @@ class MeasureFst(GraphFst):
         unit_graph |= with_units(wrap_cardinal(dimensions), units)
 
         # speeds read "per hour first": "120 km/sa" -> "saatte yüz yirmi kilometre", "10 m/s" -> "saniyede on metre"
+        after_per_word = []  # for "saatte 330 km/sa", where the text already says "saatte"
         for written, per, unit in (("km/sa", "saatte", "kilometre"), ("km/saat", "saatte", "kilometre"),
                                    ("m/s", "saniyede", "metre")):  # fmt: skip
             speed_unit = pynini.cross(written, unit)
             speed_unit |= attach_suffix(speed_unit)
             per_number = wrap_cardinal(pynutil.insert(per + " ") + cardinal.graph)
             unit_graph |= with_units(per_number, speed_unit)
+            if per == "saatte":
+                after_per_word.append(with_units(wrap_cardinal(cardinal.graph), speed_unit))
+        self.fst_speed_after_per_word = self.add_tokens(pynini.union(*after_per_word)).optimize()
 
         self.graph = (unit_graph | percent_first | percent_last).optimize()
         self.fst = self.add_tokens(self.graph).optimize()
