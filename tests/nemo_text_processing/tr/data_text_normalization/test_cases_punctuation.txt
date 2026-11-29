@@ -1,0 +1,3 @@
+"Ben bu yarışta 1. oldum" dedi.~" Ben bu yarışta birinci oldum " dedi.
+O "evet" dedi.~O " evet " dedi.
+"Borcunuz 100 TL" dedi.~" Borcunuz yüz lira " dedi.

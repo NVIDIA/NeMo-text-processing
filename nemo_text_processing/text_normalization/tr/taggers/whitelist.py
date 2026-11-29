@@ -29,7 +29,7 @@ class WhiteListFst(GraphFst):
     """
     Finite state transducer for classifying whitelist, e.g.
         "Dr." -> tokens { name: "doktor" }
-        "vb." -> tokens { name: "ve" } tokens { name: "benzeri" }
+        "vb." -> tokens { name: "ve benzeri" }
     This class has highest priority among all classifier grammars. Whitelisted tokens are defined and loaded from
     "data/whitelist.tsv".
 

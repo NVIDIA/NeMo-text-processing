@@ -44,8 +44,8 @@ class OrdinalFst(GraphFst):
     ("bir" -> "birinci", "üç" -> "üçüncü", "altı" -> "altıncı").
 
     A number followed by a dot is an ordinal only before a word ("5. sırada" -> "beşinci sırada"); at the end of a
-    sentence it is a number and a full stop. self.fst_dot is therefore kept apart and used by ClassifyFst only in
-    front of a lower-case word.
+    sentence it is a number and a full stop. self.fst_dot is therefore kept apart and used by ContextFst only in
+    front of a lower-case word or a known noun.
 
     Args:
         cardinal: CardinalFst

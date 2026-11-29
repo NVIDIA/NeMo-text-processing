@@ -30,5 +30,7 @@ class WordFst(GraphFst):
 
     def __init__(self, deterministic: bool = True):
         super().__init__(name="word", kind="classify", deterministic=deterministic)
-        self.graph = pynini.closure(NEMO_NOT_SPACE, 1).optimize()
+        # a double quote cannot appear in a name token's value (Sparrowhawk fails to parse it), so it is left to
+        # PunctuationFst: '"Ben' -> a punctuation token and a word
+        self.graph = pynini.closure(pynini.difference(NEMO_NOT_SPACE, '"'), 1).optimize()
         self.fst = (pynutil.insert('name: "') + self.graph + pynutil.insert('"')).optimize()

@@ -3,3 +3,5 @@ tutar 100. sonra ödeme yapın.~tutar yüz . sonra ödeme yapın.
 kredinizin 3. taksiti ödendi.~kredinizin üçüncü taksiti ödendi.
 faiz %2,5 oldu.~faiz yüzde iki buçuk oldu.
 toplantı 14:30'da.~toplantı on dört otuzda .
+paket 5 gb geldi.~paket beş gigabayt geldi.
+1. dünya savaşı başladı.~birinci dünya savaşı başladı.

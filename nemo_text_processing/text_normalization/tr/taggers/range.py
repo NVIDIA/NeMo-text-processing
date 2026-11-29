@@ -62,10 +62,10 @@ def number_pairs():
 class RangeFst(GraphFst):
     """
     Finite state transducer for ranges, scores and dimensions, read with the composed taggers and verbalizers of the
-    classes on both sides and emitted as name tokens, e.g.
-        "3-5 iş günü" -> tokens { name: "üç" } tokens { name: "ile" } tokens { name: "beş" } ...
-        "09.00-17.30" -> ... "dokuz ile on yedi otuz"
-        "1914-1918", "MÖ 3000-1200" -> ... "bin dokuz yüz on dört ile bin dokuz yüz on sekiz"
+    classes on both sides and emitted as a name token, e.g.
+        "3-5 iş günü" -> tokens { name: "üç ile beş" } ...
+        "09.00-17.30" -> "dokuz ile on yedi otuz"
+        "1914-1918", "MÖ 3000-1200" -> "bin dokuz yüz on dört ile bin dokuz yüz on sekiz"
         "23-25 Aralık", "12 Nisan - 30 Haziran 2024"
         "36,5-37,2 °C" -> "otuz altı buçuk ile otuz yedi virgül iki santigrat derece" (the unit is read once)
         "%10-20", "10-20%" -> "yüzde on ile yirmi" (the English order only for small numbers)

@@ -45,3 +45,10 @@ Please try again later.~Please try again later.
 Faiz 1.25'lik oranla hesaplandı.~Faiz bir virgül yirmi beşlik oranla hesaplandı.
 Oran 7/365 olarak hesaplandı.~Oran yedi bölü üç yüz altmış beş olarak hesaplandı.
 Kampanya 10-20% indirim sunuyor.~Kampanya yüzde on ile yirmi indirim sunuyor.
+Saat 09.00-17.30 arası açığız.~Saat dokuz ile on yedi otuz arası açığız.
+Parça numarası 12-34-56.~Parça numarası on iki, otuz dört, elli altı .
+Ürün kodu 12-34-56.~Ürün kodu bir iki, üç dört, beş altı .
+Şifreniz 1234-5678 olarak belirlendi.~Şifreniz bir iki üç dört, beş altı yedi sekiz olarak belirlendi.
+Doğrulama kodunuz: 482913.~Doğrulama kodunuz: dört sekiz iki dokuz bir üç .
+1. Dünya Savaşı 1914'te başladı.~birinci Dünya Savaşı bin dokuz yüz on dörtte başladı.
+Takım 1. Lig'de oynuyor.~Takım birinci Lig'de oynuyor.

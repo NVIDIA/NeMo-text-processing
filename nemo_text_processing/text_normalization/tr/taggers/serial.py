@@ -21,12 +21,14 @@ from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
 class SerialFst(GraphFst):
     """
-    Finite state transducer for numbers joined by symbols that are read as words, emitted as name tokens, e.g.
-        "3.12.1" -> tokens { name: "üç" } tokens { name: "nokta" } tokens { name: "on" } ... (a version)
-        "3:2" -> tokens { name: "üçe" } tokens { name: "iki" } (a ratio)
+    Finite state transducer for numbers joined by symbols, emitted as a name token, e.g.
+        "3.12.1" -> tokens { name: "üç nokta on iki nokta bir" } (a version)
+        "3:2" -> tokens { name: "üçe iki" } (a ratio)
+        "12-34-56" -> tokens { name: "on iki, otuz dört, elli altı" } (a code)
 
     A version has three or more parts and is not a thousands grouping ("1.250.000") nor a date (DateFst wins on
-    weight). A ratio has a single digit after the colon, so it does not overlap with a time.
+    weight). A ratio has a single digit after the colon, so it does not overlap with a time. Three or more
+    dash-separated groups are a code; two are left to RangeFst.
 
     Args:
         cardinal: CardinalFst
@@ -52,5 +54,12 @@ class SerialFst(GraphFst):
         )
         ratio = to_dative + pynutil.insert(" ") + ((NEMO_DIGIT - "0") @ cardinal.graph)
 
-        self.graph = (version | ratio).optimize()
+        # three or more dash-separated groups are a code, not a range: "12-34-56", "1234-5678-9012"; groups of up
+        # to three digits are read as numbers, longer ones digit by digit
+        group = pynini.compose((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT, 0, 2) | "0", cardinal.graph)
+        group |= pynini.compose("0" + pynini.closure(NEMO_DIGIT, 1, 2), cardinal.digits)  # leading zero: "05"
+        group |= pynini.compose(pynini.closure(NEMO_DIGIT, 4), cardinal.digits)
+        chain = group + pynini.closure(pynini.cross("-", ", ") + group, 2)
+
+        self.graph = (version | ratio | chain).optimize()
         self.fst = name_tokens(self.graph).optimize()
