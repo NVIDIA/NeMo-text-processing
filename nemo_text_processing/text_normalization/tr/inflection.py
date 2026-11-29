@@ -33,6 +33,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_SPACE
 from nemo_text_processing.text_normalization.en.utils import load_labels
+from nemo_text_processing.text_normalization.tr.graph_utils import SUFFIX
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 VOWELS = "aeıioöuüâîû"
@@ -42,10 +43,13 @@ VOICELESS = "fstkçşhp"
 
 # Final consonants that soften before a vowel in these words ("dört" -> "dördü", "ocak" -> "ocağa").
 SOFTENING = {"dört": "dörd", "ocak": "ocağ", "aralık": "aralığ", "buçuk": "buçuğ"}
+# Words that take front suffixes although their last vowel is back ("saate", "kilovatsaati").
+FRONT_HARMONY = ("saat",)
 
 # Common suffixes after numbers, currencies and months, in archiphoneme notation:
 # A = a/e, I = ı/i/u/ü, D = d/t, C = c/ç, (y)(n)(s)(ş) = buffer consonant after a vowel.
-# Where two suffixes share a surface form ("ü": accusative or possessive), the first one wins.
+# Two suffixes can share a surface form: the bare "ü" is an accusative or a possessive. The order below decides which
+# one a written form is read as; after a consonant both give the same word ("dört" + "ü" -> "dördü").
 SUFFIXES = [
     "(y)I", "(y)A", "DA", "DAn", "(n)In", "(y)lA",
     "(s)I", "(s)InI", "(s)InA", "(s)InDA", "(s)InDAn", "(s)InIn", "(s)I(y)lA",
@@ -58,7 +62,7 @@ MARK = "|"  # stands for the apostrophe between the spoken word and the suffix w
 
 
 def _last_vowel(text: str) -> str:
-    if text.endswith("saat"):  # takes front suffixes: "saate", "kilovatsaati"
+    if text.endswith(FRONT_HARMONY):
         return "e"
     for char in reversed(text):
         if char in VOWELS:
@@ -102,6 +106,7 @@ def inflect_word(word: str, suffix: str) -> str:
     return out
 
 
+@lru_cache(maxsize=None)
 def surface_forms() -> dict:
     """Every way each suffix is written, after any vowel and any final consonant: surface -> archiphoneme form."""
     stems = [f"k{v}{end}" for v in "aeıioöuü" for end in ("", "n", "t")]
@@ -141,7 +146,8 @@ def get_suffix_rewrite() -> 'pynini.FstLike':
     table = pynini.string_map(pairs)
     no_mark = pynini.closure(pynini.difference(NEMO_CHAR, MARK))
     known = table | no_mark + NEMO_SPACE + table
-    letters = pynini.union(*"abcçdefgğhıijklmnoöprsştuüvyzâîûqwxABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX")
-    copied = no_mark + pynutil.delete(MARK) + pynini.closure(letters, 1)
-    copied @= pynini.cdrewrite(pynini.cross("dört", "dörd"), "", pynini.union(*VOWELS), pynini.closure(NEMO_CHAR))
+    # an unknown suffix is copied as written; the words in SOFTENING still soften before it
+    soften = pynini.union(*[pynini.cross(word, soft) for word, soft in SOFTENING.items()])
+    copied = no_mark + pynutil.delete(MARK) + SUFFIX
+    copied @= pynini.cdrewrite(soften, "", pynini.union(*VOWELS), pynini.closure(NEMO_CHAR))
     return (known | pynutil.add_weight(copied, 1.0)).optimize()

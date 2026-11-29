@@ -13,26 +13,28 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib import pynutil, rewrite
+from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_DIGIT, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.en.utils import load_labels
-from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
 class DateFst(GraphFst):
     """
     Finite state transducer for classifying dates, e.g.
-        "14.03.1988" -> date { day: "on dört" month: "mart" year: "bin dokuz yüz seksen sekiz" preserve_order: true }
-        "05/12/2026" -> date { day: "beş" month: "aralık" year: "iki bin yirmi altı" preserve_order: true }
-        "2026-03-15" -> date { day: "on beş" month: "mart" year: "iki bin yirmi altı" preserve_order: true }
-        "14 Mart 2026" -> date { day: "on dört" month: "mart" year: "iki bin yirmi altı" preserve_order: true }
-        "01.01.2027'de" -> date { day: "bir" month: "ocak" year: "iki bin yirmi yedide" preserve_order: true }
-        "15 Kasım'da" -> date { day: "on beş" month: "kasımda" preserve_order: true }
+        "14.03.1988" -> date { day: "on dört" month: "mart" year: "bin dokuz yüz seksen sekiz" }
+        "05/12/2026" -> date { day: "beş" month: "aralık" year: "iki bin yirmi altı" }
+        "2026-03-15" -> date { year: "iki bin yirmi altı" month: "mart" day: "on beş" }
+        "14 Mart 2026" -> date { day: "on dört" month: "mart" year: "iki bin yirmi altı" }
+        "01.01.2027'de" -> date { day: "bir" month: "ocak" year: "iki bin yirmi yedide" }
+        "15 Kasım'da" -> date { day: "on beş" month: "kasımda" }
 
-    Turkish reads day, month, year. In ISO dates (year first) the day and month are enumerated so the tagger can
-    emit them first.
+    Turkish reads day, month, year, which is also the field order of the Date proto. Fields are emitted in the
+    written order without preserve_order, so an ISO date (year first) is put in that order by Sparrowhawk and by the
+    Normalizer's permutation of fields. A suffix after an ISO date ("2026-03-15'te") is not supported: it would have
+    to go on the year, which is read last.
 
     Args:
         cardinal: CardinalFst
@@ -68,8 +70,6 @@ class DateFst(GraphFst):
         def field(name, graph, first=False):
             return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
 
-        preserve = pynutil.insert(" preserve_order: true")
-
         numeric = []
         for sep in [".", "/", "-"]:
             years = year | short_year if sep != "-" else year
@@ -82,23 +82,14 @@ class DateFst(GraphFst):
             )
         numeric = pynini.union(*numeric)
 
-        # ISO: the day and month come last in writing but first in speech, so they are enumerated; a suffix written
-        # after the day goes on the year, the last word read ("2026-03-15'te" -> "... iki bin yirmi altıda")
-        iso_year = plain_year + pynutil.delete("-" + NEMO_DIGIT**2 + "-" + NEMO_DIGIT**2)
-        iso_year = (iso_year | attach_suffix(iso_year)).optimize()
-        # Each branch inserts its day and month and copies the input; one composition then reads the year.
-        branches = []
-        for month_number, month_name in month_numbers:
-            for day_value in day_values:
-                spoken_day = rewrite.top_rewrite(day_value, cardinal.graph)
-                branches.append(
-                    pynutil.insert(f'day: "{spoken_day}" month: "{month_name}" year: "')
-                    + year_digits
-                    + f"-{int(month_number):02d}-{int(day_value):02d}"
-                    + pynini.closure(APOSTROPHE + SUFFIX, 0, 1)
-                )
-        read_year = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT)) + iso_year + pynutil.insert('"')
-        iso = pynini.compose(pynini.union(*branches).optimize(), read_year)
+        # ISO: written year first, emitted in that order (see above)
+        iso = (
+            field("year", plain_year, first=True)
+            + pynutil.delete("-")
+            + field("month", pynini.compose(NEMO_DIGIT**2, month))
+            + pynutil.delete("-")
+            + field("day", pynini.compose(NEMO_DIGIT**2, day))
+        )
 
         month_name = month_names | attach_suffix(month_names)
         textual = (
@@ -118,5 +109,5 @@ class DateFst(GraphFst):
             + field("year", modern_year | attach_suffix(modern_year))
         )
 
-        self.graph = (numeric | iso | textual | month_year) + preserve
+        self.graph = numeric | iso | textual | month_year
         self.fst = self.add_tokens(self.graph).optimize()

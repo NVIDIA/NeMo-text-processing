@@ -18,6 +18,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
+    NEMO_NOT_QUOTE,
     GraphFst,
     delete_extra_space,
     delete_space,
@@ -57,7 +58,16 @@ class VerbalizeFinalFst(GraphFst):
         else:
             verbalize = VerbalizeFst(deterministic=deterministic).fst
             word = WordFst(deterministic=deterministic).fst
-            types = verbalize | word
+            # names of several words with plain spaces (see graph_utils.name_tokens); without quotes inside, so
+            # they cannot run past the end of the token
+            spaced_name = (
+                pynutil.delete("name:")
+                + delete_space
+                + pynutil.delete('"')
+                + pynini.closure(NEMO_NOT_QUOTE, 1)
+                + pynutil.delete('"')
+            )
+            types = verbalize | word | spaced_name
             graph = (
                 pynutil.delete("tokens")
                 + delete_space

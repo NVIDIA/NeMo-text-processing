@@ -15,9 +15,15 @@
 import pynini
 from pynini.lib import pynutil, rewrite
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SIGMA, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import (
+    NEMO_CHAR,
+    NEMO_DIGIT,
+    NEMO_SIGMA,
+    NEMO_SPACE,
+    GraphFst,
+)
 from nemo_text_processing.text_normalization.en.utils import load_labels
-from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 # Denominators read the Turkish way, denominator first in the locative: "3/4" -> "dörtte üç"
@@ -29,13 +35,14 @@ class FractionFst(GraphFst):
     Finite state transducer for classifying fractions, e.g.
         "3/4" -> fraction { denominator: "dörtte" numerator: "üç" preserve_order: true }
         "2 1/2" -> fraction { integer_part: "iki" denominator: "ikide" numerator: "bir" preserve_order: true }
+        "3/4'ü" -> fraction { denominator: "dörtte" numerator: "üçü" preserve_order: true }
         "½" -> fraction { denominator: "ikide" numerator: "bir" preserve_order: true }
-        "7/365" -> fraction { numerator: "yedi" denominator: "bölü üç yüz altmış beş" }
+        "7/365" -> fraction { numerator: "yedi" denominator: "üç yüz altmış beş" morphosyntactic_features: "bölü" }
 
-    Turkish reads the denominator first, with the locative suffix: "1/2" is "ikide bir", "1/100" is "yüzde bir".
-    The tagger emits the denominator first, so the order survives Sparrowhawk (preserve_order). Since an fst cannot
-    swap two unbounded strings, denominators 2-100 and 1000 are enumerated; other fractions are read with "bölü"
-    ("divided by"), which is also common.
+    Turkish reads a fraction denominator first, in the locative: "1/2" is "ikide bir", "1/100" is "yüzde bir". The
+    tagger emits the denominator first and keeps the order with preserve_order. An fst cannot swap two unbounded
+    strings, so proper fractions with denominators 2-100 and 1000 are enumerated. Any other a/b ("7/365",
+    "140/90") is read "a bölü b" ("divided by"), marked with morphosyntactic_features.
 
     Args:
         cardinal: CardinalFst
@@ -51,19 +58,25 @@ class FractionFst(GraphFst):
         plain_number = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph
         numerator = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT, 0, 2)) @ cardinal.graph
 
-        named = []
+        # Each branch inserts its spoken denominator and copies the input, restricted to proper fractions ("140/90"
+        # is not "doksanda yüz kırk"); one composition then reads the numerator and any suffix, which goes on the
+        # numerator, the last word read ("3/4'ü" -> "dörtte üçü").
+        branches = []
         for denominator in NAMED_DENOMINATORS:
             spoken = rewrite.top_rewrite(str(denominator), to_locative)
-            # only proper fractions: "140/90" (a blood pressure) is not "doksanda yüz kırk" but "yüz kırk bölü doksan"
-            proper = pynini.union(*[str(n) for n in range(1, min(denominator, 1000))]) @ numerator
-            # a suffix goes on the numerator, the last word read: "3/4'ü" -> "dörtte üçü"
-            body = proper + pynutil.delete(f"/{denominator}")
-            named.append(
+            proper = pynini.union(*[str(n) for n in range(1, min(denominator, 1000))])
+            branches.append(
                 pynutil.insert(f'denominator: "{spoken}" numerator: "')
-                + (body | attach_suffix(body))
-                + pynutil.insert('" preserve_order: true')
+                + proper
+                + f"/{denominator}"
+                + pynini.closure(APOSTROPHE + SUFFIX, 0, 1)
             )
-        named = pynini.union(*named)
+        read_numerator = numerator + pynutil.delete("/" + pynini.closure(NEMO_DIGIT, 1))
+        read_numerator |= attach_suffix(read_numerator)
+        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT))
+        named = pynini.compose(pynini.union(*branches).optimize(), no_digits + read_numerator)
+        named += pynutil.insert('" preserve_order: true')
+
         symbols = []
         for symbol, num, den in load_labels(get_abs_path("data/fractions/fraction_symbols.tsv")):
             spoken_den = rewrite.top_rewrite(den, to_locative)
@@ -73,15 +86,17 @@ class FractionFst(GraphFst):
             )
         symbols = pynini.union(*symbols)
 
-        other = (
+        # "a/b" read "a bölü b"; also used by MeasureFst ("140/90 mmHg")
+        self.division = (
             pynutil.insert('numerator: "')
             + plain_number
-            + pynini.cross("/", '" denominator: "bölü ')
+            + pynini.cross("/", '" denominator: "')
             + plain_number
-            + pynutil.insert('"')
-        )
+            + pynutil.insert('" morphosyntactic_features: "bölü"')
+        ).optimize()
 
-        fraction = named | symbols | pynutil.add_weight(other, 0.1)
+        # a named fraction is preferred to "bölü" where both apply ("3/4")
+        fraction = named | symbols | pynutil.add_weight(self.division, 0.1)
         integer_part = pynutil.insert('integer_part: "') + plain_number + pynutil.insert('" ')
         # "2 1/2" needs the space ("140/90" is not "1" and "40/90"); "2½" does not
         mixed = integer_part + pynutil.delete(NEMO_SPACE) + named

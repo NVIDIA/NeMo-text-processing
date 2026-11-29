@@ -27,7 +27,10 @@ class FractionFst(GraphFst):
     """
     Finite state transducer for verbalizing fractions, e.g.
         fraction { integer_part: "iki" denominator: "ikide" numerator: "bir" preserve_order: true } -> iki tam ikide bir
-        fraction { numerator: "yedi" denominator: "bölü üç yüz altmış beş" } -> yedi bölü üç yüz altmış beş
+        fraction { numerator: "yedi" denominator: "üç yüz altmış beş" morphosyntactic_features: "bölü" }
+            -> yedi bölü üç yüz altmış beş
+
+    A division carries the "bölü" feature; a named fraction is tagged denominator first with preserve_order.
 
     Args:
         deterministic: if True will provide a single transduction option,
@@ -47,7 +50,9 @@ class FractionFst(GraphFst):
             )
 
         integer = pynini.closure(field("integer_part") + delete_space + pynutil.insert(" tam "), 0, 1)
-        denominator_first = field("denominator") + delete_space + pynutil.insert(" ") + field("numerator")
-        numerator_first = field("numerator") + delete_space + pynutil.insert(" ") + field("denominator")
-        graph = integer + (denominator_first | numerator_first) + delete_preserve_order
-        self.fst = self.delete_tokens(graph).optimize()
+        named = integer + field("denominator") + delete_space + pynutil.insert(" ") + field("numerator")
+        named += delete_space + delete_preserve_order
+        division = field("numerator") + delete_space + pynutil.insert(" bölü ") + field("denominator")
+        division += delete_space + pynutil.delete('morphosyntactic_features: "bölü"')
+        self.numbers = (named | division).optimize()
+        self.fst = self.delete_tokens(self.numbers).optimize()

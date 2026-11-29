@@ -13,11 +13,10 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SIGMA, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
 from nemo_text_processing.text_normalization.en.utils import load_labels
-from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix, name_tokens
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
@@ -54,16 +53,15 @@ class WhiteListFst(GraphFst):
         if input_file:
             graph = _get_whitelist_graph(input_case, input_file)
 
-        # a currency code on its own, after a scale word: "3,7 milyar TL'ye" -> "... milyar liraya"
+        # a currency code on its own, after a scale word: "3,7 milyar TL'ye" -> "... milyar liraya". Upper case only
+        # and not "TRY", which would catch the English word in mixed text.
         codes = [
-            (code, major) for code, major, _ in load_labels(get_abs_path("data/money/currency.tsv")) if code.isalpha()
+            (code, major)
+            for code, major, _ in load_labels(get_abs_path("data/money/currency.tsv"))
+            if code.isalpha() and code != "TRY"
         ]
-        codes += [(code.lower(), major) for code, major in codes]
         currency = pynini.string_map(codes)
         graph |= currency | attach_suffix(currency)
 
-        # A multi-word expansion becomes one name token per word ("vb." -> "ve", "benzeri"). Sparrowhawk prints a name
-        # token as it is, so a non-breaking space (convert_space) would stay in its output.
-        split_words = pynini.cdrewrite(pynini.cross(" ", '" } tokens { name: "'), "", "", NEMO_SIGMA)
-        self.graph = (graph @ split_words).optimize()
-        self.fst = (pynutil.insert('name: "') + self.graph + pynutil.insert('"')).optimize()
+        self.graph = graph.optimize()
+        self.fst = name_tokens(self.graph).optimize()

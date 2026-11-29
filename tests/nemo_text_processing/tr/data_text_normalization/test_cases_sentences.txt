@@ -41,3 +41,7 @@ Porsiyonda 320 kcal var.~Porsiyonda üç yüz yirmi kilokalori var.
 Paket 500 g geldi.~Paket beş yüz gram geldi.
 Paket 2,5kg geldi.~Paket iki buçuk kilogram geldi.
 Şirket 5G altyapısına yatırım yaptı.~Şirket 5G altyapısına yatırım yaptı.
+Please try again later.~Please try again later.
+Faiz 1.25'lik oranla hesaplandı.~Faiz bir virgül yirmi beşlik oranla hesaplandı.
+Oran 7/365 olarak hesaplandı.~Oran yedi bölü üç yüz altmış beş olarak hesaplandı.
+Kampanya 10-20% indirim sunuyor.~Kampanya yüzde on ile yirmi indirim sunuyor.

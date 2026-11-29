@@ -46,12 +46,10 @@ class TelephoneFst(GraphFst):
 
         def group(n):
             """A group of n digits read as a number, leading zeros one by one: "45" -> "kırk beş", "05" -> "sıfır beş"."""
-            readings = ((NEMO_DIGIT - "0") + NEMO_DIGIT ** (n - 1)) @ cardinal.graph
-            readings |= pynini.closure(zero_space, n - 1, n - 1) + zero
-            if n > 1:
-                readings |= pynini.closure(zero_space, 1, n - 1) + (
-                    ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph
-                )
+            readings = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph  # no leading zero
+            readings |= pynini.closure(zero_space, 1) + readings  # leading zeros: "05", "004"
+            readings |= pynini.closure(zero_space) + zero  # all zeros: "0", "00"
+            # (the closures are bounded by composing with exactly n digits)
             return (NEMO_DIGIT**n @ readings).optimize()
 
         comma = pynutil.insert(", ")

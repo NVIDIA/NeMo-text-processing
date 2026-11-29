@@ -40,16 +40,18 @@ class VerbalizeFst(GraphFst):
         super().__init__(name="verbalize", kind="verbalize", deterministic=deterministic)
         cardinal = CardinalFst(deterministic=deterministic)
         decimal = DecimalFst(deterministic=deterministic)
+        fraction = FractionFst(deterministic=deterministic)
+        # range, serial, context and whitelist tokens are name tokens, verbalized by WordFst in VerbalizeFinalFst
         graph = (
             cardinal.fst
             | decimal.fst
+            | fraction.fst
             | OrdinalFst(deterministic=deterministic).fst
-            | MeasureFst(cardinal=cardinal, decimal=decimal, deterministic=deterministic).fst
+            | MeasureFst(cardinal=cardinal, decimal=decimal, fraction=fraction, deterministic=deterministic).fst
             | MoneyFst(deterministic=deterministic).fst
             | DateFst(deterministic=deterministic).fst
             | TimeFst(deterministic=deterministic).fst
             | TelephoneFst(deterministic=deterministic).fst
-            | FractionFst(deterministic=deterministic).fst
             | WhiteListFst(deterministic=deterministic).fst
         )
         self.fst = graph

@@ -18,6 +18,8 @@ from pynini.lib import pynutil
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
+CASE_SUFFIXES = ["DA", "DAn", "(y)A", "DAki"]
+
 
 class TimeFst(GraphFst):
     """
@@ -30,8 +32,8 @@ class TimeFst(GraphFst):
         "14.30'da" -> time { hours: "on dört" minutes: "otuzda" }
         "09.30" -> time { hours: "dokuz" minutes: "otuz" }
 
-    Full hours drop the minutes ("saat on"). A suffix goes on the last word read. With a dot, "14.30" is a time
-    only when a suffix follows or the hour has a leading zero; otherwise it is left to the decimal grammar.
+    Full hours drop the minutes ("saat on"). A suffix goes on the last word read. With a dot, "14.30" is a time only
+    with a case suffix, a leading zero or ".00", or in context (self.dot_in_context); otherwise it is a decimal.
 
     Args:
         cardinal: CardinalFst
@@ -58,8 +60,10 @@ class TimeFst(GraphFst):
         def field(name, graph, first=False):
             return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
 
-        def build(hour_graph, sep, with_suffix):
-            suffix = attach_suffix if with_suffix else (lambda g: g)
+        def build(hour_graph, sep, suffixes=None, with_suffix=False):
+            def suffix(graph):
+                return attach_suffix(graph, suffixes) if with_suffix else graph
+
             no_seconds = pynini.closure(pynutil.delete(sep + "00"), 0, 1) if sep == ":" else pynini.accep("")
             with_minutes = (
                 field("hours", hour_graph, first=True)
@@ -82,15 +86,17 @@ class TimeFst(GraphFst):
                 graphs.append(with_seconds)
             return pynini.union(*graphs)
 
-        colon = build(hours, ":", False) | build(hours, ":", True)
-        dot = build(hours, ".", True) | build(hours_leading_zero, ".", False)
-        # a full hour with a dot ("akşam 19.00") is a time; a decimal is not written with ".00"
-        dot |= pynini.compose(pynini.closure(NEMO_DIGIT, 1, 2) + ".00", build(hours, ".", False))
+        self.colon = build(hours, ":").optimize()
+        # with a dot and no suffix, "17.30" is a time only in context ("saat 17.30", "09.00-17.30", see ContextFst
+        # and RangeFst); on its own it is left to the decimal grammar
+        self.dot_in_context = build(hours, ".").optimize()
 
-        # without a suffix or a leading zero, "17.30" is a time only in context ("saat 17.30", "09.00-17.30");
-        # tokenize_and_classify uses these
-        self.colon = build(hours, ":", False).optimize()
-        self.dot_in_context = build(hours, ".", False).optimize()
+        colon = self.colon | build(hours, ":", with_suffix=True)
+        # With a dot, a case suffix makes it a time ("14.30'da", "9.00'dan"); other suffixes do not ("1.25'lik oran").
+        dot = build(hours, ".", suffixes=CASE_SUFFIXES, with_suffix=True)
+        dot |= build(hours_leading_zero, ".")  # "09.30"
+        # a full hour ("akşam 19.00") is a time; a decimal is not written with ".00"
+        dot |= pynini.compose(pynini.closure(NEMO_DIGIT, 1, 2) + ".00", self.dot_in_context)
 
         self.graph = (colon | dot).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

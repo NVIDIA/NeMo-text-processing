@@ -77,7 +77,10 @@ class MoneyFst(GraphFst):
 
         graphs = []
         currencies = load_labels(get_abs_path("data/money/currency.tsv"))
-        currencies += [[code.lower(), major, minor] for code, major, minor in currencies if code.lower() != code]
+        # lower-case codes after an amount ("100 tl"), but not "try", which is an English word
+        currencies += [
+            [code.lower(), major, minor] for code, major, minor in currencies if code.isupper() and code != "TRY"
+        ]
         for code, major, minor in currencies:
             delete_code = pynutil.delete(code)
             for integer, sep in amounts:
