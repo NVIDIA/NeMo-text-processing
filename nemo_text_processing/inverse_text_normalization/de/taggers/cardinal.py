@@ -201,7 +201,8 @@ class CardinalFst(GraphFst):
             graph_cardinals |= grammar
 
         # the graph the other German semiotic classes consume, without the first-dozen exception
-        self.graph_no_exception = (graph_cardinals @ remove_leading_zeros).optimize()
+        non_empty = pynini.difference(NEMO_SIGMA, "")
+        self.graph_no_exception = (non_empty @ graph_cardinals @ remove_leading_zeros).optimize()
 
         self.graph_hundred_component_at_least_one_none_zero_digit = (
             non_zero_digit_cluster @ remove_leading_zeros

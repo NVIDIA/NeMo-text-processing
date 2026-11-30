@@ -147,9 +147,5 @@ class MeasureFst(GraphFst):
         graphs_combined = graph_cardinal | pynutil.add_weight(graph_decimal, 0.01) | graph_fraction
         final_graph = (graphs_combined + pynini.accep(NEMO_SPACE) + graph_unit) | graph_decimal_scrambled
 
-        removes_empty_ints = pynutil.delete('cardinal { integer: "" } ')
-        remove_empty_ints = pynini.cdrewrite(removes_empty_ints, "", "", NEMO_SIGMA)
-        final_graph = final_graph @ remove_empty_ints
-
         final_graph = self.add_tokens(final_graph)
         self.fst = final_graph.optimize()

@@ -36,7 +36,7 @@ ein meter fünfzig~1,50 m
 zwei meter zehn~2,10 m
 ein kilometer zwei hundert~1,200 km
 zwei flüssigunzen~2 fl. oz.
-fünf volumenprozent~5 % vol.
+fünf volumenprozent~5 Vol.-%
 zwei zoll~2 ″
 zwei zoll pro stunde~2 ″/h
 ein drittel liter~1/3 l
