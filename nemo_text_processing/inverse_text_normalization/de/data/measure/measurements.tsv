@@ -1,6 +1,6 @@
 prozent	%
-fahrenheit	F
-celsius	C
+fahrenheit	°F
+celsius	°C
 grad	°
 grad celsius	°C
 grad fahrenheit	°F
@@ -46,7 +46,7 @@ pfund	Pfd.
 unze	oz.
 zentner	Ztr.
 korn	gr
-drachne	dr
+drachme	dr
 petagramm	Pg
 stunde	h
 sekunde	s
@@ -69,21 +69,19 @@ terawatt	TW
 millivolt	mV
 megawatt	MW
 gigawatt	GW
-ohm	ω
+ohm	Ω
 dezibel	dB
 gigabyte	GB
 gigabit	Gbit
-kilobit	kb
+kilobit	kbit
 petabit	Pbit
 megabyte	MB
-megabit	mbit
-megabits	mbit
+megabit	Mbit
 kilobyte	kB
 terabyte	TB
 kilovolt	kV
 megavolt	MV
 kilonewton	kN
-milliliter	ml
 liter	l
 litern	l
 megaampere	MA
@@ -93,7 +91,7 @@ kalorie	cal
 oersted	Oe
 weber	Wb
 hektopascal	hPa
-karat	kt
+karat	ct
 newton	N
 seemeile	sm
 petameter	Pm
@@ -101,8 +99,7 @@ megameter	Mm
 attometer	am
 gray	Gy
 yottabyte	YB
-m bit	mbit
-m bits	mbits
+m bit	Mbit
 curie	Ci
 lichtjahr	Lj
 lichtjahre	Lj
@@ -124,7 +121,7 @@ k m h	km/h
 knoten	kn
 millimeter quecksilbersäule	mmHg
 m m h g	mmHg
-fentometer	fm
+femtometer	fm
 ar	a
 kilojoule	kJ
 gigapascal	GPa
@@ -134,8 +131,6 @@ elektronenvolt	eV
 deziliter	dl
 hektoliter	hl
 zentiliter	cl
-kaffelöffel	KL
-kaffelöffeln	KL
 g b	GB
 maxwell	Mx
 poise	P
@@ -146,12 +141,12 @@ joule	J
 stundenkilometer	km/h
 m b	MB
 farad	F
-parsec	Pc
+parsec	pc
 dekameter	dam
 dekametern	dam
 milliliter	ml
 millilitern	ml
-terrameter	Tm
+terameter	Tm
 zettameter	Zm
 yottameter	Ym
 watt	W
@@ -168,7 +163,7 @@ henry	H
 mikrosievert	μSv
 millimol	mmol
 coulomb	C
-exohertz	EHz
+exahertz	EHz
 feinunze	oz. tr.
 lumen	lm
 tonne	t
@@ -177,17 +172,17 @@ megadalton	MDa
 katal	kat
 pascal	Pa
 petabyte	PB
-gallon	gal.
-gallonen	ga
+gallone	gal.
+gallonen	gal.
 jahr	a
 kilopascal	kPa
-mikron	μ
+mikron	μm
 ångström	Å
 kilopond	kp
 radiant	rad
-volumenprozent	% vol.
+volumenprozent	Vol.-%
 kubikdezimeter	dm³
-becquerel	Bq.
+becquerel	Bq
 dekapascal	daPa
 pferdestärken	PS
 bit	b
@@ -195,13 +190,14 @@ mikropascal	μPa
 petahertz	PHz
 p p m	ppm
 candela	cd
-winkelminute	MOA
-winkelminuten	MOA
-winkelsekunde	soa
-winkelsekunden	soa
+winkelminute	′
+winkelminuten	′
+winkelsekunde	″
+winkelsekunden	″
 doppelzentner	dz
 millibar	mbar
 kaffeelöffel	KL
+kaffeelöffeln	KL
 newtonmeter	Nm
 messerspitze	Msp.
 messerspitzen	Msp.
