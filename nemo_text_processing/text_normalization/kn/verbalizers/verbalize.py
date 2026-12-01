@@ -17,6 +17,7 @@ from nemo_text_processing.text_normalization.kn.verbalizers.cardinal import Card
 from nemo_text_processing.text_normalization.kn.verbalizers.decimal import DecimalFst
 from nemo_text_processing.text_normalization.kn.verbalizers.fraction import FractionFst
 from nemo_text_processing.text_normalization.kn.verbalizers.ordinal import OrdinalFst
+from nemo_text_processing.text_normalization.kn.verbalizers.money import MoneyFst
 
 
 class VerbalizeFst(GraphFst):
@@ -45,6 +46,9 @@ class VerbalizeFst(GraphFst):
         fraction = FractionFst(cardinal=cardinal, deterministic=deterministic)
         fraction_graph = fraction.fst
 
-        graph = cardinal_graph | ordinal_graph | decimal_graph | fraction_graph
+        money = MoneyFst()
+        money_graph = money.fst
+
+        graph = cardinal_graph | ordinal_graph | decimal_graph | fraction_graph | money_graph
 
         self.fst = graph
