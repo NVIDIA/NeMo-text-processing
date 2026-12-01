@@ -29,6 +29,7 @@ from nemo_text_processing.text_normalization.ta.graph_utils import (
 from nemo_text_processing.text_normalization.ta.taggers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.ta.taggers.decimal import DecimalFst
 from nemo_text_processing.text_normalization.ta.taggers.ordinal import OrdinalFst
+from nemo_text_processing.text_normalization.ta.taggers.fraction import FractionFst
 from nemo_text_processing.text_normalization.ta.taggers.punctuation import PunctuationFst
 from nemo_text_processing.text_normalization.ta.taggers.word import WordFst
 
@@ -84,10 +85,14 @@ class ClassifyFst(GraphFst):
             ordinal = OrdinalFst(cardinal=cardinal, deterministic=deterministic)
             ordinal_graph = ordinal.fst
 
+            fraction = FractionFst(cardinal=cardinal, deterministic=deterministic)
+            fraction_graph = fraction.fst
+
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
                 | pynutil.add_weight(decimal_graph, 1.1)
                 | pynutil.add_weight(ordinal_graph, 1.1)
+                | pynutil.add_weight(fraction_graph, 1.1)
             )
 
             word_graph = WordFst().fst
