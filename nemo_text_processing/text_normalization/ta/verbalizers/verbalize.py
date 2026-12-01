@@ -15,8 +15,8 @@
 from nemo_text_processing.text_normalization.ta.graph_utils import GraphFst
 from nemo_text_processing.text_normalization.ta.verbalizers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.ta.verbalizers.decimal import DecimalFst
-from nemo_text_processing.text_normalization.ta.verbalizers.ordinal import OrdinalFst
 from nemo_text_processing.text_normalization.ta.verbalizers.fraction import FractionFst
+from nemo_text_processing.text_normalization.ta.verbalizers.ordinal import OrdinalFst
 
 
 class VerbalizeFst(GraphFst):
