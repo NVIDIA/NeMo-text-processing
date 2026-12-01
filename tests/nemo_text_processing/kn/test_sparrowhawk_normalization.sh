@@ -27,6 +27,10 @@ testTNCardinal() {
   input=$PROJECT_DIR/kn/data_text_normalization/test_cases_cardinal.txt
   runtest $input
 }
+testTNMoney() {
+  input=$PROJECT_DIR/kn/data_text_normalization/test_cases_money.txt
+  runtest $input
+}
 testTNFraction() {
   input=$PROJECT_DIR/kn/data_text_normalization/test_cases_fraction.txt
   runtest $input
