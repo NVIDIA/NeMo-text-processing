@@ -47,8 +47,8 @@ class MoneyFst(GraphFst):
     def __init__(self, cardinal: GraphFst, deterministic: bool = True):
         super().__init__(name="money", kind="classify", deterministic=deterministic)
 
-        major_graph = pynini.string_file(get_abs_path("data/money/currency_major.tsv")) 
-        minor_graph = pynini.string_file(get_abs_path("data/money/currency_minor.tsv")) 
+        major_graph = pynini.string_file(get_abs_path("data/money/currency_major.tsv"))
+        minor_graph = pynini.string_file(get_abs_path("data/money/currency_minor.tsv"))
         symbols = load_labels(get_abs_path("data/money/currency_major.tsv"))
 
         nonzero = NEMO_ALL_DIGIT - NEMO_ALL_ZERO
@@ -61,7 +61,9 @@ class MoneyFst(GraphFst):
         integer = pynutil.insert('integer_part: "') + amount + pynutil.insert('"')
 
         two_digits = (pynutil.delete(NEMO_ALL_ZERO) + nonzero) | (nonzero + NEMO_ALL_DIGIT)
-        one_digit = ((nonzero - NEMO_DIGIT) + pynutil.insert("೦")) | ((NEMO_DIGIT - NEMO_ALL_ZERO) + pynutil.insert("0"))
+        one_digit = ((nonzero - NEMO_DIGIT) + pynutil.insert("೦")) | (
+            (NEMO_DIGIT - NEMO_ALL_ZERO) + pynutil.insert("0")
+        )
         paise = (two_digits | one_digit) @ cardinal.graph_without_leading_zeros
         fraction = pynutil.insert('fractional_part: "') + paise + pynutil.insert('"')
 
@@ -73,23 +75,33 @@ class MoneyFst(GraphFst):
 
         zero_fraction = pynini.closure(pynutil.delete(period + pynini.closure(NEMO_ALL_ZERO, 1)), 0, 1)
 
-        major_only = major + insert_space + integer + zero_fraction                                                
+        major_only = major + insert_space + integer + zero_fraction
         major_and_minor = major_minor + insert_space + integer + pynutil.delete(period) + insert_space + fraction
-        minor_only = minor + pynini.closure(pynutil.delete(NEMO_ALL_ZERO), 0, 1) + pynutil.delete(period) + insert_space + fraction  
-        abbr_only = (
-            pynutil.insert('currency_min: "') + (minor_abbr @ minor_graph) + pynutil.insert('"')
+        minor_only = (
+            minor
+            + pynini.closure(pynutil.delete(NEMO_ALL_ZERO), 0, 1)
+            + pynutil.delete(period)
             + insert_space
-            + pynutil.insert('fractional_part: "') + amount + pynutil.insert('"')
-        )                      
+            + fraction
+        )
+        abbr_only = (
+            pynutil.insert('currency_min: "')
+            + (minor_abbr @ minor_graph)
+            + pynutil.insert('"')
+            + insert_space
+            + pynutil.insert('fractional_part: "')
+            + amount
+            + pynutil.insert('"')
+        )
 
         long_fraction = (pynini.closure(NEMO_ALL_DIGIT, 3) - pynini.closure(NEMO_ALL_ZERO, 1)).optimize()
 
         decimal_fraction = (
-            pynutil.insert('fractional_part: "')
-            + (long_fraction @ cardinal.single_digits_graph)
-            + pynutil.insert('"')
+            pynutil.insert('fractional_part: "') + (long_fraction @ cardinal.single_digits_graph) + pynutil.insert('"')
         )
         dot_decimal = major + pynutil.delete(period) + insert_space + decimal_fraction
-        major_decimal = major + insert_space + integer + pynutil.delete(period) + insert_space + decimal_fraction                                                                  
+        major_decimal = major + insert_space + integer + pynutil.delete(period) + insert_space + decimal_fraction
 
-        self.fst = self.add_tokens(major_only | major_and_minor | minor_only | abbr_only | major_decimal | dot_decimal).optimize()
+        self.fst = self.add_tokens(
+            major_only | major_and_minor | minor_only | abbr_only | major_decimal | dot_decimal
+        ).optimize()

@@ -15,12 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.kn.graph_utils import (
-    DECIMAL_WORD,
-    NEMO_NOT_QUOTE,
-    NEMO_SPACE,
-    GraphFst,
-)
+from nemo_text_processing.text_normalization.kn.graph_utils import DECIMAL_WORD, NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst
 
 
 class MoneyFst(GraphFst):
@@ -32,12 +27,13 @@ class MoneyFst(GraphFst):
         money { integer_part: "ಒಂದು" fractional_part: "ಎರಡು ಎರಡು ಮೂರು" currency_maj: "ರೂಪಾಯಿ" } -> ಒಂದು ಬಿಂದು ಎರಡು ಎರಡು ಮೂರು ರೂಪಾಯಿ
         money { fractional_part: "ಎರಡು ಎರಡು ಮೂರು" currency_maj: "ರೂಪಾಯಿ" } -> ಬಿಂದು ಎರಡು ಎರಡು ಮೂರು ರೂಪಾಯಿ
 
-        
+
     Args:
         cardinal: CardinalFst
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
     """
+
     def __init__(self):
         super().__init__(name="money", kind="verbalize")
 
@@ -53,14 +49,8 @@ class MoneyFst(GraphFst):
         minor = fraction + space + minor_name
 
         decimal = (
-            integer
-            + pynutil.delete(NEMO_SPACE)
-            + pynutil.insert(f" {DECIMAL_WORD} ")
-            + fraction
-            + space
-            + major_name
+            integer + pynutil.delete(NEMO_SPACE) + pynutil.insert(f" {DECIMAL_WORD} ") + fraction + space + major_name
         )
         dot_decimal = pynutil.insert(f"{DECIMAL_WORD} ") + fraction + space + major_name
-
 
         self.fst = self.delete_tokens(major | (major + space + minor) | minor | decimal | dot_decimal).optimize()
