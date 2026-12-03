@@ -64,7 +64,7 @@ class DecimalFst(GraphFst):
         # =====================================================
         # Decimal point marker
         # =====================================================
-        point = pynutil.delete("à®ªà¯à®³à¯à®³à®¿")
+        point = pynutil.delete("புள்ளி")
 
         optional_negative = pynini.closure(
             pynutil.insert("negative: ") + pynini.cross("எதிர்மறை", '"true"') + delete_extra_space,

@@ -67,8 +67,8 @@ class ClassifyFst(GraphFst):
             punct_graph = PunctuationFst().fst
 
             classify = (
-                pynutil.add_weight(decimal_graph, 0.8)
-                | pynutil.add_weight(cardinal_graph, 1.0)
+                pynutil.add_weight(decimal_graph, 1.1)
+                | pynutil.add_weight(cardinal_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
             )
 
