@@ -31,12 +31,9 @@ from nemo_text_processing.inverse_text_normalization.de.taggers.whitelist import
 from nemo_text_processing.inverse_text_normalization.en.taggers.punctuation import PunctuationFst
 from nemo_text_processing.inverse_text_normalization.en.taggers.word import WordFst
 from nemo_text_processing.text_normalization.de.taggers.cardinal import CardinalFst as TNCardinalTagger
-from nemo_text_processing.text_normalization.de.taggers.date import DateFst as TNDateTagger
 from nemo_text_processing.text_normalization.de.taggers.electronic import ElectronicFst as TNElectronicTagger
 from nemo_text_processing.text_normalization.de.taggers.whitelist import WhiteListFst as TNWhitelistTagger
-from nemo_text_processing.text_normalization.de.verbalizers.date import DateFst as TNDateVerbalizer
 from nemo_text_processing.text_normalization.de.verbalizers.electronic import ElectronicFst as TNElectronicVerbalizer
-from nemo_text_processing.text_normalization.de.verbalizers.ordinal import OrdinalFst as TNOrdinalVerbalizer
 from nemo_text_processing.text_normalization.de.verbalizers.time import TimeFst as TNTimeVerbalizer
 from nemo_text_processing.text_normalization.en.graph_utils import (
     INPUT_LOWER_CASED,
@@ -81,10 +78,7 @@ class ClassifyFst(GraphFst):
         else:
             logger.info(f"Creating ClassifyFst grammars.")
             tn_cardinal_tagger = TNCardinalTagger(deterministic=False)
-            tn_date_tagger = TNDateTagger(cardinal=tn_cardinal_tagger, deterministic=False)
-            tn_ordinal_verbalizer = TNOrdinalVerbalizer(deterministic=False)
             tn_time_verbalizer = TNTimeVerbalizer(cardinal_tagger=tn_cardinal_tagger, deterministic=False)
-            tn_date_verbalizer = TNDateVerbalizer(ordinal=tn_ordinal_verbalizer, deterministic=False)
             tn_electronic_tagger = TNElectronicTagger(deterministic=False)
             tn_electronic_verbalizer = TNElectronicVerbalizer(deterministic=False)
             tn_whitelist_tagger = TNWhitelistTagger(input_case="cased", deterministic=False, input_file=whitelist)
@@ -103,9 +97,7 @@ class ClassifyFst(GraphFst):
             measure_graph = MeasureFst(
                 itn_cardinal_tagger=cardinal, itn_decimal_tagger=decimal, itn_fraction_tagger=fraction
             ).fst
-            date_graph = DateFst(
-                itn_cardinal_tagger=cardinal, tn_date_verbalizer=tn_date_verbalizer, tn_date_tagger=tn_date_tagger
-            ).fst
+            date_graph = DateFst(cardinal=cardinal, ordinal=ordinal).fst
             word_graph = WordFst().fst
             time_graph = TimeFst(tn_time_verbalizer=tn_time_verbalizer).fst
             money_graph = MoneyFst(cardinal=cardinal, decimal=decimal).fst
