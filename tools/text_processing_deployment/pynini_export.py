@@ -18,10 +18,16 @@
 import os
 import time
 from argparse import ArgumentParser
+from pathlib import Path
 
 import pynini
 
+import nemo_text_processing
+from nemo_text_processing.text_normalization import grammar
 from nemo_text_processing.text_normalization.en.graph_utils import generator_main
+from nemo_text_processing.utils.cli import get_supported_languages
+
+ROOT = Path(nemo_text_processing.__file__).resolve().parent
 
 # This script exports compiled grammars inside nemo_text_processing into OpenFst finite state archive files
 # tokenize_and_classify.far and verbalize.far for production purposes
@@ -30,23 +36,23 @@ from nemo_text_processing.text_normalization.en.graph_utils import generator_mai
 def itn_grammars(**kwargs):
     d = {}
     d['classify'] = {
-        'TOKENIZE_AND_CLASSIFY': ITNClassifyFst(
+        'TOKENIZE_AND_CLASSIFY': ClassifyFst(
             cache_dir=kwargs["cache_dir"],
             overwrite_cache=kwargs["overwrite_cache"],
             whitelist=kwargs["whitelist"],
             input_case=kwargs["input_case"],
         ).fst
     }
-    d['verbalize'] = {'ALL': ITNVerbalizeFst().fst, 'REDUP': pynini.accep("REDUP")}
-    if ITNPostProcessingFst is not None:
-        d['post_process'] = {'POSTPROCESSOR': ITNPostProcessingFst().fst}
+    d['verbalize'] = {'ALL': VerbalizeFst().fst, 'REDUP': pynini.accep("REDUP")}
+    if PostProcessingFst is not None:
+        d['post_process'] = {'POSTPROCESSOR': PostProcessingFst().fst}
     return d
 
 
 def tn_grammars(**kwargs):
     d = {}
     d['classify'] = {
-        'TOKENIZE_AND_CLASSIFY': TNClassifyFst(
+        'TOKENIZE_AND_CLASSIFY': ClassifyFst(
             input_case=kwargs["input_case"],
             deterministic=True,
             cache_dir=kwargs["cache_dir"],
@@ -54,9 +60,9 @@ def tn_grammars(**kwargs):
             whitelist=kwargs["whitelist"],
         ).fst
     }
-    d['verbalize'] = {'ALL': TNVerbalizeFst(deterministic=True).fst, 'REDUP': pynini.accep("REDUP")}
-    if TNPostProcessingFst is not None:
-        d['post_process'] = {'POSTPROCESSOR': TNPostProcessingFst().fst}
+    d['verbalize'] = {'ALL': VerbalizeFst(deterministic=True).fst, 'REDUP': pynini.accep("REDUP")}
+    if PostProcessingFst is not None:
+        d['post_process'] = {'POSTPROCESSOR': PostProcessingFst().fst}
     return d
 
 
@@ -87,29 +93,10 @@ def parse_args():
     parser.add_argument(
         "--language",
         help="language",
-        choices=[
-            "en",
-            "de",
-            "es",
-            "pt",
-            "ru",
-            'fr',
-            'hu',
-            'sv',
-            'vi',
-            'zh',
-            'ar',
-            'it',
-            'es_en',
-            'he',
-            'hi',
-            'hi_en',
-            'hy',
-            'mr',
-            'ja',
-            'rw',
-            'ko',
-        ],
+        choices=sorted(
+            set(get_supported_languages(ROOT / "text_normalization"))
+            | set(get_supported_languages(ROOT / "inverse_text_normalization"))
+        ),
         type=str,
         default='en',
     )
@@ -140,223 +127,17 @@ def parse_args():
 if __name__ == '__main__':
     args = parse_args()
 
-    if args.language in ['ru', 'es_en', 'hi_en', 'mr'] and args.grammars == 'tn_grammars':
-        raise ValueError('Only ITN grammars could be deployed in Sparrowhawk for the selected languages.')
-    TNPostProcessingFst = None
-    ITNPostProcessingFst = None
-    if args.language == 'en':
-        from nemo_text_processing.inverse_text_normalization.en.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.en.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.en.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.en.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.en.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-
-    elif args.language == 'de':
-        from nemo_text_processing.inverse_text_normalization.de.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.de.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.de.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.de.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'ru':
-        from nemo_text_processing.inverse_text_normalization.ru.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.ru.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'es':
-        from nemo_text_processing.inverse_text_normalization.es.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.es.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.es.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.es.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'pt':
-        from nemo_text_processing.inverse_text_normalization.pt.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.pt.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.pt.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.pt.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.pt.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'fr':
-        from nemo_text_processing.inverse_text_normalization.fr.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.fr.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.fr.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.fr.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'hi':
-        from nemo_text_processing.inverse_text_normalization.hi.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.hi.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.hi.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.hi.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.hi.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'hu':
-        from nemo_text_processing.text_normalization.hu.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.hu.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'sv':
-        from nemo_text_processing.inverse_text_normalization.sv.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.sv.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.sv.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.sv.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'vi':
-        from nemo_text_processing.inverse_text_normalization.vi.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.vi.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.vi.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.vi.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.vi.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'zh':
-        from nemo_text_processing.inverse_text_normalization.zh.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.zh.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.zh.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.zh.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.zh.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'ar':
-        from nemo_text_processing.inverse_text_normalization.ar.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.ar.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.ar.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.ar.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'it':
-        from nemo_text_processing.text_normalization.it.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.it.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'es_en':
-        from nemo_text_processing.inverse_text_normalization.es_en.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.es_en.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'hi_en':
-        from nemo_text_processing.inverse_text_normalization.hi_en.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.hi_en.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'mr':
-        from nemo_text_processing.inverse_text_normalization.mr.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.mr.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'he':
-        from nemo_text_processing.inverse_text_normalization.he.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.he.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'hy':
-        from nemo_text_processing.inverse_text_normalization.hy.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.hy.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-    elif args.language == 'ja':
-        from nemo_text_processing.inverse_text_normalization.ja.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.ja.verbalizers.post_processing import (
-            PostProcessingFst as ITNPostProcessingFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.ja.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.ja.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.ja.verbalizers.post_processing import (
-            PostProcessingFst as TNPostProcessingFst,
-        )
-        from nemo_text_processing.text_normalization.ja.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'rw':
-        from nemo_text_processing.text_normalization.rw.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.rw.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    elif args.language == 'ko':
-        from nemo_text_processing.inverse_text_normalization.ko.taggers.tokenize_and_classify import (
-            ClassifyFst as ITNClassifyFst,
-        )
-        from nemo_text_processing.inverse_text_normalization.ko.verbalizers.verbalize import (
-            VerbalizeFst as ITNVerbalizeFst,
-        )
-        from nemo_text_processing.text_normalization.ko.taggers.tokenize_and_classify import (
-            ClassifyFst as TNClassifyFst,
-        )
-        from nemo_text_processing.text_normalization.ko.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
-    else:
-        raise KeyError(f"Language {args.language} is not defined for export.")
+    if args.language == 'ru' and args.grammars == 'tn_grammars':
+        raise ValueError('ru TN is non-deterministic only and cannot be deployed in Sparrowhawk.')
+    
+    inverse = args.grammars == "itn_grammars"
+    try:
+        ClassifyFst = grammar.Tagger.find(args.language, inverse=inverse)
+    except NotImplementedError:
+        raise ValueError(f"{args.language} has no {args.grammars} to export.")
+    VerbalizeFst = grammar.Grammar.find(args.language, "verbalizers.verbalize", "VerbalizeFst", inverse=inverse)
+    PostProcessingFst = grammar.PostProcessor.find(args.language, inverse=inverse)
+   
     output_dir = os.path.join(args.output_dir, f"{args.language}_{args.grammars}_{args.input_case}")
     export_grammars(
         output_dir=output_dir,

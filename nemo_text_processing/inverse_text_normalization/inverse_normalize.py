@@ -14,13 +14,14 @@
 
 import os
 from argparse import ArgumentParser
+from pathlib import Path
 from time import perf_counter
-from typing import List
+from typing import List, Literal
 
 from nemo_text_processing.text_normalization.data_loader_utils import load_file, write_file
 from nemo_text_processing.text_normalization.en.graph_utils import INPUT_CASED, INPUT_LOWER_CASED
 from nemo_text_processing.text_normalization.normalize import Normalizer
-from nemo_text_processing.text_normalization.token_parser import TokenParser
+from nemo_text_processing.utils.cli import get_supported_languages
 
 
 class InverseNormalizer(Normalizer):
@@ -42,120 +43,30 @@ class InverseNormalizer(Normalizer):
 
     def __init__(
         self,
-        input_case: str = INPUT_LOWER_CASED,
+        input_case: Literal["lower_cased", "cased"] = INPUT_LOWER_CASED,
         lang: str = "en",
-        whitelist: str = None,
+        deterministic: bool = True,
         cache_dir: str = None,
         overwrite_cache: bool = False,
+        whitelist: str = None,
+        lm: bool = False,
+        post_process: bool = False,
         max_number_of_permutations_per_split: int = 729,
+        verbose: bool = False,
     ):
-
-        assert input_case in ["lower_cased", "cased"]
-
-        if lang == 'en':  # English
-            from nemo_text_processing.inverse_text_normalization.en.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.en.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-
-        elif lang == 'es':  # Spanish (Espanol)
-            from nemo_text_processing.inverse_text_normalization.es.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.es.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-
-        elif lang == 'pt':  # Portuguese (Português)
-            from nemo_text_processing.inverse_text_normalization.pt.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.pt.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-
-        elif lang == 'ru':  # Russian (Russkiy Yazyk)
-            from nemo_text_processing.inverse_text_normalization.ru.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.ru.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-
-        elif lang == 'de':  # German (Deutsch)
-            from nemo_text_processing.inverse_text_normalization.de.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.de.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'fr':  # French (Français)
-            from nemo_text_processing.inverse_text_normalization.fr.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.fr.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'sv':  # Swedish (Svenska)
-            from nemo_text_processing.inverse_text_normalization.sv.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.sv.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'vi':  # Vietnamese (Tiếng Việt)
-            from nemo_text_processing.inverse_text_normalization.vi.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.vi.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'ar':  # Arabic
-            from nemo_text_processing.inverse_text_normalization.ar.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.ar.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'es_en':  # Spanish-English code-switch
-            from nemo_text_processing.inverse_text_normalization.es_en.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.es_en.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'zh':  # Mandarin
-            from nemo_text_processing.inverse_text_normalization.zh.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.zh.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'mr':  # Marathi
-            from nemo_text_processing.inverse_text_normalization.mr.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.mr.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'hi':  # Hindi
-            from nemo_text_processing.inverse_text_normalization.hi.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.hi.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'hi_en':  # Hindi-English code-switch
-            from nemo_text_processing.inverse_text_normalization.hi_en.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.hi_en.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'hy':
-            from nemo_text_processing.inverse_text_normalization.hy.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.hy.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'ja':  # Japanese
-            from nemo_text_processing.inverse_text_normalization.ja.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.ja.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'he':  # Japanese
-            from nemo_text_processing.inverse_text_normalization.he.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.he.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        elif lang == 'ko':  # Korean
-            from nemo_text_processing.inverse_text_normalization.ko.taggers.tokenize_and_classify import ClassifyFst
-            from nemo_text_processing.inverse_text_normalization.ko.verbalizers.verbalize_final import (
-                VerbalizeFinalFst,
-            )
-        else:
-            raise NotImplementedError(f"Language {lang} has not been supported yet.")
-
-        self.tagger = ClassifyFst(
-            cache_dir=cache_dir, whitelist=whitelist, overwrite_cache=overwrite_cache, input_case=input_case
+        super().__init__(
+            input_case=input_case,
+            lang=lang,
+            deterministic=deterministic,
+            cache_dir=cache_dir,
+            overwrite_cache=overwrite_cache,
+            whitelist=whitelist,
+            lm=lm,
+            post_process=post_process,
+            max_number_of_permutations_per_split=max_number_of_permutations_per_split,
+            inverse=True,
+            verbose=verbose,
         )
-        self.verbalizer = VerbalizeFinalFst()
-        self.parser = TokenParser()
-        self.lang = lang
-        self.max_number_of_permutations_per_split = max_number_of_permutations_per_split
 
     def inverse_normalize_list(self, texts: List[str], verbose=False) -> List[str]:
         """
@@ -183,6 +94,7 @@ class InverseNormalizer(Normalizer):
         return self.normalize(text=text, verbose=verbose)
 
 
+
 def parse_args():
     parser = ArgumentParser()
     input = parser.add_mutually_exclusive_group()
@@ -192,26 +104,7 @@ def parse_args():
     parser.add_argument(
         "--language",
         help="language",
-        choices=[
-            'en',
-            'de',
-            'es',
-            'pt',
-            'ru',
-            'fr',
-            'sv',
-            'vi',
-            'ar',
-            'es_en',
-            'hi_en',
-            'zh',
-            'he',
-            'hi',
-            'hy',
-            'mr',
-            'ja',
-            'ko',
-        ],
+        choices=get_supported_languages(Path(__file__).resolve().parent),
         default="en",
         type=str,
     )
@@ -255,13 +148,13 @@ if __name__ == "__main__":
     print(f'Time to generate graph: {round(perf_counter() - start_time, 2)} sec')
 
     if args.input_string:
-        print(inverse_normalizer.inverse_normalize(args.input_string, verbose=args.verbose))
+        print(inverse_normalizer.normalize(args.input_string, verbose=args.verbose))
     elif args.input_file:
         print("Loading data: " + args.input_file)
         data = load_file(args.input_file)
 
         print("- Data: " + str(len(data)) + " sentences")
-        prediction = inverse_normalizer.inverse_normalize_list(data, verbose=args.verbose)
+        prediction = inverse_normalizer.normalize_list(data, verbose=args.verbose)
         if args.output_file:
             write_file(args.output_file, prediction)
             print(f"- Denormalized. Writing out to {args.output_file}")

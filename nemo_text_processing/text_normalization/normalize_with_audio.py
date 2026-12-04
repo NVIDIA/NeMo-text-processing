@@ -12,18 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import json
 import os
 from argparse import ArgumentParser
+from pathlib import Path
 from time import perf_counter
 from typing import List, Optional, Tuple
 
+import orjson
 import pynini
 from pynini.lib import rewrite
 
 from nemo_text_processing.text_normalization.data_loader_utils import post_process_punct, pre_process
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.utils_audio_based import get_alignment
+from nemo_text_processing.utils.cli import get_supported_languages
 from nemo_text_processing.utils.logging import logger
 
 try:
@@ -146,7 +148,7 @@ class NormalizerWithAudio(Normalizer):
         Returns:
             normalized text options (usually there are multiple ways of normalizing a given semiotic class)
         """
-        if pred_text is None or pred_text == "" or self.tagger is None:
+        if not pred_text or self.tagger is None:
             return self.normalize_non_deterministic(
                 text=text, n_tagged=n_tagged, punct_post_process=punct_post_process, verbose=verbose
             )
@@ -156,14 +158,15 @@ class NormalizerWithAudio(Normalizer):
                 text=text, verbose=verbose, punct_pre_process=False, punct_post_process=punct_post_process
             )
         except RecursionError:
-            raise RecursionError(f"RecursionError. Try decreasing --max_number_of_permutations_per_split")
+            raise RecursionError("RecursionError. Try decreasing --max_number_of_permutations_per_split")
 
         semiotic_spans, pred_text_spans, norm_spans, text_with_span_tags_list, masked_idx_list = get_alignment(
             text, det_norm, pred_text, verbose=False
         )
 
-        sem_tag_idx = 0
-        for cur_semiotic_span, cur_pred_text, cur_deter_norm in zip(semiotic_spans, pred_text_spans, norm_spans):
+        for sem_tag_idx, (cur_semiotic_span, cur_pred_text, cur_deter_norm) in enumerate(
+            zip(semiotic_spans, pred_text_spans, norm_spans)
+        ):
             if len(cur_semiotic_span) == 0:
                 text_with_span_tags_list[masked_idx_list[sem_tag_idx]] = ""
             else:
@@ -190,10 +193,8 @@ class NormalizerWithAudio(Normalizer):
                     best_option = cur_deter_norm
 
                 text_with_span_tags_list[masked_idx_list[sem_tag_idx]] = best_option
-            sem_tag_idx += 1
 
-        normalized_text = " ".join(text_with_span_tags_list)
-        return normalized_text.replace("  ", " ")
+        return " ".join(text_with_span_tags_list).replace("  ", " ")
 
     def normalize_non_deterministic(
         self, text: str, n_tagged: int, punct_post_process: bool = True, verbose: bool = False
@@ -220,20 +221,18 @@ class NormalizerWithAudio(Normalizer):
             if self.lang not in ["en"]:
                 raise ValueError(f"{self.lang} is not supported in LM mode")
 
-            if self.lang == "en":
-                # this to keep arpabet phonemes in the list of options
-                if "[" in text and "]" in text:
-
+            # this to keep arpabet phonemes in the list of options
+            if "[" in text and "]" in text:
+                lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst)
+            else:
+                try:
+                    lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst_no_digits)
+                except pynini.lib.rewrite.Error:
                     lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst)
-                else:
-                    try:
-                        lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst_no_digits)
-                    except pynini.lib.rewrite.Error:
-                        lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst)
-                lattice = rewrite.lattice_to_nshortest(lattice, n_tagged)
-                tagged_texts = [(x[1], float(x[2])) for x in lattice.paths().items()]
-                tagged_texts.sort(key=lambda x: x[1])
-                tagged_texts, weights = list(zip(*tagged_texts))
+            lattice = rewrite.lattice_to_nshortest(lattice, n_tagged)
+            tagged_texts = [(x[1], float(x[2])) for x in lattice.paths().items()]
+            tagged_texts.sort(key=lambda x: x[1])
+            tagged_texts, weights = list(zip(*tagged_texts))
         else:
             tagged_texts = self._get_tagged_text(text, n_tagged)
 
@@ -246,20 +245,20 @@ class NormalizerWithAudio(Normalizer):
             for tagged_text in tagged_texts:
                 self._verbalize(tagged_text, normalized_texts, n_tagged, verbose=verbose)
 
-        if len(normalized_texts) == 0:
+        if not normalized_texts:
             logger.warning("Failed text: " + text + ", normalized_texts: " + str(normalized_texts))
             return text
 
         if punct_post_process:
             # do post-processing based on Moses detokenizer
             if self.moses_detokenizer:
-                normalized_texts = [self.moses_detokenizer.detokenize([t]) for t in normalized_texts]
                 normalized_texts = [
-                    post_process_punct(input=original_text, normalized_text=t) for t in normalized_texts
+                    post_process_punct(input=original_text, normalized_text=self.moses_detokenizer.detokenize([t]))
+                    for t in normalized_texts
                 ]
 
         if self.lm:
-            remove_dup = sorted(list(set(zip(normalized_texts, weights))), key=lambda x: x[1])
+            remove_dup = sorted(set(zip(normalized_texts, weights)), key=lambda x: x[1])
             normalized_texts, weights = zip(*remove_dup)
             return list(normalized_texts), weights
 
@@ -297,7 +296,7 @@ class NormalizerWithAudio(Normalizer):
                 default deterministic normalization will be used. Set to -1 to disable cer-based filtering.
                 Specify the value in %, e.g. 100 not 1.
         """
-        line = json.loads(line)
+        line = orjson.loads(line)
 
         normalized_text = self.normalize(
             text=line[text_field],
@@ -317,36 +316,19 @@ class NormalizerWithAudio(Normalizer):
             text: input  text
             n_tagged: number of tagged options to consider, -1 - return all possible tagged options
         """
-        if n_tagged == -1:
-            if self.lang == "en":
-                # this to keep arpabet phonemes in the list of options
-                if "[" in text and "]" in text:
-                    tagged_texts = rewrite.rewrites(text, self.tagger_non_deterministic.fst)
-                else:
-                    try:
-                        tagged_texts = rewrite.rewrites(text, self.tagger_non_deterministic.fst_no_digits)
-                    except pynini.lib.rewrite.Error:
-                        tagged_texts = rewrite.rewrites(text, self.tagger_non_deterministic.fst)
-            else:
-                tagged_texts = rewrite.rewrites(text, self.tagger_non_deterministic.fst)
-        else:
-            if self.lang == "en":
-                # this to keep arpabet phonemes in the list of options
-                if "[" in text and "]" in text:
-                    tagged_texts = rewrite.top_rewrites(text, self.tagger_non_deterministic.fst, nshortest=n_tagged)
-                else:
-                    try:
-                        # try self.tagger graph that produces output without digits
-                        tagged_texts = rewrite.top_rewrites(
-                            text, self.tagger_non_deterministic.fst_no_digits, nshortest=n_tagged
-                        )
-                    except pynini.lib.rewrite.Error:
-                        tagged_texts = rewrite.top_rewrites(
-                            text, self.tagger_non_deterministic.fst, nshortest=n_tagged
-                        )
-            else:
-                tagged_texts = rewrite.top_rewrites(text, self.tagger_non_deterministic.fst, nshortest=n_tagged)
-        return tagged_texts
+        rewriter = (
+            (lambda t, f: rewrite.rewrites(t, f))
+            if n_tagged == -1
+            else (lambda t, f: rewrite.top_rewrites(t, f, nshortest=n_tagged))
+        )
+        # this to keep arpabet phonemes in the list of options
+        if self.lang == "en" and not ("[" in text and "]" in text):
+            try:
+                # try self.tagger graph that produces output without digits
+                return rewriter(text, self.tagger_non_deterministic.fst_no_digits)
+            except pynini.lib.rewrite.Error:
+                pass
+        return rewriter(text, self.tagger_non_deterministic.fst)
 
     def _verbalize(self, tagged_text: str, normalized_texts: List[str], n_tagged: int, verbose: bool = False):
         """
@@ -358,16 +340,13 @@ class NormalizerWithAudio(Normalizer):
             verbose: if true prints intermediate classification results
         """
 
-        def get_verbalized_text(tagged_text):
-            return rewrite.top_rewrites(tagged_text, self.verbalizer_non_deterministic.fst, n_tagged)
-
         self.parser(tagged_text)
-        tokens = self.parser.parse()
-        tags_reordered = self.generate_permutations(tokens)
-        for tagged_text_reordered in tags_reordered:
+        for tagged_text_reordered in self.generate_permutations(self.parser.parse()):
             try:
                 tagged_text_reordered = pynini.escape(tagged_text_reordered)
-                normalized_texts.extend(get_verbalized_text(tagged_text_reordered))
+                normalized_texts.extend(
+                    rewrite.top_rewrites(tagged_text_reordered, self.verbalizer_non_deterministic.fst, n_tagged)
+                )
                 if verbose:
                     logger.info(tagged_text_reordered)
 
@@ -393,9 +372,7 @@ class NormalizerWithAudio(Normalizer):
         Returns:
             normalized text with the lowest CER and CER value
         """
-        normalized_texts_cer = calculate_cer(normalized_texts, pred_text, remove_punct)
-        normalized_texts_cer = sorted(normalized_texts_cer, key=lambda x: x[1])
-        normalized_text, cer, idx = normalized_texts_cer[0]
+        normalized_text, cer, idx = min(calculate_cer(normalized_texts, pred_text, remove_punct), key=lambda x: x[1])
 
         if verbose:
             logger.info('-' * 30)
@@ -434,7 +411,11 @@ def parse_args():
         "--input_case", help="input capitalization", choices=["lower_cased", "cased"], default="cased", type=str
     )
     parser.add_argument(
-        "--language", help="Select target language", choices=["en", "ru", "de", "es", "sv"], default="en", type=str
+        "--language",
+        help="Select target language",
+        choices=get_supported_languages(Path(__file__).resolve().parent),
+        default="en",
+        type=str,
     )
     parser.add_argument("--manifest", default=None, help="path to .json manifest")
     parser.add_argument(
@@ -487,7 +468,7 @@ def parse_args():
         "--cer_threshold",
         default=-1,
         type=float,
-        help="if CER for pred_text and the normalization option is above the cer_threshold, default deterministic normalization will be used. Set to -1 to disable cer-based filtering. Specify the value in %, e.g. 100 not 1.",
+        help="if CER for pred_text and the normalization option is above the cer_threshold, default deterministic normalization will be used. Set to -1 to disable cer-based filtering. Specify the value in %%, e.g. 100 not 1.",
     )
     parser.add_argument("--batch_size", default=200, type=int, help="Number of examples for each process")
     parser.add_argument(
@@ -503,17 +484,22 @@ if __name__ == "__main__":
     args = parse_args()
 
     args.whitelist = os.path.abspath(args.whitelist) if args.whitelist else None
-    if args.text is not None:
-        normalizer = NormalizerWithAudio(
-            input_case=args.input_case,
-            lang=args.language,
-            cache_dir=args.cache_dir,
-            overwrite_cache=args.overwrite_cache,
-            whitelist=args.whitelist,
-            lm=args.lm,
-            max_number_of_permutations_per_split=args.max_number_of_permutations_per_split,
+    if args.text is None and not (args.manifest or "").endswith(".json"):
+        raise ValueError(
+            "Provide either path to .json manifest with '--manifest' OR "
+            + "an input text with '--text' (for debugging without audio)"
         )
-        start = perf_counter()
+    normalizer = NormalizerWithAudio(
+        input_case=args.input_case,
+        lang=args.language,
+        cache_dir=args.cache_dir,
+        overwrite_cache=args.overwrite_cache,
+        whitelist=args.whitelist,
+        lm=args.lm and args.text is not None,
+        max_number_of_permutations_per_split=args.max_number_of_permutations_per_split,
+    )
+    start = perf_counter()
+    if args.text is not None:
         if os.path.exists(args.text):
             with open(args.text, 'r') as f:
                 args.text = f.read().strip()
@@ -526,16 +512,7 @@ if __name__ == "__main__":
         )
         for option in options:
             logger.info(option)
-    elif args.manifest.endswith('.json'):
-        normalizer = NormalizerWithAudio(
-            input_case=args.input_case,
-            lang=args.language,
-            cache_dir=args.cache_dir,
-            overwrite_cache=args.overwrite_cache,
-            whitelist=args.whitelist,
-            max_number_of_permutations_per_split=args.max_number_of_permutations_per_split,
-        )
-        start = perf_counter()
+    else:
         normalizer.normalize_manifest(
             manifest=args.manifest,
             n_jobs=args.n_jobs,
@@ -548,10 +525,5 @@ if __name__ == "__main__":
             asr_pred_field=args.manifest_asr_pred_field,
             cer_threshold=args.cer_threshold,
             verbose=args.verbose,
-        )
-    else:
-        raise ValueError(
-            "Provide either path to .json manifest with '--manifest' OR "
-            + "an input text with '--text' (for debugging without audio)"
         )
     logger.info(f'Execution time: {round((perf_counter() - start)/60, 2)} min.')

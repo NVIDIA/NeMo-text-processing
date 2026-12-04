@@ -32,7 +32,7 @@
 
 GRAMMARS="itn_grammars" # tn_grammars
 INPUT_CASE="lower_cased" # cased
-LANGUAGE="en" # language, {'en', 'es', 'de','zh'} supports both TN and ITN, {'pt', 'ru', 'fr', 'vi', 'mr'} supports ITN only
+LANGUAGE="en" # language; list available ones with: ls ../../nemo_text_processing/{text_normalization,inverse_text_normalization}/*/taggers/tokenize_and_classify.py | cut -d/ -f4,5
 MODE="export" # default is one of {'export', 'interactive', 'test', 'ci'}. Default "export"
 OVERWRITE_CACHE="True" # Set to False to re-use .far files
 FORCE_REBUILD="False" # Set to True to re-build docker file
@@ -50,6 +50,16 @@ do
     fi
 done
 
+case ${GRAMMARS} in
+  tn_grammars) KIND=text_normalization ;;
+  itn_grammars) KIND=inverse_text_normalization ;;
+  *) echo "[E] GRAMMARS must be tn_grammars or itn_grammars, got '${GRAMMARS}'"; exit 1 ;;
+esac
+GRAMMAR_ROOT="$(dirname "$0")/../../nemo_text_processing/${KIND}"
+if [[ ! -f ${GRAMMAR_ROOT}/${LANGUAGE}/taggers/tokenize_and_classify.py ]]; then
+  echo "[E] No ${GRAMMARS} for LANGUAGE=${LANGUAGE}. Available: $(ls ${GRAMMAR_ROOT}/*/taggers/tokenize_and_classify.py | awk -F/ '{print $(NF-2)}' | tr '\n' ' ')"
+  exit 1
+fi
 
 CACHE_DIR=${FAR_PATH}/${LANGUAGE}_${GRAMMARS}_${INPUT_CASE}
 

@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import importlib
+import importlib.util
 from argparse import ArgumentParser
+from pathlib import Path
 
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.data_loader_utils import (
@@ -22,6 +25,7 @@ from nemo_text_processing.text_normalization.data_loader_utils import (
     training_data_to_sentences,
     training_data_to_tokens,
 )
+from nemo_text_processing.utils.cli import get_supported_languages
 
 '''
 Runs Evaluation on data in the format of : <semiotic class>\t<unnormalized text>\t<`self` if trivial class or normalized text>
@@ -35,29 +39,11 @@ def parse_args():
     parser.add_argument(
         "--lang",
         help="language",
-        choices=[
-            "ar",
-            "de",
-            "en",
-            "es",
-            "es_en",
-            "fr",
-            "hi",
-            "hi_en",
-            "hy",
-            "ko",
-            "mr",
-            "pt",
-            "ru",
-            "sv",
-            "vi",
-            "zh",
-            'ja',
-        ],
+        choices=get_supported_languages(Path(__file__).resolve().parent),
         default="en",
         type=str,
     )
-    parser.add_argument("--input_case", choices=["lower_cased", "cased"])
+    parser.add_argument("--input_case", choices=["lower_cased", "cased"], default="lower_cased")
     parser.add_argument("--output_case", choices=["lower_cased", "cased"])
     parser.add_argument(
         "--cat",
@@ -75,20 +61,19 @@ if __name__ == "__main__":
     # Example usage:
     # python run_evaluate.py --input=<INPUT> --cat=<CATEGORY> --filter
     args = parse_args()
-    if args.lang == 'en':
-        from nemo_text_processing.inverse_text_normalization.en.clean_eval_data import filter_loaded_data
     file_path = args.input
     inverse_normalizer = InverseNormalizer(lang=args.lang, input_case=args.input_case)
 
     print("Loading training data: " + file_path)
-    if args.output_case == "lower_cased":
-        to_lower = True
-    elif args.output_case == "cased":
-        to_lower = False
+    to_lower = args.output_case == "lower_cased"
 
     training_data = load_files([file_path], to_lower=to_lower)
 
     if args.filter:
+        clean = f"nemo_text_processing.inverse_text_normalization.{args.lang}.clean_eval_data"
+        if importlib.util.find_spec(clean) is None:
+            raise ValueError(f"--filter is not available for {args.lang}: no clean_eval_data module.")
+        filter_loaded_data = importlib.import_module(clean).filter_loaded_data
         training_data = filter_loaded_data(training_data)
 
     if args.category is None:

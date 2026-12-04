@@ -60,6 +60,7 @@ classifiers = [
 dependencies = [
     "inflect",
     "joblib",
+    "orjson",
     "pynini<=2.1.7",
     "regex",
     "sacremoses>=0.0.43",
