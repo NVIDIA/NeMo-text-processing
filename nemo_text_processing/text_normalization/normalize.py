@@ -101,10 +101,6 @@ class Normalizer:
         verbose: whether to print intermediate meta information
     """
 
-    @property
-    def lang(self) -> str:
-        return type(self.tagger).__module__.split(".")[2]
-
     def __init__(
         self,
         input_case: Literal["lower_cased", "cased"],
@@ -121,6 +117,7 @@ class Normalizer:
     ):
         assert input_case in ["lower_cased", "cased"]
 
+        self.lang = lang
         self.tagger = grammar.Tagger.build(
             lang,
             input_case=input_case,
