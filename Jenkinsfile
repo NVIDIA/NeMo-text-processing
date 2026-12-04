@@ -30,6 +30,7 @@ pipeline {
     JA_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/07-17-26-0'
     KO_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/09-15-26-0'
     HI_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/09-15-26-0'
+    TR_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/11-28-26-0'
     DEFAULT_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/06-08-23-0'
   }
   stages {
@@ -176,7 +177,7 @@ pipeline {
       }
     }
 
-    stage('L0: Create FR TN/ITN & VI TN/ITN & HU TN & IT TN') {
+    stage('L0: Create FR TN/ITN & VI TN/ITN & HU TN & IT TN & TR TN') {
       when {
         anyOf {
           branch 'main' 
@@ -210,6 +211,11 @@ pipeline {
         stage('L0: HU TN grammars') {
          steps {
             sh 'CUDA_VISIBLE_DEVICES="" python nemo_text_processing/text_normalization/normalize.py --lang=hu --text="100" --cache_dir ${HU_TN_CACHE}'
+          }
+        }
+        stage('L0: TR TN grammars') {
+          steps {
+            sh 'CUDA_VISIBLE_DEVICES="" python nemo_text_processing/text_normalization/normalize.py --lang=tr --text="100" --cache_dir ${TR_TN_CACHE}'
           }
         }
         stage('L0: IT TN grammars') {
@@ -481,6 +487,11 @@ pipeline {
         stage('L1: Run all KO TN/ITN tests (restore grammars from cache)') {
           steps {
             sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ko/ -m "not pleasefixme" --cpu --tn_cache_dir ${KO_TN_CACHE}'
+          }
+        }
+        stage('L1: Run all TR TN tests (restore grammars from cache)') {
+          steps {
+            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/tr/ -m "not pleasefixme" --cpu --tn_cache_dir ${TR_TN_CACHE}'
           }
         }
       }

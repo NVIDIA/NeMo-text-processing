@@ -1,0 +1,57 @@
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import pynini
+from pynini.lib import pynutil
+
+LOWER_LETTERS = "abcçdefgğhıijklmnoöprsştuüvyzâîûqwx"
+UPPER_LETTERS = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX"
+TR_LOWER = pynini.union(*LOWER_LETTERS).optimize()
+TR_UPPER = pynini.union(*UPPER_LETTERS).optimize()
+TR_ALPHA = pynini.union(TR_LOWER, TR_UPPER).optimize()
+
+# Turkish separates a case or possessive suffix from a numeral with an apostrophe: "4'e", "2024'te", "10:30'da".
+APOSTROPHE = pynini.union("'", "’", "‘", "´")
+SUFFIX = pynini.closure(TR_ALPHA, 1).optimize()
+
+
+def attach_suffix(graph: "pynini.FstLike", suffixes: list = None) -> "pynini.FstLike":
+    """
+    Appends the suffix written after an apostrophe to the spoken form, rebuilt for its last word, e.g.
+        "4'e" -> "dörde", "1990'lı" -> "bin dokuz yüz doksanlı", "4'de" -> "dörtte", "100 TL'ye" -> "yüz liraya"
+    See inflection.py.
+
+    Args:
+        graph: an fst whose output is spoken words
+        suffixes: if given, only these suffixes (archiphoneme notation, e.g. ["DA", "(y)A"]) are accepted
+
+    Returns:
+        an fst that accepts the input of graph followed by an apostrophe and a suffix
+    """
+    from nemo_text_processing.text_normalization.tr.inflection import MARK, get_suffix_rewrite, surface_forms
+
+    written = SUFFIX
+    if suffixes is not None:
+        written = pynini.union(*[s for s, a in surface_forms().items() if a in suffixes])
+    return ((graph + pynini.cross(APOSTROPHE, MARK) + written) @ get_suffix_rewrite()).optimize()
+
+
+def name_tokens(graph: "pynini.FstLike") -> "pynini.FstLike":
+    """
+    Wraps a reading of one or more words as a name token: "3-5" -> name: "üç ile beş".
+
+    The words keep plain spaces, not the non-breaking spaces of convert_space: Sparrowhawk prints a name token as it
+    is, so a non-breaking space would stay in its output. VerbalizeFinalFst verbalizes such names.
+    """
+    return pynutil.insert('name: "') + graph + pynutil.insert('"')
