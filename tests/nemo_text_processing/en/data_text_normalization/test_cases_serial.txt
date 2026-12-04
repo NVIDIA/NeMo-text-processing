@@ -35,3 +35,8 @@ your otp is ab9453~your otp is ab nine four five three
 the area is 5^2~the area is five squared
 1.5^3~one point five cubed
 x^2~x squared
+3rd-party~third-party
+a 21st-century novel~a twenty first-century novel
+19th-century art~nineteenth-century art
+the 2nd-largest city~the second-largest city
+1st-class-mail~first-class-mail
