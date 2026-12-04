@@ -44,7 +44,7 @@ pipeline {
 
     stage('NeMo Installation') {
       steps {
-        sh 'pip install -U uv'
+        sh 'pip install uv==0.9.14'
         sh 'uv build --wheel --out-dir dist'
         sh 'uv pip install --system "$(ls dist/*.whl)[all]"'
       }

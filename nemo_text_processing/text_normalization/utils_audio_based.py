@@ -14,9 +14,13 @@
 
 from typing import Dict
 
-from cdifflib import CSequenceMatcher
 
 from nemo_text_processing.utils.logging import logger
+
+try:
+    from cdifflib import CSequenceMatcher
+except ImportError as e:
+    raise ImportError("cdifflib is not installed: pip install nemo_text_processing[audio]") from e
 
 MATCH = "match"
 NONMATCH = "non-match"

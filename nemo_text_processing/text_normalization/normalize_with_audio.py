@@ -18,7 +18,6 @@ from argparse import ArgumentParser
 from time import perf_counter
 from typing import List, Optional, Tuple
 
-import editdistance
 import pynini
 from pynini.lib import rewrite
 
@@ -26,6 +25,11 @@ from nemo_text_processing.text_normalization.data_loader_utils import post_proce
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.utils_audio_based import get_alignment
 from nemo_text_processing.utils.logging import logger
+
+try:
+    import editdistance
+except ImportError as e:
+    raise ImportError("editdistance is not installed: pip install nemo_text_processing[audio]") from e
 
 """
 The script provides multiple normalization options and chooses the best one that minimizes CER of the ASR output

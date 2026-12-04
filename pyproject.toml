@@ -13,14 +13,14 @@
 # limitations under the License.
 
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nemo_text_processing"
 description = "NeMo text processing for ASR and TTS"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "NVIDIA", email = "nemo-toolkit@nvidia.com" }]
 maintainers = [{ name = "NVIDIA", email = "nemo-toolkit@nvidia.com" }]
 requires-python = ">=3.9"
@@ -46,27 +46,24 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Utilities",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Environment :: Console",
     "Natural Language :: English",
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "cdifflib",
-    "editdistance",
     "inflect",
     "joblib",
-    "pandas",
     "pynini<=2.1.7",
     "regex",
     "sacremoses>=0.0.43",
-    "setuptools>=65.5.1",
     "tqdm>=4.41.0",
-    "transformers",
-    "wget",
-    "wrapt",
 ]
 dynamic = ["version"]
 
@@ -77,24 +74,24 @@ Download = "https://github.com/NVIDIA/NeMo-text-processing/releases"
 
 [project.optional-dependencies]
 test = [
+    "nemo_text_processing[audio]",
     "black==25.1.0",
-    "click>=8.0.2",
     "isort>5.1.0,<=6.0.1",
     "parameterized",
     "pynini<=2.1.7",
     "pytest",
-    "pytest-runner",
-    "ruamel.yaml",
-    "sphinx",
-    "sphinxcontrib-bibtex",
-    "wandb",
-    "wget",
-    "wrapt",
 ]
-all = ["nemo_text_processing[test]"]
+audio = ["cdifflib", "editdistance"]
+hybrid = ["nemo_text_processing[audio]", "pandas", "transformers"]
+all = ["nemo_text_processing[test,audio,hybrid]"]
 
 [dependency-groups]
 dev = ["nemo_text_processing[test]"]
+
+[tool.uv]
+# Pynini only ships Linux x86_64 wheels; fail fast instead of compiling it against a missing OpenFst
+no-build-package = ["pynini"]
+environments = ["sys_platform == 'linux'"]
 
 [tool.setuptools]
 include-package-data = true

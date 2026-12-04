@@ -22,12 +22,16 @@ import shutil
 from typing import Dict, List
 
 import model_utils
-import pandas as pd
 import utils
 from joblib import Parallel, delayed
 from tqdm import tqdm
 
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
+
+try:
+    import pandas as pd
+except ImportError as e:
+    raise ImportError("pandas is not installed: pip install nemo_text_processing[hybrid]") from e
 
 parser = argparse.ArgumentParser(description="Re-scoring")
 parser.add_argument("--lang", default="en", type=str, choices=["en"])
