@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from typing import Tuple
+
 import pynini
 from pynini.lib import pynutil
 
@@ -154,7 +156,7 @@ class TimeFst(GraphFst):
         self.fst = self.add_tokens(final_graph).optimize()
 
     @staticmethod
-    def _resolve_suffix_hour(h: int, period_tail: str, allowed: frozenset) -> tuple[bool, int]:
+    def _resolve_suffix_hour(h: int, period_tail: str, allowed: frozenset) -> Tuple[bool, int]:
         """Return (keep_suffix, hour_index) for ``hour_words[hour_index]`` when a day-period applies."""
         if period_tail == "manhã":
             allowed_m = allowed | frozenset({1, 2, 3, 4, 5})
