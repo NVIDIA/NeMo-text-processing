@@ -75,7 +75,7 @@ Download = "https://github.com/NVIDIA/NeMo-text-processing/releases"
 [project.optional-dependencies]
 test = [
     "nemo_text_processing[audio]",
-    "black==25.1.0",
+    "black==26.10.1",
     "isort>5.1.0,<=6.0.1",
     "parameterized",
     "pynini<=2.1.7",
