@@ -35,7 +35,7 @@ def parse_args():
     parser.add_argument(
         "--lang",
         help="language",
-        choices=['ar', 'de', 'en', 'es', 'fr', 'hi', 'hu', 'hy', 'it', 'ja', 'ko', 'pt', 'ru', 'sv', 'vi', 'zh'],
+        choices=['ar', 'de', 'en', 'es', 'fr', 'hi', 'hu', 'hy', 'it', 'ja', 'kk', 'ko', 'pt', 'ru', 'sv', 'vi', 'zh'],
         default="en",
         type=str,
     )
