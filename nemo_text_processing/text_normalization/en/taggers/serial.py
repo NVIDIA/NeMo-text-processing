@@ -28,6 +28,7 @@ from nemo_text_processing.text_normalization.en.graph_utils import (
     convert_space,
 )
 from nemo_text_processing.text_normalization.en.utils import get_abs_path, load_labels
+from nemo_text_processing.text_normalization.en.verbalizers.ordinal import OrdinalFst as OrdinalVerbalizer
 
 
 def _leading_zero_graph(cardinal: GraphFst) -> "pynini.FstLike":
@@ -63,9 +64,13 @@ def _build_serial_graph(
     ).optimize()
 
     serial_graph = pynutil.add_weight(serial_graph, MIN_POS_WEIGHT)
-    serial_graph |= (
-        pynini.closure(NEMO_NOT_SPACE, 1) + (pynini.cross("^2", " squared") | pynini.cross("^3", " cubed")).optimize()
+    # the base of a power is verbalized too, e.g. "3^2" -> "three squared", "1.5^2" -> "one point five squared"
+    digit = pynini.compose(NEMO_DIGIT, num_graph)
+    power_base = num_graph + pynini.closure(
+        pynini.cross(".", " point ") + digit + pynini.closure(pynutil.insert(" ") + digit), 0, 1
     )
+    power_base |= pynini.difference(pynini.closure(NEMO_NOT_SPACE, 1), NEMO_SIGMA + NEMO_DIGIT + NEMO_SIGMA)
+    serial_graph |= (power_base + (pynini.cross("^2", " squared") | pynini.cross("^3", " cubed"))).optimize()
 
     serial_graph = (
         pynini.closure((serial_graph | num_graph | alphas) + delimiter)
@@ -186,6 +191,14 @@ class SerialFst(GraphFst):
             serial_graph_alnum = pynutil.add_weight(serial_graph_alnum, MIN_POS_WEIGHT)
         serial_graph |= serial_graph_alnum
         serial_graph = pynini.compose(pynini.closure(NEMO_NOT_SPACE, 2), serial_graph).optimize()
+
+        # ordinal followed by hyphenated words, e.g. "3rd-party" -> "third-party"
+        ordinal_num = pynini.compose(
+            pynutil.insert('integer: "') + ordinal.graph + pynutil.insert('"'),
+            OrdinalVerbalizer(deterministic=deterministic).graph,
+        )
+        ordinal_compound = ordinal_num + pynini.closure(pynini.accep("-") + alphas, 1)
+        serial_graph |= pynutil.add_weight(ordinal_compound, MIN_NEG_WEIGHT).optimize()
 
         # this is not to verbolize "/" as "slash" in cases like "import/export"
         serial_graph = pynini.compose(
