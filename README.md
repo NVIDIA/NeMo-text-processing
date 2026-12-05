@@ -37,12 +37,7 @@ conda create --name nemo_tn python==3.10
 conda activate nemo_tn
 ```
 
-(Optional) To use [hybrid text normalization](nemo_text_processing/hybrid/README.md) install PyTorch using their [configurator](https://pytorch.org/get-started/locally/). 
-
-```
-conda install pytorch torchvision torchaudio cudatoolkit=11.3 -c pytorch
-```
-**_NOTE:_** The command used to install PyTorch may depend on your system.
+(Optional) To use [hybrid text normalization](nemo_text_processing/hybrid/README.md) install PyTorch using their [configurator](https://pytorch.org/get-started/locally/).
 
 
 ###  Pip
@@ -52,19 +47,24 @@ Use this installation mode if you want the latest released version.
 pip install nemo_text_processing
 ```
 
+Optional features are installed as extras:
+```
+pip install "nemo_text_processing[audio]"   # audio-based normalization (NormalizerWithAudio)
+pip install "nemo_text_processing[hybrid]"  # hybrid text normalization, includes [audio]
+```
+Hybrid text normalization also needs PyTorch, which is not installed by the extra. Install the build for your system with the [PyTorch configurator](https://pytorch.org/get-started/locally/).
+
 **_NOTE:_** This should work on any Linux OS with x86_64. Pip installation on MacOS and Windows are not supported due to the dependency [Pynini](https://www.openfst.org/twiki/bin/view/GRM/Pynini). On a platform other than Linux x86_64, installing from Pip tries to compile Pynini from scratch, and requires OpenFst headers and libraries to be in the expected place. So if it's working for you, it's because you happen to have installed OpenFst in the right way in the right place. So if you want to Pip install Pynini on MacOS, you have to have pre-compiled and pre-installed OpenFst. The Pynini README for that version should tell you which version it needs and what `--enable-foo` flags to use.
 Instead, we recommend you to use conda-forge to install Pynini on MacOS or Windows:
 `conda install -c conda-forge "pynini<=2.1.7"`.
-For Python 3.8, use `conda install -c conda-forge pynini=2.1.6.post1` instead.
 
 
 ###  Pip from source
 
-Use this installation mode if you want the a version from particular GitHub branch (e.g main).
+Use this installation mode if you want a version from a particular GitHub branch (e.g. main).
 
 ```
-pip install Cython
-python -m pip install git+https://github.com/NVIDIA/NeMo-text-processing.git@{BRANCH}#egg=nemo_text_processing
+pip install "nemo_text_processing @ git+https://github.com/NVIDIA/NeMo-text-processing.git@{BRANCH}"
 ```
 
 
@@ -72,13 +72,38 @@ python -m pip install git+https://github.com/NVIDIA/NeMo-text-processing.git@{BR
 
 Use this installation mode if you are contributing to NeMo-text-processing.
 
+We use [uv](https://docs.astral.sh/uv/) for development environments.
+
 ```
 git clone https://github.com/NVIDIA/NeMo-text-processing
 cd NeMo-text-processing
-./reinstall.sh
+uv sync
 ```
 
-**_NOTE:_** If you only want the toolkit without additional conda-based dependencies, you may replace ``reinstall.sh`` with ``pip install -e .`` with the NeMo-text-processing root directory as your current working director.
+`uv sync` creates `.venv`, installs the project in editable mode and adds the
+test and style tooling. Run things through it with `uv run`:
+
+```
+uv run pytest --cpu
+uv run python nemo_text_processing/text_normalization/normalize.py --text="1"
+```
+
+**_NOTE:_** uv is a convenience, not a requirement — the project is a standard
+PEP 621 package. `pip install -e ".[all]"` from the repository root does the same
+thing.
+
+**_NOTE:_** No `uv.lock` is committed. This is a library rather than an
+application, so the resolution that matters is the consumer's; run `uv lock`
+locally if you want one.
+
+
+### Building
+
+```
+uv build
+```
+
+writes a wheel and an sdist to `dist/`. `python -m build` does the same.
 
 
 Contributing
