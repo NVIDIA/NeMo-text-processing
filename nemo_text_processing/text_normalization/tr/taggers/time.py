@@ -58,7 +58,7 @@ class TimeFst(GraphFst):
         ).optimize()
 
         def field(name, graph, first=False):
-            return pynutil.insert(("" if first else NEMO_SPACE) + f'{name}: "') + graph + pynutil.insert('"')
+            return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
 
         def build(hour_graph, sep, suffixes=None, with_suffix=False):
             def suffix(graph):

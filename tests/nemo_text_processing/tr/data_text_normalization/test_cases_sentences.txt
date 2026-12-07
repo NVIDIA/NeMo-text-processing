@@ -4,6 +4,8 @@ Borcunuz 1.250,50 TL'ye ulaştı.~Borcunuz bin iki yüz elli lira elli kuruşa u
 Mesai 09:00 - 18:00 arasıdır.~Mesai dokuz ile on sekiz arasıdır.
 Kredinizin 3. taksiti 15 Kasım'da ödenecek.~Kredinizin üçüncü taksiti on beş kasımda ödenecek.
 Sırada 5.~Sırada beş .
+Toplam 1.250.000.~Toplam bir milyon iki yüz elli bin .
+Bakiye 123.456.789.012.~Bakiye yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki .
 Faiz oranı %2,5'tan %3,5'a çıktı.~Faiz oranı yüzde iki buçuktan yüzde üç buçuğa çıktı.
 Doğrulama kodunuz 482913.~Doğrulama kodunuz dört sekiz iki dokuz bir üç .
 Toplantı 14:30'da başlıyor.~Toplantı on dört otuzda başlıyor.

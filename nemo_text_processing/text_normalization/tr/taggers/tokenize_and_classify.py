@@ -18,7 +18,6 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
-    NEMO_SPACE,
     NEMO_WHITE_SPACE,
     GraphFst,
     delete_extra_space,
@@ -165,20 +164,17 @@ class ClassifyFst(GraphFst):
         punct = pynutil.insert("tokens { ") + pynutil.add_weight(PunctuationFst(deterministic=d).fst, 2.1)
         punct += pynutil.insert(" }")
         punct = pynini.closure(
-            pynini.compose(pynini.closure(NEMO_WHITE_SPACE, 1), delete_extra_space)
-            | (pynutil.insert(NEMO_SPACE) + punct),
+            pynini.compose(pynini.closure(NEMO_WHITE_SPACE, 1), delete_extra_space) | (pynutil.insert(" ") + punct),
             1,
         )
         token = pynutil.insert("tokens { ") + classify + pynutil.insert(" }")
         token_plus_punct = (
-            pynini.closure(punct + pynutil.insert(NEMO_SPACE))
-            + token
-            + pynini.closure(pynutil.insert(NEMO_SPACE) + punct)
+            pynini.closure(punct + pynutil.insert(" ")) + token + pynini.closure(pynutil.insert(" ") + punct)
         )
         graph = token_plus_punct + pynini.closure(
             (
                 pynini.compose(pynini.closure(NEMO_WHITE_SPACE, 1), delete_extra_space)
-                | (pynutil.insert(NEMO_SPACE) + punct + pynutil.insert(NEMO_SPACE))
+                | (pynutil.insert(" ") + punct + pynutil.insert(" "))
             )
             + token_plus_punct
         )

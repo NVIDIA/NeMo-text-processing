@@ -53,7 +53,7 @@ class MoneyFst(GraphFst):
         super().__init__(name="money", kind="classify", deterministic=deterministic)
 
         def field(name, graph, first=False):
-            return pynutil.insert(("" if first else NEMO_SPACE) + f"{name}: \"") + graph + pynutil.insert("\"")
+            return pynutil.insert(("" if first else " ") + f"{name}: \"") + graph + pynutil.insert("\"")
 
         def with_optional_suffix(graph):
             return graph | attach_suffix(graph)
