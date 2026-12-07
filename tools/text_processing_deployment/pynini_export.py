@@ -109,6 +109,7 @@ def parse_args():
             'ja',
             'rw',
             'ko',
+            'kk',
         ],
         type=str,
         default='en',
@@ -142,6 +143,8 @@ if __name__ == '__main__':
 
     if args.language in ['ru', 'es_en', 'hi_en', 'mr'] and args.grammars == 'tn_grammars':
         raise ValueError('Only ITN grammars could be deployed in Sparrowhawk for the selected languages.')
+    if args.language in ['kk'] and args.grammars == 'itn_grammars':
+        raise ValueError('Only TN grammars could be deployed in Sparrowhawk for the selected languages.')
     TNPostProcessingFst = None
     ITNPostProcessingFst = None
     if args.language == 'en':
@@ -355,6 +358,11 @@ if __name__ == '__main__':
             ClassifyFst as TNClassifyFst,
         )
         from nemo_text_processing.text_normalization.ko.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
+    elif args.language == 'kk':
+        from nemo_text_processing.text_normalization.kk.taggers.tokenize_and_classify import (
+            ClassifyFst as TNClassifyFst,
+        )
+        from nemo_text_processing.text_normalization.kk.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
     else:
         raise KeyError(f"Language {args.language} is not defined for export.")
     output_dir = os.path.join(args.output_dir, f"{args.language}_{args.grammars}_{args.input_case}")
