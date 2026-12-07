@@ -21,7 +21,7 @@ from pynini.lib import pynutil
 from nemo_text_processing.inverse_text_normalization.bantu.graph_utils import SINGLE_SPACES
 from nemo_text_processing.inverse_text_normalization.bantu.profile import CardinalProfile
 from nemo_text_processing.inverse_text_normalization.bantu.taggers.tokenize_and_classify import build_classifier
-from nemo_text_processing.inverse_text_normalization.lg.settings import load
+from nemo_text_processing.inverse_text_normalization.lg.utils import load
 from nemo_text_processing.text_normalization.en.graph_utils import (
     INPUT_LOWER_CASED,
     NEMO_CHAR,
@@ -100,7 +100,7 @@ class ClassifyFst(GraphFst):
     """
     Final class that composes all other classification grammars for Luganda
     on the shared Bantu kernel. The grammar is built by the kernel from data/ and
-    settings.py; see bantu.taggers.tokenize_and_classify.build_classifier. One Luganda
+    utils.py; see bantu.taggers.tokenize_and_classify.build_classifier. One Luganda
     step is added: contracted "and" is split off a scale word where that gives an amount
     (split_contracted_and, keep_converted_splits).
     For deployment, this grammar will be compiled and exported to OpenFst Finite State Archive (FAR) File.

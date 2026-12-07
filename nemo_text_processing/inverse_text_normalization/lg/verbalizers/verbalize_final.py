@@ -14,7 +14,7 @@
 # limitations under the License.
 
 from nemo_text_processing.inverse_text_normalization.bantu.verbalizers.verbalize_final import build_final_verbalizer
-from nemo_text_processing.inverse_text_normalization.lg.settings import SKELETON
+from nemo_text_processing.inverse_text_normalization.lg.utils import SKELETON
 from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
 
 
