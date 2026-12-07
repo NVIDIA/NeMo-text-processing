@@ -42,7 +42,14 @@ class RomanFst(GraphFst):
         for k_word in load_labels(key_word_path):
             key_words.append(k_word[0])
 
-        key_words_fst = pynini.union(*[pynini.accep(word) for word in key_words]).optimize()
+        key_word_patterns = []
+        for word in key_words:
+            key_word_patterns.append(pynini.accep(word))
+            capitalized = word[0].upper() + word[1:]
+            if capitalized != word:
+                key_word_patterns.append(pynini.cross(capitalized, word))
+
+        key_words_fst = pynini.union(*key_word_patterns).optimize()
 
         roman_numeral_path = get_abs_path("data/roman/roman_numerals.tsv")
         roman_numeral_pairs = load_labels(roman_numeral_path)
