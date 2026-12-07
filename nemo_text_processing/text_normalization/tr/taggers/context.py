@@ -1,4 +1,5 @@
 # Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, Doruk Dumlu.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -23,6 +24,7 @@ from nemo_text_processing.text_normalization.tr.graph_utils import (
     TR_ALPHA,
     TR_LOWER,
     attach_suffix,
+    capitalized,
     name_tokens,
 )
 from nemo_text_processing.text_normalization.tr.inflection import surface_forms
@@ -30,10 +32,6 @@ from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 # Words that join list items: "1., 2. ve 3. taksit"
 CONNECTORS = ["ve", "veya", "ile", "ya", "da"]
-
-
-def capitalized(words):
-    return words + [w[0].upper() + w[1:] for w in words if w[0].islower()]
 
 
 class ContextFst(GraphFst):
@@ -94,10 +92,9 @@ class ContextFst(GraphFst):
 
         # times, also a range after "saat" ("saat 09.00-17.30"), and speeds
         time = composed["time"] | composed["time_in_context"]
-        to = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + pynini.cross(
-            pynini.union("-", "–"), NEMO_SPACE + "ile" + NEMO_SPACE
-        )
-        to += pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
+        optional_space = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
+        dash = pynini.cross(pynini.union("-", "–"), NEMO_SPACE + "ile" + NEMO_SPACE)
+        to = optional_space + dash + optional_space
         clock = word_list(capitalized(["saat"])) + space + (composed["time_in_context"] | time + to + time)
         speed = word_list(capitalized(["saatte"])) + space + composed["speed_after_per_word"]
 

@@ -1,4 +1,5 @@
 # Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, Doruk Dumlu.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -120,7 +121,7 @@ def surface_forms() -> dict:
 
 
 def number_words() -> list:
-    """The words a spoken number can end in: "sıfır", "bir".."dokuz", "on".."doksan", "yüz", "bin", "milyon".."""
+    """The words a spoken number can end in: "sıfır", "bir" to "dokuz", "on" to "doksan", "yüz", "bin" and up."""
     words = {"sıfır", "yüz", "bin", "milyon", "milyar", "trilyon", "katrilyon"}
     for name in ("digit", "tens"):
         words |= {row[1] for row in load_labels(get_abs_path(f"data/number/{name}.tsv"))}

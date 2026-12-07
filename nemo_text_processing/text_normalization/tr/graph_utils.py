@@ -1,4 +1,5 @@
 # Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, Doruk Dumlu.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -24,6 +25,16 @@ TR_UPPER = pynini.union(*UPPER_LETTERS).optimize()
 TR_ALPHA = pynini.union(TR_LOWER, TR_UPPER).optimize()
 # Lower-cases the first letter: "Ocak" -> "ocak", "İzmir" -> "izmir"
 LOWER_FIRST = (pynini.string_map(list(zip(UPPER_LETTERS, LOWER_LETTERS))) + NEMO_SIGMA).optimize()
+_TO_UPPER = dict(zip(LOWER_LETTERS, UPPER_LETTERS))
+
+
+def capitalized(words: list) -> list:
+    """
+    The words, and the lower-case ones also with a Turkish upper-case first letter (str.upper() gives "I" for "i"):
+        ["saat", "ilçe", "PIN"] -> ["saat", "ilçe", "PIN", "Saat", "İlçe"]
+    """
+    return words + [_TO_UPPER[w[0]] + w[1:] for w in words if w[0] in _TO_UPPER]
+
 
 # Turkish groups thousands with a dot: "1.250.000"
 THOUSANDS_SEPARATOR = "."
