@@ -16,12 +16,7 @@
 import pynini
 from pynini.lib import pynutil, rewrite
 
-from nemo_text_processing.text_normalization.en.graph_utils import (
-    NEMO_CHAR,
-    NEMO_DIGIT,
-    NEMO_SPACE,
-    GraphFst,
-)
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
 from nemo_text_processing.text_normalization.tr.inflection import inflect_last_number_word, locative_word
