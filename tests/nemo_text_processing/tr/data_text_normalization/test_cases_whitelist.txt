@@ -6,3 +6,6 @@ T.C.~te ce
 KDV~katma değer vergisi
 M.Ö.~milattan önce
 24/7~yirmi dört yedi
+Dr. Ayaz~doktor Ayaz
+Prof. Dr. Ayşe Kaya~profesör doktor Ayşe Kaya
+Av. Mehmet Yılmaz~avukat Mehmet Yılmaz

@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
     NEMO_NOT_QUOTE,
+    NEMO_SPACE,
     GraphFst,
     delete_preserve_order,
     delete_space,
@@ -46,7 +47,7 @@ class DateFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        space = delete_space + pynutil.insert(" ")
+        space = delete_space + pynutil.insert(NEMO_SPACE)
         graph = field("day") + space + field("month") + pynini.closure(space + field("year"), 0, 1)
         graph |= field("month") + space + field("year")
         self.fst = self.delete_tokens(graph + delete_preserve_order).optimize()

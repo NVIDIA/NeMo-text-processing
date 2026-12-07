@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_SIGMA, NEMO_SPACE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE
-from nemo_text_processing.text_normalization.tr.utils import get_abs_path
+from nemo_text_processing.text_normalization.tr.inflection import inflect_last_number_word, ordinal_word
 
 # Written ordinal endings after the digits: "5'inci", "3üncü", "2'nci"
 WRITTEN_ENDINGS = pynini.union("inci", "ıncı", "uncu", "üncü", "nci", "ncı", "ncu", "ncü")
@@ -40,8 +40,8 @@ class OrdinalFst(GraphFst):
         "3üncü" -> ordinal { integer: "üçüncü" }
         "21." -> ordinal { integer: "yirmi birinci" } (only through self.fst_dot, see below)
 
-    The ordinal suffix follows vowel harmony with the last number word, so the last word is replaced from a table
-    ("bir" -> "birinci", "üç" -> "üçüncü", "altı" -> "altıncı").
+    The ordinal suffix -(I)ncI goes on the last number word, with vowel harmony and softening ("bir" -> "birinci",
+    "üç" -> "üçüncü", "altı" -> "altıncı", "dört" -> "dördüncü"); see inflection.py.
 
     A number followed by a dot is an ordinal only before a word ("5. sırada" -> "beşinci sırada"); at the end of a
     sentence it is a number and a full stop. self.fst_dot is therefore kept apart and used by ContextFst only in
@@ -56,9 +56,7 @@ class OrdinalFst(GraphFst):
     def __init__(self, cardinal: GraphFst, deterministic: bool = True):
         super().__init__(name="ordinal", kind="classify", deterministic=deterministic)
 
-        endings = pynini.string_file(get_abs_path("data/ordinals/ordinal_endings.tsv"))
-        last_word_to_ordinal = pynini.union(endings, NEMO_SIGMA + NEMO_SPACE + endings)
-        self.graph = (cardinal.graph @ last_word_to_ordinal).optimize()
+        self.graph = (cardinal.graph @ inflect_last_number_word(ordinal_word)).optimize()
 
         written = self.graph + pynini.closure(pynutil.delete(APOSTROPHE), 0, 1) + pynutil.delete(WRITTEN_ENDINGS)
         dotted = self.graph + pynutil.delete(".")

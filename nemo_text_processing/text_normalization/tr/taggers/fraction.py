@@ -18,12 +18,12 @@ from pynini.lib import pynutil, rewrite
 from nemo_text_processing.text_normalization.en.graph_utils import (
     NEMO_CHAR,
     NEMO_DIGIT,
-    NEMO_SIGMA,
     NEMO_SPACE,
     GraphFst,
 )
 from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.tr.graph_utils import APOSTROPHE, SUFFIX, attach_suffix
+from nemo_text_processing.text_normalization.tr.inflection import inflect_last_number_word, locative_word
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 # Denominators read the Turkish way, denominator first in the locative: "3/4" -> "dörtte üç"
@@ -53,8 +53,7 @@ class FractionFst(GraphFst):
     def __init__(self, cardinal: GraphFst, deterministic: bool = True):
         super().__init__(name="fraction", kind="classify", deterministic=deterministic)
 
-        locative = pynini.string_file(get_abs_path("data/fractions/denominator_locative.tsv"))
-        to_locative = cardinal.graph @ pynini.union(locative, NEMO_SIGMA + NEMO_SPACE + locative)
+        to_locative = cardinal.graph @ inflect_last_number_word(locative_word)
         plain_number = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph
         numerator = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT, 0, 2)) @ cardinal.graph
 

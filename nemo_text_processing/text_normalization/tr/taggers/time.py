@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
 CASE_SUFFIXES = ["DA", "DAn", "(y)A", "DAki"]
@@ -53,12 +53,12 @@ class TimeFst(GraphFst):
 
         # "01".."59": "05" -> "sıfır beş", "30" -> "otuz"; "00" is handled by the callers
         minutes = pynini.union(
-            pynini.cross("0", "sıfır ") + ((NEMO_DIGIT - "0") @ cardinal.graph),
+            pynini.cross("0", "sıfır" + NEMO_SPACE) + ((NEMO_DIGIT - "0") @ cardinal.graph),
             (pynini.union("1", "2", "3", "4", "5") + NEMO_DIGIT) @ cardinal.graph,
         ).optimize()
 
         def field(name, graph, first=False):
-            return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
+            return pynutil.insert(("" if first else NEMO_SPACE) + f'{name}: "') + graph + pynutil.insert('"')
 
         def build(hour_graph, sep, suffixes=None, with_suffix=False):
             def suffix(graph):

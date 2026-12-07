@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
 
@@ -42,7 +42,7 @@ class TelephoneFst(GraphFst):
         super().__init__(name="telephone", kind="classify", deterministic=deterministic)
 
         zero = pynini.cross("0", "sıfır")
-        zero_space = zero + pynutil.insert(" ")
+        zero_space = zero + pynutil.insert(NEMO_SPACE)
 
         def group(n):
             """A group of n digits read as a number, leading zeros one by one: "45" -> "kırk beş", "05" -> "sıfır beş"."""
@@ -52,15 +52,16 @@ class TelephoneFst(GraphFst):
             # (the closures are bounded by composing with exactly n digits)
             return (NEMO_DIGIT**n @ readings).optimize()
 
-        comma = pynutil.insert(", ")
-        sep = pynini.union(" ", "-", ".")
+        comma = pynutil.insert("," + NEMO_SPACE)
+        sep = pynini.union(NEMO_SPACE, "-", ".")
         delete_sep = pynutil.delete(sep)
         optional_sep = pynini.closure(delete_sep, 0, 1)
 
         # subscriber number: "123 45 67"
         subscriber = group(3) + optional_sep + comma + group(2) + optional_sep + comma + group(2)
-        operator = ((NEMO_DIGIT - "0") + NEMO_DIGIT**2) @ cardinal.graph  # "532"
-        area = zero + pynutil.insert(" ") + operator  # "0532"
+        # operator or area code, read as a number after the trunk zero: "0532" -> "sıfır beş yüz otuz iki"
+        operator = ((NEMO_DIGIT - "0") + NEMO_DIGIT**2) @ cardinal.graph
+        area = zero + pynutil.insert(NEMO_SPACE) + operator
         area |= pynutil.delete("(") + area + pynutil.delete(")")
 
         national = area + optional_sep + comma + subscriber
@@ -68,7 +69,7 @@ class TelephoneFst(GraphFst):
             pynutil.insert('country_code: "')
             + pynini.cross("+90", "artı doksan")
             + pynutil.insert('" ')
-            + pynutil.delete(pynini.closure(" ", 0, 1))
+            + pynutil.delete(pynini.closure(NEMO_SPACE, 0, 1))
             + pynutil.insert('number_part: "')
             + operator
             + optional_sep

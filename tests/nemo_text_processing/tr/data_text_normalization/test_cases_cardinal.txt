@@ -1,6 +1,23 @@
 1~bir
+2~iki
+3~üç
+4~dört
+5~beş
+6~altı
+7~yedi
+8~sekiz
+9~dokuz
 10~on
 11~on bir
+12~on iki
+13~on üç
+14~on dört
+15~on beş
+16~on altı
+17~on yedi
+18~on sekiz
+19~on dokuz
+20~yirmi
 45~kırk beş
 100~yüz
 101~yüz bir
@@ -15,6 +32,8 @@
 1.250.000~bir milyon iki yüz elli bin
 2.000.000.000~iki milyar
 123456789012~yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki
+123.456.789.012~yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki
+12.345~on iki bin üç yüz kırk beş
 -5~eksi beş
 4'e~dörde
 4'ü~dördü

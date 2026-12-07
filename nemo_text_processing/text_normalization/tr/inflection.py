@@ -31,7 +31,7 @@ from functools import lru_cache
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_SPACE
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_CHAR, NEMO_SIGMA, NEMO_SPACE
 from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.tr.graph_utils import SUFFIX
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
@@ -119,11 +119,36 @@ def surface_forms() -> dict:
     return {**forms, **upper}
 
 
-def _target_words() -> list:
-    """The closed set of words a written suffix can land on."""
-    words = {"sıfır", "yüz", "bin", "milyon", "milyar", "trilyon", "katrilyon", "buçuk"}
+def number_words() -> list:
+    """The words a spoken number can end in: "sıfır", "bir".."dokuz", "on".."doksan", "yüz", "bin", "milyon".."""
+    words = {"sıfır", "yüz", "bin", "milyon", "milyar", "trilyon", "katrilyon"}
     for name in ("digit", "tens"):
         words |= {row[1] for row in load_labels(get_abs_path(f"data/number/{name}.tsv"))}
+    return sorted(words)
+
+
+def ordinal_word(word: str) -> str:
+    """The ordinal of a number word, -(I)ncI: "bir" -> "birinci", "altı" -> "altıncı", "dört" -> "dördüncü"."""
+    return inflect_word(word, "ncI" if word[-1] in VOWELS else "IncI")
+
+
+def locative_word(word: str) -> str:
+    """The locative of a number word, -DA: "iki" -> "ikide", "dört" -> "dörtte", "yüz" -> "yüzde"."""
+    return inflect_word(word, "DA")
+
+
+def inflect_last_number_word(inflect) -> 'pynini.FstLike':
+    """
+    Maps a spoken number to the same words with the last one inflected by inflect, e.g. with ordinal_word:
+        "yirmi bir" -> "yirmi birinci"
+    """
+    table = pynini.string_map([(word, inflect(word)) for word in number_words()])
+    return pynini.union(table, NEMO_SIGMA + NEMO_SPACE + table).optimize()
+
+
+def _target_words() -> list:
+    """The closed set of words a written suffix can land on."""
+    words = set(number_words()) | {"buçuk"}
     words |= {row[1] for row in load_labels(get_abs_path("data/dates/months.tsv"))}
     for _, major, minor in load_labels(get_abs_path("data/money/currency.tsv")):
         words |= {major, minor}

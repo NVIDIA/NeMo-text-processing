@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst, delete_space
 
 
 class TimeFst(GraphFst):
@@ -41,7 +41,7 @@ class TimeFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        space = delete_space + pynutil.insert(" ")
+        space = delete_space + pynutil.insert(NEMO_SPACE)
         graph = field("hours") + pynini.closure(
             space + field("minutes") + pynini.closure(space + field("seconds"), 0, 1),
             0,

@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
     NEMO_NOT_QUOTE,
+    NEMO_SPACE,
     GraphFst,
     delete_preserve_order,
     delete_space,
@@ -46,7 +47,7 @@ class MoneyFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        space = delete_space + pynutil.insert(" ")
+        space = delete_space + pynutil.insert(NEMO_SPACE)
         major = field("integer_part") + space + field("currency_maj")
         minor = field("fractional_part") + space + field("currency_min")
         graph = (major | major + space + minor | minor) + delete_preserve_order

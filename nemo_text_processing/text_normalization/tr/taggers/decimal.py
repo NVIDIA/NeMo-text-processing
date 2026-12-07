@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
 
 
@@ -30,7 +30,7 @@ def get_fractional_graph(cardinal: GraphFst) -> "pynini.FstLike":
     Returns:
         an fst over digit strings
     """
-    zeros = pynini.closure(pynini.cross("0", "sıfır "))
+    zeros = pynini.closure(pynini.cross("0", "sıfır" + NEMO_SPACE))
     rest = ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT)) @ cardinal.graph
     all_zeros = pynini.cross(pynini.closure("0", 1), "sıfır")
     return (zeros + rest | all_zeros).optimize()
@@ -74,7 +74,9 @@ class DecimalFst(GraphFst):
 
         # ",5" after a non-zero integer is "buçuk": "2,5" -> "iki buçuk", "%2,5'luk" -> "yüzde iki buçukluk"
         nonzero = (pynini.closure(NEMO_DIGIT | ".", 1) - "0") @ cardinal.graph
-        half = (nonzero + pynutil.delete(pynini.union(",", ".") + "5") + pynutil.insert(" buçuk")).optimize()
+        half = (
+            nonzero + pynutil.delete(pynini.union(",", ".") + "5") + pynutil.insert(NEMO_SPACE + "buçuk")
+        ).optimize()
         half = pynutil.insert('integer_part: "') + (half | attach_suffix(half)) + pynutil.insert('"')
 
         self.final_graph_wo_negative = (

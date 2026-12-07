@@ -17,7 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.en.utils import load_labels
-from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix, lower_or_capitalized
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
 
@@ -46,7 +46,10 @@ class DateFst(GraphFst):
         super().__init__(name="date", kind="classify", deterministic=deterministic)
 
         month_numbers = load_labels(get_abs_path("data/dates/months.tsv"))
-        month_names = pynini.string_file(get_abs_path("data/dates/month_names.tsv"))
+        # "ocak", "Ocak", "Oca", "Oca." -> "ocak"
+        abbreviations = pynini.string_file(get_abs_path("data/dates/month_abbreviations.tsv"))
+        month_names = lower_or_capitalized(pynini.union(*[name for _, name in month_numbers]))
+        month_names |= abbreviations + pynini.closure(pynutil.delete("."), 0, 1)
 
         day_values = [str(d) for d in range(1, 32)]
         day_digits = pynini.union(*day_values, *[f"0{d}" for d in range(1, 10)])
@@ -68,7 +71,7 @@ class DateFst(GraphFst):
         short_year |= attach_suffix(short_year)
 
         def field(name, graph, first=False):
-            return pynutil.insert(("" if first else " ") + f'{name}: "') + graph + pynutil.insert('"')
+            return pynutil.insert(("" if first else NEMO_SPACE) + f'{name}: "') + graph + pynutil.insert('"')
 
         numeric = []
         for sep in [".", "/", "-"]:

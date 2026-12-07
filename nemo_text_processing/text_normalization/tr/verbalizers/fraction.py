@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
     NEMO_NOT_QUOTE,
+    NEMO_SPACE,
     GraphFst,
     delete_preserve_order,
     delete_space,
@@ -49,10 +50,14 @@ class FractionFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        integer = pynini.closure(field("integer_part") + delete_space + pynutil.insert(" tam "), 0, 1)
-        named = integer + field("denominator") + delete_space + pynutil.insert(" ") + field("numerator")
+        integer = pynini.closure(
+            field("integer_part") + delete_space + pynutil.insert(NEMO_SPACE + "tam" + NEMO_SPACE), 0, 1
+        )
+        named = integer + field("denominator") + delete_space + pynutil.insert(NEMO_SPACE) + field("numerator")
         named += delete_space + delete_preserve_order
-        division = field("numerator") + delete_space + pynutil.insert(" bölü ") + field("denominator")
+        division = (
+            field("numerator") + delete_space + pynutil.insert(NEMO_SPACE + "bölü" + NEMO_SPACE) + field("denominator")
+        )
         division += delete_space + pynutil.delete('morphosyntactic_features: "bölü"')
         self.numbers = (named | division).optimize()
         self.fst = self.delete_tokens(self.numbers).optimize()

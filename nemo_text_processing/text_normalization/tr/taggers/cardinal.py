@@ -22,29 +22,10 @@ from nemo_text_processing.text_normalization.en.graph_utils import (
     GraphFst,
     delete_space,
 )
-from nemo_text_processing.text_normalization.tr.graph_utils import TR_ALPHA, attach_suffix
+from nemo_text_processing.text_normalization.tr.graph_utils import TR_ALPHA, attach_suffix, filter_thousands
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
-# Turkish groups thousands with a dot: "1.250.000"
-THOUSANDS_SEPARATOR = "."
 MAX_DIGITS = 18
-
-
-def filter_thousands(fst: "pynini.FstLike") -> "pynini.FstLike":
-    """
-    Accepts a plain digit string, or one grouped in threes with dots, removes the dots and composes the result
-    onto fst:
-        "1250" -> "1250", "1.250.000" -> "1250000"
-
-    Args:
-        fst: an fst over digit strings
-
-    Returns:
-        fst: the composition
-    """
-    up_to_three_digits = pynini.closure(NEMO_DIGIT, 1, 3) - pynini.union("0", "00", "000")
-    grouped = up_to_three_digits + pynini.closure(pynutil.delete(THOUSANDS_SEPARATOR) + NEMO_DIGIT**3, 1)
-    return (pynini.closure(NEMO_DIGIT, 1) | grouped) @ fst
 
 
 class CardinalFst(GraphFst):
@@ -82,7 +63,7 @@ class CardinalFst(GraphFst):
 
         hundred = pynini.union(
             pynini.cross("1", "yüz"),
-            ((NEMO_DIGIT - "0" - "1") @ digit) + pynutil.insert(" yüz"),
+            ((NEMO_DIGIT - "0" - "1") @ digit) + pynutil.insert(NEMO_SPACE + "yüz"),
         )
         # "000".."999" with at least one non-zero digit
         three_digits = pynini.union(
@@ -93,12 +74,12 @@ class CardinalFst(GraphFst):
         self.three_digits = three_digits.optimize()
 
         def scale(word: str) -> "pynini.FstLike":
-            return pynini.union(pynutil.delete("000"), three_digits + pynutil.insert(f" {word} "))
+            return pynini.union(pynutil.delete("000"), three_digits + pynutil.insert(NEMO_SPACE + word + NEMO_SPACE))
 
         thousands = pynini.union(
             pynutil.delete("000"),
-            pynini.cross("001", "bin "),
-            ((NEMO_DIGIT**3 - "000" - "001") @ three_digits) + pynutil.insert(" bin "),
+            pynini.cross("001", "bin" + NEMO_SPACE),
+            ((NEMO_DIGIT**3 - "000" - "001") @ three_digits) + pynutil.insert(NEMO_SPACE + "bin" + NEMO_SPACE),
         )
         units = pynini.union(pynutil.delete("000"), three_digits)
 

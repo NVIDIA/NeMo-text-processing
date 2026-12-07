@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.tr.graph_utils import attach_suffix, name_tokens
 
 
@@ -44,7 +44,8 @@ class SerialFst(GraphFst):
         thousands = pynini.closure(NEMO_DIGIT, 1, 3) + pynini.closure("." + NEMO_DIGIT**3, 1)
         version_written = pynini.difference(part + pynini.closure("." + part, 2), thousands)
         version = pynini.compose(
-            version_written, spoken_part + pynini.closure(pynini.cross(".", " nokta ") + spoken_part, 2)
+            version_written,
+            spoken_part + pynini.closure(pynini.cross(".", NEMO_SPACE + "nokta" + NEMO_SPACE) + spoken_part, 2),
         )
 
         # "3:2" -> "üçe iki": the first number takes the dative, built like a written suffix "3'e"
@@ -52,14 +53,14 @@ class SerialFst(GraphFst):
             ((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT, 0, 1)) + pynini.cross(":", "'e"),
             attach_suffix(cardinal.graph),
         )
-        ratio = to_dative + pynutil.insert(" ") + ((NEMO_DIGIT - "0") @ cardinal.graph)
+        ratio = to_dative + pynutil.insert(NEMO_SPACE) + ((NEMO_DIGIT - "0") @ cardinal.graph)
 
         # three or more dash-separated groups are a code, not a range: "12-34-56", "1234-5678-9012"; groups of up
         # to three digits are read as numbers, longer ones digit by digit
         group = pynini.compose((NEMO_DIGIT - "0") + pynini.closure(NEMO_DIGIT, 0, 2) | "0", cardinal.graph)
         group |= pynini.compose("0" + pynini.closure(NEMO_DIGIT, 1, 2), cardinal.digits)  # leading zero: "05"
         group |= pynini.compose(pynini.closure(NEMO_DIGIT, 4), cardinal.digits)
-        chain = group + pynini.closure(pynini.cross("-", ", ") + group, 2)
+        chain = group + pynini.closure(pynini.cross("-", "," + NEMO_SPACE) + group, 2)
 
         self.graph = (version | ratio | chain).optimize()
         self.fst = name_tokens(self.graph).optimize()

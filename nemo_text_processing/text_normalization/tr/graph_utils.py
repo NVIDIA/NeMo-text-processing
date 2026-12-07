@@ -15,11 +15,44 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SIGMA
+
 LOWER_LETTERS = "abcçdefgğhıijklmnoöprsştuüvyzâîûqwx"
-UPPER_LETTERS = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX"
+UPPER_LETTERS = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÂÎÛQWX"  # same order: "ı" <-> "I", "i" <-> "İ"
 TR_LOWER = pynini.union(*LOWER_LETTERS).optimize()
 TR_UPPER = pynini.union(*UPPER_LETTERS).optimize()
 TR_ALPHA = pynini.union(TR_LOWER, TR_UPPER).optimize()
+# Lower-cases the first letter: "Ocak" -> "ocak", "İzmir" -> "izmir"
+LOWER_FIRST = (pynini.string_map(list(zip(UPPER_LETTERS, LOWER_LETTERS))) + NEMO_SIGMA).optimize()
+
+# Turkish groups thousands with a dot: "1.250.000"
+THOUSANDS_SEPARATOR = "."
+
+
+def filter_thousands(fst: "pynini.FstLike") -> "pynini.FstLike":
+    """
+    Accepts a plain digit string, or one grouped in threes with dots, removes the dots and composes the result
+    onto fst:
+        "1250" -> "1250", "1.250.000" -> "1250000"
+
+    Args:
+        fst: an fst over digit strings
+
+    Returns:
+        fst: the composition
+    """
+    up_to_three_digits = pynini.closure(NEMO_DIGIT, 1, 3) - pynini.union("0", "00", "000")
+    grouped = up_to_three_digits + pynini.closure(pynutil.delete(THOUSANDS_SEPARATOR) + NEMO_DIGIT**3, 1)
+    return (pynini.closure(NEMO_DIGIT, 1) | grouped) @ fst
+
+
+def lower_or_capitalized(words: "pynini.FstLike") -> "pynini.FstLike":
+    """
+    Accepts lower-case words as they are and with an upper-case first letter, and outputs them lower-case:
+        "ocak" -> "ocak", "Ocak" -> "ocak"
+    """
+    return (words | LOWER_FIRST @ words).optimize()
+
 
 # Turkish separates a case or possessive suffix from a numeral with an apostrophe: "4'e", "2024'te", "10:30'da".
 APOSTROPHE = pynini.union("'", "’", "‘", "´")

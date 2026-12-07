@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.en.graph_utils import (
     NEMO_NOT_QUOTE,
+    NEMO_SPACE,
     GraphFst,
     delete_preserve_order,
     delete_space,
@@ -53,7 +54,7 @@ class MeasureFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        space = delete_space + pynutil.insert(" ")
+        space = delete_space + pynutil.insert(NEMO_SPACE)
         # preserve_order is optional here: Sparrowhawk keeps the order but does not print the field
         preserved = delete_space + delete_preserve_order
         number = cardinal.fst | decimal.fst | fraction.fst

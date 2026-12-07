@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import string
+
 import pynini
 from pynini.lib import pynutil
 
@@ -28,7 +30,7 @@ def number_pairs():
     An fst cannot compare two numbers in general, but up to three digits the pairs can be enumerated by length and
     by the first digit where they differ. Note that fst ** 0 is an unbounded closure in pynini, hence digits().
     """
-    separator = pynini.closure(" ", 0, 1) + pynini.union("-", "–") + pynini.closure(" ", 0, 1)
+    separator = pynini.closure(NEMO_SPACE, 0, 1) + pynini.union("-", "–") + pynini.closure(NEMO_SPACE, 0, 1)
 
     def digits(n):
         return NEMO_DIGIT**n if n > 0 else pynini.accep("")
@@ -49,8 +51,8 @@ def number_pairs():
             prefixes = [""] if k == 0 else [str(p) for p in range(10 ** (k - 1), 10**k)]
             rest = digits(n - k - 1)
             for prefix in prefixes:
-                for d1 in "0123456789":
-                    for d2 in "0123456789":
+                for d1 in string.digits:
+                    for d2 in string.digits:
                         if d1 == d2 or (k == 0 and "0" in (d1, d2)):
                             continue
                         branch = prefix + d1 + rest + separator + prefix + d2 + rest
@@ -96,15 +98,15 @@ class RangeFst(GraphFst):
         # dates written with words only: an ISO or slashed date does not appear in a range
         date = pynini.compose(pynini.closure(pynini.difference(NEMO_CHAR, pynini.union("-", "/"))), composed["date"])
         optional_space = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
-        to = optional_space + pynini.cross(pynini.union("-", "–"), " ile ") + optional_space
-        unit = optional_space + pynutil.insert(" ") + units  # read once, after the second number
+        to = optional_space + pynini.cross(pynini.union("-", "–"), NEMO_SPACE + "ile" + NEMO_SPACE) + optional_space
+        unit = optional_space + pynutil.insert(NEMO_SPACE) + units  # read once, after the second number
         optional_unit = pynini.closure(unit, 0, 1)
 
         # "1914-1918", "36,5-37,2 °C", "09.00-17.30", "12 Nisan - 30 Haziran 2024", "23-25 Aralık"; two small
         # numbers are left to the comparison below
-        separator = pynini.closure(" ", 0, 1) + pynini.union("-", "–") + pynini.closure(" ", 0, 1)
+        separator = pynini.closure(NEMO_SPACE, 0, 1) + pynini.union("-", "–") + pynini.closure(NEMO_SPACE, 0, 1)
         unit_names = pynini.union(*[row[0] for row in load_labels(get_abs_path("data/measures/units.tsv"))])
-        written_unit = pynini.closure(pynini.closure(" ", 0, 1) + unit_names + written_suffix, 0, 1)
+        written_unit = pynini.closure(pynini.closure(NEMO_SPACE, 0, 1) + unit_names + written_suffix, 0, 1)
         two_small = (small_written + separator + small_written + written_suffix + written_unit).optimize()
         not_two_small = pynini.difference(pynini.closure(NEMO_CHAR), two_small)
         side = (time | date | decimal | large | small).optimize()
@@ -116,20 +118,32 @@ class RangeFst(GraphFst):
         numeric |= pynini.compose(less + written_suffix, small_pair)
 
         # dimensions: "30x20x10 cm"
-        times = optional_space + pynini.cross(pynini.union("x", "×"), " çarpı ") + optional_space
+        times = (
+            optional_space + pynini.cross(pynini.union("x", "×"), NEMO_SPACE + "çarpı" + NEMO_SPACE) + optional_space
+        )
         numeric |= pynini.closure(small + times, 1, 2) + small
 
         graph = numeric + optional_unit  # the unit is read once, after the second number
-        score = optional_space + pynini.cross(pynini.union("-", "–"), " ") + optional_space
+        score = optional_space + pynini.cross(pynini.union("-", "–"), NEMO_SPACE) + optional_space
         graph |= pynini.compose(not_less + written_suffix, small + score + small)
 
         # percent: "%10-20", "%10-%20", "10-20%"
         percent = pynutil.delete("%") + optional_space
         percent_number = small | decimal
         graph |= (
-            percent + pynutil.insert("yüzde ") + percent_number + to + pynini.closure(percent, 0, 1) + percent_number
+            percent
+            + pynutil.insert("yüzde" + NEMO_SPACE)
+            + percent_number
+            + to
+            + pynini.closure(percent, 0, 1)
+            + percent_number
         )
-        graph |= pynutil.insert("yüzde ") + pynini.compose(less, small_pair) + optional_space + pynutil.delete("%")
+        graph |= (
+            pynutil.insert("yüzde" + NEMO_SPACE)
+            + pynini.compose(less, small_pair)
+            + optional_space
+            + pynutil.delete("%")
+        )
 
         self.graph = graph.optimize()
         self.fst = name_tokens(self.graph).optimize()

@@ -28,21 +28,6 @@ from nemo_text_processing.text_normalization.tr.graph_utils import (
 from nemo_text_processing.text_normalization.tr.inflection import surface_forms
 from nemo_text_processing.text_normalization.tr.utils import get_abs_path
 
-# Words after which a number is a code, read digit by digit: "Doğrulama kodunuz 482913"
-CODE_WORDS = [
-    "kod",
-    "kodu",
-    "kodunuz",
-    "kodum",
-    "şifre",
-    "şifreniz",
-    "şifrem",
-    "parola",
-    "parolanız",
-    "pin",
-    "PIN",
-    "OTP",
-]
 # Words that join list items: "1., 2. ve 3. taksit"
 CONNECTORS = ["ve", "veya", "ile", "ya", "da"]
 
@@ -81,7 +66,7 @@ class ContextFst(GraphFst):
     def __init__(self, composed: dict, cardinal: GraphFst, input_case: str, deterministic: bool = True):
         super().__init__(name="context", kind="classify", deterministic=deterministic)
 
-        space = pynini.cross(pynini.closure(NEMO_SPACE, 1), " ")
+        space = pynini.cross(pynini.closure(NEMO_SPACE, 1), NEMO_SPACE)
         punctuation = pynini.closure(pynini.union(",", ".", "?", "!", ";", ":"), 0, 1)
         # a name token's value cannot hold a double quote: a quoted word ('1. oldum"') stays outside the token
         not_quote = pynini.difference(NEMO_NOT_SPACE, '"')
@@ -99,16 +84,20 @@ class ContextFst(GraphFst):
         following = noun if input_case == "lower_cased" else noun | word(TR_LOWER)
         ordinal_dot = composed["ordinal_dot"]
         item_separator = (
-            pynini.closure(pynini.cross(",", " ,"), 0, 1) + space + pynini.closure(word_list(CONNECTORS) + space, 0, 1)
+            pynini.closure(pynini.cross(",", NEMO_SPACE + ","), 0, 1)
+            + space
+            + pynini.closure(word_list(CONNECTORS) + space, 0, 1)
         )
         ordinals = ordinal_dot + pynini.closure(item_separator + ordinal_dot) + space + following
-        ordinals |= ordinal_dot + pynutil.insert(" ") + word(TR_LOWER)  # "1.sırada"
+        ordinals |= ordinal_dot + pynutil.insert(NEMO_SPACE) + word(TR_LOWER)  # "1.sırada"
         ordinals |= composed["ordinal_roman"] + space + word(TR_ALPHA)  # "XX. yüzyıl", "II. Mehmet"
 
         # times, also a range after "saat" ("saat 09.00-17.30"), and speeds
         time = composed["time"] | composed["time_in_context"]
-        to = pynini.closure(pynutil.delete(" "), 0, 1) + pynini.cross(pynini.union("-", "–"), " ile ")
-        to += pynini.closure(pynutil.delete(" "), 0, 1)
+        to = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1) + pynini.cross(
+            pynini.union("-", "–"), NEMO_SPACE + "ile" + NEMO_SPACE
+        )
+        to += pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
         clock = word_list(capitalized(["saat"])) + space + (composed["time_in_context"] | time + to + time)
         speed = word_list(capitalized(["saatte"])) + space + composed["speed_after_per_word"]
 
@@ -116,8 +105,10 @@ class ContextFst(GraphFst):
         # colon ("kodunuz: 482913"); a suffix goes on the last digit ("218456'dır" -> "... altıdır")
         digits = (NEMO_DIGIT**4 + pynini.closure(NEMO_DIGIT, 0, 4)) @ cardinal.digits
         group = (NEMO_DIGIT**2 + pynini.closure(NEMO_DIGIT, 0, 6)) @ cardinal.digits
-        code = digits | group + pynini.closure(pynini.cross("-", ", ") + group, 1)
-        code_word = word_list(capitalized(CODE_WORDS)) + pynini.closure(pynini.accep(":"), 0, 1)
+        code = digits | group + pynini.closure(pynini.cross("-", "," + NEMO_SPACE) + group, 1)
+        # words after which a number is a code: "Doğrulama kodunuz 482913"
+        code_words = [row[0] for row in load_labels(get_abs_path("data/context/code_words.tsv"))]
+        code_word = word_list(capitalized(code_words)) + pynini.closure(pynini.accep(":"), 0, 1)
         codes = code_word + space + (code | attach_suffix(code))
 
         self.graph = (ordinals | clock | speed | codes).optimize()

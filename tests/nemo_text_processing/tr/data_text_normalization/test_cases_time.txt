@@ -4,6 +4,9 @@
 00:15~sıfır on beş
 00:00~sıfır sıfır
 23:59~yirmi üç elli dokuz
+08:45~sekiz kırk beş
+14:45~on dört kırk beş
+23:45'te~yirmi üç kırk beşte
 24:00~yirmi dört
 14:30:00~on dört otuz
 12:30:15~on iki otuz on beş

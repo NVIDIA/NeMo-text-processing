@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst, delete_space
 
 
 class TelephoneFst(GraphFst):
@@ -41,6 +41,6 @@ class TelephoneFst(GraphFst):
                 + pynutil.delete('"')
             )
 
-        country_code = pynini.closure(field("country_code") + delete_space + pynutil.insert(", "), 0, 1)
+        country_code = pynini.closure(field("country_code") + delete_space + pynutil.insert("," + NEMO_SPACE), 0, 1)
         graph = country_code + field("number_part")
         self.fst = self.delete_tokens(graph).optimize()

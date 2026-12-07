@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst, delete_space
 
 
 class DecimalFst(GraphFst):
@@ -31,7 +31,7 @@ class DecimalFst(GraphFst):
     def __init__(self, deterministic: bool = True):
         super().__init__(name="decimal", kind="verbalize", deterministic=deterministic)
 
-        optional_sign = pynini.closure(pynini.cross('negative: "true"', "eksi ") + delete_space, 0, 1)
+        optional_sign = pynini.closure(pynini.cross('negative: "true"', "eksi" + NEMO_SPACE) + delete_space, 0, 1)
         integer = (
             pynutil.delete("integer_part:")
             + delete_space
@@ -48,6 +48,8 @@ class DecimalFst(GraphFst):
         )
         # "iki buçuk" comes as an integer part alone
         self.numbers = (
-            optional_sign + integer + pynini.closure(delete_space + pynutil.insert(" virgül ") + fractional, 0, 1)
+            optional_sign
+            + integer
+            + pynini.closure(delete_space + pynutil.insert(NEMO_SPACE + "virgül" + NEMO_SPACE) + fractional, 0, 1)
         )
         self.fst = self.delete_tokens(self.numbers).optimize()
