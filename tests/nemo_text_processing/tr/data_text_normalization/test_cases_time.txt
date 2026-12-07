@@ -1,0 +1,20 @@
+14:30~on dört otuz
+09:05~dokuz sıfır beş
+10:00~on
+00:15~sıfır on beş
+00:00~sıfır sıfır
+23:59~yirmi üç elli dokuz
+08:45~sekiz kırk beş
+14:45~on dört kırk beş
+23:45'te~yirmi üç kırk beşte
+24:00~yirmi dört
+14:30:00~on dört otuz
+12:30:15~on iki otuz on beş
+14:30'da~on dört otuzda
+10:00'a~ona
+09:00'dan~dokuzdan
+24:00'te~yirmi dörtte
+14:04'e~on dört sıfır dörde
+09.30~dokuz otuz
+19.00~on dokuz
+14.30'da~on dört otuzda

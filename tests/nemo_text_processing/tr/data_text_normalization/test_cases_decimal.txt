@@ -1,0 +1,18 @@
+3,5~üç buçuk
+3.5~üç buçuk
+1,5 milyon~bir buçuk milyon
+3,5'e~üç buçuğa
+1,5'tan~bir buçuktan
+0,25~sıfır virgül yirmi beş
+0,5~sıfır virgül beş
+3,05~üç virgül sıfır beş
+3,50~üç virgül elli
+2,75~iki virgül yetmiş beş
+1.250,75~bin iki yüz elli virgül yetmiş beş
+3,1415~üç virgül bin dört yüz on beş
+12,34567~on iki virgül otuz dört bin beş yüz altmış yedi
+12.345,67~on iki bin üç yüz kırk beş virgül altmış yedi
+1.234,5678~bin iki yüz otuz dört virgül beş bin altı yüz yetmiş sekiz
+0,0625~sıfır virgül sıfır altı yüz yirmi beş
+-0,5~eksi sıfır virgül beş
+3,4'ü~üç virgül dördü
