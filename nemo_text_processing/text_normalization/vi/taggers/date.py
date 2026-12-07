@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.en.graph_utils import capitalized_input_graph
 from nemo_text_processing.text_normalization.vi.graph_utils import NEMO_DIGIT, NEMO_SPACE, GraphFst
 from nemo_text_processing.text_normalization.vi.utils import get_abs_path, load_labels
 
@@ -165,4 +166,9 @@ class DateFst(GraphFst):
                 )
             )
 
-        self.fst = self.add_tokens(pynini.union(*patterns))
+        # Also accept a capitalized keyword at the start of a sentence
+        # ("Ngày 2/12/2026", "Tháng 12/2023"). Without this, the keyword is left
+        # as a plain word and the date is tagged on its own, which yields
+        # "Ngày ngày hai tháng ..." or reads "14/4" as a fraction.
+        graph = capitalized_input_graph(pynini.union(*patterns))
+        self.fst = self.add_tokens(graph)

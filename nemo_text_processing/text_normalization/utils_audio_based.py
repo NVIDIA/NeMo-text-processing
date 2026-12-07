@@ -1,4 +1,4 @@
-# Copyright (c) 2022, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,9 +14,13 @@
 
 from typing import Dict
 
-from cdifflib import CSequenceMatcher
 
 from nemo_text_processing.utils.logging import logger
+
+try:
+    from cdifflib import CSequenceMatcher
+except ImportError as e:
+    raise ImportError("cdifflib is not installed: pip install nemo_text_processing[audio]") from e
 
 MATCH = "match"
 NONMATCH = "non-match"
