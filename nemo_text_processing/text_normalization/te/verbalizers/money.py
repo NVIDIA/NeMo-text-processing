@@ -15,12 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.te.graph_utils import (
-    NEMO_NOT_QUOTE,
-    NEMO_SPACE,
-    GraphFst,
-    delete_space,
-)
+from nemo_text_processing.text_normalization.te.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst, delete_space
 from nemo_text_processing.text_normalization.te.utils import get_abs_path, load_labels
 
 major_singular_tsv = pynini.string_file(get_abs_path("data/money/major_singular.tsv"))
@@ -37,8 +32,7 @@ _CRORES = dict(load_labels(get_abs_path("data/numbers/magnitudes.tsv")))
 _sigma = pynini.closure(NEMO_NOT_QUOTE)
 _number_rewrite = (
     pynini.cdrewrite(
-        verbalize_sandhi
-        | pynini.cross(NEMO_SPACE + _DIGIT_ONE, NEMO_SPACE + _ONE_SUFFIX),
+        verbalize_sandhi | pynini.cross(NEMO_SPACE + _DIGIT_ONE, NEMO_SPACE + _ONE_SUFFIX),
         "",
         "",
         _sigma,
@@ -63,9 +57,10 @@ _number_rewrite = (
 
 class MoneyFst(GraphFst):
     """
-    Finite state transducer for verbalizing money, 
+    Finite state transducer for verbalizing money,
     e.g. money { integer_part: "ఒకటి" currency_maj: "రూపాయలు" fractional_part: "యాభై" currency_min: "centiles" } -> ఒక రూపాయి యాభై పైసలు
     """
+
     def __init__(self, deterministic: bool = True):
         super().__init__(name="money", kind="verbalize", deterministic=deterministic)
 
@@ -98,7 +93,9 @@ class MoneyFst(GraphFst):
 
         for maj_pl, _ in load_labels(get_abs_path("data/money/major_singular.tsv")):
             graph_major_pl = pynutil.delete('currency_maj: "') + pynini.accep(maj_pl) + pynutil.delete('"')
-            graph_major_sg = pynutil.delete('currency_maj: "') + (pynini.accep(maj_pl) @ major_singular_tsv) + pynutil.delete('"')
+            graph_major_sg = (
+                pynutil.delete('currency_maj: "') + (pynini.accep(maj_pl) @ major_singular_tsv) + pynutil.delete('"')
+            )
             graph_minor_pl = (
                 pynutil.delete('currency_min: "')
                 + pynini.cross("centiles", pynini.cross(maj_pl, maj_pl) @ minor_plural_tsv)
