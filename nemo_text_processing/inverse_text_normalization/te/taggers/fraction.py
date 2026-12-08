@@ -16,72 +16,59 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.te.graph_utils import GraphFst, delete_extra_space, delete_space
+from nemo_text_processing.inverse_text_normalization.te.utils import get_abs_path
 
 
 class FractionFst(GraphFst):
     """
     Finite state transducer for classifying Telugu fractions.
 
-    Examples:
-        రెండు బై మూడు
-        -> fraction { numerator: "౨" denominator: "౩" }
-
-        రెండు మరియు ఒకటి బై మూడు
-        -> fraction { integer_part: "౨" numerator: "౧" denominator: "౩" }
-
-        అర
-        -> fraction { numerator: "౧" denominator: "౨" }
-
-        ఒకటిన్నర
-        -> fraction { integer_part: "౧" numerator: "౧" denominator: "౨" }
-
     Args:
-        cardinal: CardinalFst instance used to obtain the raw cardinal graph.
+        cardinal: Cardinal number finite state transducer.
     """
 
     def __init__(self, cardinal: GraphFst):
         super().__init__(name="fraction", kind="classify")
 
-        graph_cardinal = cardinal.graph_no_exception
+        cardinal_graph = cardinal.graph_no_exception
 
-        integer = pynutil.insert('integer_part: "') + graph_cardinal + pynutil.insert('"')
+        special_fractions = pynini.string_file(get_abs_path("data/fraction/special_fractions.tsv")).optimize()
 
-        numerator = pynutil.insert('numerator: "') + graph_cardinal + pynutil.insert('"')
+        spoken_mixed_fractions = pynini.string_file(
+            get_abs_path("data/fraction/spoken_mixed_fractions.tsv")
+        ).optimize()
 
-        denominator = pynutil.insert(' denominator: "') + graph_cardinal + pynutil.insert('"')
+        fraction_connectors = pynini.string_file(get_abs_path("data/fraction/fraction_connectors.tsv")).optimize()
 
-        delete_bai = delete_extra_space + pynutil.delete("బై") + delete_space
+        mixed_fraction_connectors = pynini.string_file(
+            get_abs_path("data/fraction/mixed_fraction_connectors.tsv")
+        ).optimize()
 
-        delete_mariyu = delete_extra_space + pynutil.delete("మరియు") + delete_space
+        integer = pynutil.insert('integer_part: "') + cardinal_graph + pynutil.insert('"')
+
+        numerator = pynutil.insert('numerator: "') + cardinal_graph + pynutil.insert('"')
+
+        denominator = pynutil.insert(' denominator: "') + cardinal_graph + pynutil.insert('"')
+
+        delete_bai = delete_extra_space + pynutil.delete(fraction_connectors) + delete_space
+
+        delete_mariyu = delete_extra_space + pynutil.delete(mixed_fraction_connectors) + delete_space
 
         graph_fraction = numerator + delete_bai + denominator
 
-        graph_half = pynutil.delete("అర") + pynutil.insert('numerator: "౧" denominator: "౨"')
+        graph_special = special_fractions @ graph_fraction
 
-        graph_quarter = pynutil.delete("పావు") + pynutil.insert('numerator: "౧" denominator: "౪"')
+        graph_fraction_component = graph_fraction | graph_special
 
-        graph_three_quarter = pynutil.delete("ముప్పావు") + pynutil.insert('numerator: "౩" denominator: "౪"')
+        graph_mixed_fraction = integer + delete_mariyu + pynutil.insert(" ") + graph_fraction_component
 
-        graph_lexical_fraction = (graph_half | graph_quarter | graph_three_quarter).optimize()
+        graph_spoken_mixed = spoken_mixed_fractions @ graph_mixed_fraction
 
-        graph_mixed_fraction = integer + delete_mariyu + (graph_fraction | graph_lexical_fraction)
-
-        graph_one_half = pynutil.delete("ఒకటిన్నర") + pynutil.insert('integer_part: "౧" numerator: "౧" denominator: "౨"')
-
-        graph_two_half = pynutil.delete("రెండున్నర") + pynutil.insert(
-            'integer_part: "౨" numerator: "౧" denominator: "౨"'
-        )
-
-        graph_three_half = pynutil.delete("మూడున్నర") + pynutil.insert(
-            'integer_part: "౩" numerator: "౧" denominator: "౨"'
-        )
-
-        graph_eight_half = pynutil.delete("ఎనిమిదిన్నర") + pynutil.insert(
-            'integer_part: "౮" numerator: "౧" denominator: "౨"'
-        )
-
-        graph_spoken_mixed = (graph_one_half | graph_two_half | graph_three_half | graph_eight_half).optimize()
-
-        graph = (graph_fraction | graph_mixed_fraction | graph_lexical_fraction | graph_spoken_mixed).optimize()
+        graph = pynini.union(
+            graph_fraction,
+            graph_special,
+            graph_mixed_fraction,
+            graph_spoken_mixed,
+        ).optimize()
 
         self.fst = self.add_tokens(graph).optimize()
