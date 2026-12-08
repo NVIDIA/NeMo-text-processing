@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst
 
 
 class CardinalFst(GraphFst):
@@ -30,7 +30,7 @@ class CardinalFst(GraphFst):
 
     def __init__(self, deterministic: bool = True):
         super().__init__(name="cardinal", kind="verbalize", deterministic=deterministic)
-        optional_sign = pynini.closure(pynini.cross("negative: \"true\" ", "سالب "), 0, 1)
+        optional_sign = pynini.closure(pynini.cross("negative: \"true\" ", "سالب" + NEMO_SPACE), 0, 1)
         self.optional_sign = optional_sign
         integer = pynini.closure(NEMO_NOT_QUOTE, 1)
 
