@@ -15,11 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, GraphFst, insert_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_SIGMA, GraphFst, insert_space
 from nemo_text_processing.text_normalization.en.utils import load_labels
 from nemo_text_processing.text_normalization.kk.utils import get_abs_path
 
 HUNDRED = "жүз"
+
+ENDING_FIELD = " morphosyntactic_features: \""
 
 # Digits can be grouped by threes with a space, a no-break space or a narrow no-break space.
 THOUSANDS_SEPARATORS = (" ", "\u00a0", "\u202f")
@@ -34,6 +36,7 @@ class CardinalFst(GraphFst):
         -23 -> cardinal { negative: "true" integer: "жиырма үш" }
         5500 -> cardinal { integer: "бес мың бес жүз" }
         1 250 000 -> cardinal { integer: "бір миллион екі жүз елу мың" }
+        10-ға -> cardinal { integer: "он" morphosyntactic_features: "ға" }
 
     "бір" (one) is not said before "жүз" (hundred) and "мың" (thousand), e.g. 1100 -> "мың жүз",
     but it is said before "миллион" and larger scales, e.g. 1000000 -> "бір миллион".
@@ -80,8 +83,41 @@ class CardinalFst(GraphFst):
         # into the punctuation "(-" and the number 5.
         minus = pynutil.add_weight(pynini.cross(pynini.union(*MINUS_SIGNS), "\"true\" "), -0.1)
         optional_minus = pynini.closure(pynutil.insert("negative: ") + minus, 0, 1)
-        final_graph = optional_minus + pynutil.insert("integer: \"") + self.graph + pynutil.insert("\"")
+        integer = pynutil.insert("integer: \"") + self.graph + pynutil.insert("\"")
+        final_graph = optional_minus + (integer | self._with_ending(integer))
         self.fst = self.add_tokens(final_graph).optimize()
+
+    def _with_ending(self, integer: "pynini.FstLike") -> "pynini.FstLike":
+        """
+        Numbers followed by a case or possessive ending after a hyphen, e.g. "10-ға" (to ten),
+        "мамырдың 5-і" (the fifth of May).
+        The form of an ending depends on the last number word, e.g. "10-ға" -> "онға" but "5-ке" -> "беске",
+        so an ending is only accepted after the words it fits. Other endings are left as they are written,
+        e.g. "24-нен", where the vowel of the possessive "24-інен" is left out.
+        """
+        case_endings = load_labels(get_abs_path("data/case_endings.tsv"))
+        possessive_endings = load_labels(get_abs_path("data/possessive_endings.tsv"))
+
+        allowed = []
+        all_endings = set()
+        for word, sound, harmony in load_labels(get_abs_path("data/numbers/last_words.tsv")):
+            column = 1 if harmony == "back" else 2
+            endings = [row[column] for row in case_endings if row[0] == sound]
+            # The possessive takes "с" after a vowel, e.g. "20-сы" -> "жиырмасы".
+            possessive = "с" if sound == "vowel" else ""
+            endings += [possessive + row[column - 1] for row in possessive_endings]
+            all_endings.update(endings)
+            # The last number word starts the number or follows a space.
+            last_word = NEMO_SIGMA + pynini.union("\"", " ") + word + "\""
+            allowed.append(last_word + ENDING_FIELD + pynini.union(*endings) + "\"")
+
+        ending = (
+            pynutil.delete("-")
+            + pynutil.insert(ENDING_FIELD)
+            + pynini.union(*sorted(all_endings))
+            + pynutil.insert("\"")
+        )
+        return (integer + ending) @ pynini.union(*allowed).optimize()
 
     def _drop_one(self, words: "pynini.FstLike", one: str, word: str) -> "pynini.FstLike":
         """
