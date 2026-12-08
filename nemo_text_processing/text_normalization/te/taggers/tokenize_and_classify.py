@@ -32,7 +32,7 @@ from nemo_text_processing.text_normalization.te.taggers.fraction import Fraction
 from nemo_text_processing.text_normalization.te.taggers.ordinal import OrdinalFst
 from nemo_text_processing.text_normalization.te.taggers.punctuation import PunctuationFst
 from nemo_text_processing.text_normalization.te.taggers.word import WordFst
-
+from nemo_text_processing.text_normalization.te.taggers.money import MoneyFst
 
 class ClassifyFst(GraphFst):
     """
@@ -88,11 +88,15 @@ class ClassifyFst(GraphFst):
             fraction = FractionFst(cardinal=cardinal, deterministic=deterministic)
             fraction_graph = fraction.fst
 
+            money = MoneyFst(cardinal=cardinal, deterministic=deterministic)
+            money_graph = money.fst
+
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
                 | pynutil.add_weight(decimal_graph, 1.1)
                 | pynutil.add_weight(ordinal_graph, 1.1)
                 | pynutil.add_weight(fraction_graph, 1.1)
+                | pynutil.add_weight(money_graph, 1.1)
             )
 
             word_graph = WordFst(deterministic=deterministic).fst
