@@ -15,13 +15,15 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, NEMO_SIGMA, GraphFst, delete_space
 
 
 class CardinalFst(GraphFst):
     """
     Finite state transducer for verbalizing cardinals, e.g.
         cardinal { negative: "true" integer: "жиырма үш" } -> минус жиырма үш
+        cardinal { integer: "он" morphosyntactic_features: "ға" } -> онға
+        cardinal { integer: "қырық" morphosyntactic_features: "ы" } -> қырқы
 
     Args:
         deterministic: if True will provide a single transduction option,
@@ -39,5 +41,15 @@ class CardinalFst(GraphFst):
             + pynini.closure(NEMO_NOT_QUOTE, 1)
             + pynutil.delete("\"")
         )
-        self.numbers = optional_sign + integer
+        ending = (
+            delete_space
+            + pynutil.delete("morphosyntactic_features:")
+            + delete_space
+            + pynutil.delete("\"")
+            + pynini.closure(NEMO_NOT_QUOTE, 1)
+            + pynutil.delete("\"")
+        )
+        # "қырық" (forty) drops its second vowel before an ending that starts with a vowel, e.g. 40-ы -> "қырқы".
+        drop_vowel = pynini.cdrewrite(pynini.cross("қырық", "қырқ"), "", pynini.union("ы", "і"), NEMO_SIGMA)
+        self.numbers = (optional_sign + integer + pynini.closure(ending, 0, 1)) @ drop_vowel
         self.fst = self.delete_tokens(self.numbers).optimize()
