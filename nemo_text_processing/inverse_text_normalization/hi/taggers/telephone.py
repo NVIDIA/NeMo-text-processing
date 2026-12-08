@@ -81,7 +81,7 @@ def get_optional_extension():
     Only reachable after a complete phone number, so place names such as
     "ग्रीन पार्क एक्सटेंशन" cannot trigger it.
     """
-    ext_phrase = pynini.string_file(get_abs_path("data/telephone/extension.tsv"))
+    ext_phrase = pynini.cross(pynini.string_file(get_abs_path("data/telephone/extension.tsv")), "ext.")
     ext_digits = digit + pynini.closure(delete_space + digit, 0, 4)
     return pynini.closure(
         delete_space + pynutil.insert(" ") + ext_phrase + pynutil.insert(" ") + delete_space + ext_digits, 0, 1
