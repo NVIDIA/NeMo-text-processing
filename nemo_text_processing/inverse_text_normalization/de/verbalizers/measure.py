@@ -20,6 +20,8 @@ from nemo_text_processing.inverse_text_normalization.de.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_SPACE,
     GraphFst,
+    delete_preserve_order,
+    delete_space,
 )
 
 
@@ -31,6 +33,7 @@ class MeasureFst(GraphFst):
         e.g. measure { decimal { integer_part: "1" fractional_part: "5" } units: "km/h" } -> 1,5 km/h
         e.g. measure { fraction { numerator: "3" denominator: "4" } units: "ω" } -> 3/4 ω
         e.g. measure { decimal { integer_part: "1" fractional_part: "50" } units: "m" } -> 1,50 m
+        e.g. measure { units: "address" cardinal { integer: "Hauptstraße 12a" } preserve_order: true } -> Hauptstraße 12a
     """
 
     def __init__(self, cardinal: GraphFst, decimal: GraphFst, fraction: GraphFst):
@@ -76,6 +79,20 @@ class MeasureFst(GraphFst):
         )
 
         graph = (graph_decimal | graph_cardinal | graph_fraction) + pynini.accep(NEMO_SPACE) + graph_unit
+
+        address = (
+            pynutil.delete('units: "address"')
+            + delete_space
+            + pynutil.delete("cardinal {")
+            + delete_space
+            + pynutil.delete('integer: "')
+            + pynini.closure(NEMO_NOT_QUOTE, 1)
+            + pynutil.delete('"')
+            + delete_space
+            + pynutil.delete("}")
+            + delete_preserve_order
+        )
+        graph |= address
 
         delete_tokens = self.delete_tokens(graph)
         self.fst = delete_tokens.optimize()

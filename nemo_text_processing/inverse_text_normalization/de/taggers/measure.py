@@ -17,7 +17,15 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
-from nemo_text_processing.inverse_text_normalization.de.graph_utils import NEMO_DIGIT, NEMO_SIGMA, NEMO_SPACE, GraphFst
+from nemo_text_processing.inverse_text_normalization.de.graph_utils import (
+    DE_LOWER,
+    NEMO_DIGIT,
+    NEMO_LOWER,
+    NEMO_SIGMA,
+    NEMO_SPACE,
+    TO_UPPER,
+    GraphFst,
+)
 from nemo_text_processing.inverse_text_normalization.de.utils import get_abs_path, load_labels
 
 
@@ -144,8 +152,74 @@ class MeasureFst(GraphFst):
             + pynutil.insert("}")
         )
 
+        address = self.get_address_graph(cardinal)
+        address = (
+            pynutil.insert('units: "address" cardinal { integer: "')
+            + address
+            + pynutil.insert('" } preserve_order: true')
+        )
+
         graphs_combined = graph_cardinal | pynutil.add_weight(graph_decimal, 0.01) | graph_fraction
-        final_graph = (graphs_combined + pynini.accep(NEMO_SPACE) + graph_unit) | graph_decimal_scrambled
+        final_graph = (
+            (graphs_combined + pynini.accep(NEMO_SPACE) + graph_unit)
+            | graph_decimal_scrambled
+            | pynutil.add_weight(address, 1.0)
+        )
 
         final_graph = self.add_tokens(final_graph)
         self.fst = final_graph.optimize()
+
+    def get_address_graph(self, cardinal: GraphFst):
+        """
+        Finite state transducer for classifying German addresses: street, house number and optionally
+        postal code and city. The postal code can be read digit by digit or in two-digit groups.
+            e.g. hauptstraße zwölf a -> units: "address" cardinal { integer: "Hauptstraße 12a" } preserve_order: true
+            e.g. berliner allee fünf eins null eins eins fünf berlin ->
+                units: "address" cardinal { integer: "Berliner Allee 5, 10115 Berlin" } preserve_order: true
+
+        Args:
+            cardinal: CardinalFst
+        """
+        address_words = pynini.string_file(get_abs_path("data/address/address_word.tsv"))
+        city_prefixes = pynini.string_file(get_abs_path("data/address/city_prefixes.tsv"))
+        city_connectors = pynini.string_file(get_abs_path("data/address/city_connectors.tsv"))
+        hyphenated_cities = pynini.string_file(get_abs_path("data/address/city.tsv"))
+        indefinite_article = pynini.string_file(get_abs_path("data/numbers/indefinite_article.tsv"))
+
+        word = TO_UPPER + pynini.closure(DE_LOWER)
+
+        compound_street = TO_UPPER + pynini.closure(DE_LOWER, 1) + address_words
+        adjective_street = TO_UPPER + pynini.closure(DE_LOWER, 1) + pynini.accep("er")
+        adjective_street += pynini.accep(NEMO_SPACE) + (address_words @ word)
+        # Durchkopplung: "konrad adenauer straße" -> "Konrad-Adenauer-Straße"
+        hyphen_street = (
+            word
+            + pynini.closure(pynini.cross(NEMO_SPACE, "-") + word, 1)
+            + pynini.cross(NEMO_SPACE, "-")
+            + (address_words @ word)
+        )
+        street = compound_street | adjective_street | pynutil.add_weight(hyphen_street, -0.001)
+
+        house_number = cardinal.graph_no_exception @ (pynini.difference(NEMO_DIGIT, "0") + NEMO_DIGIT ** (0, 2))
+        house_number += pynini.closure(pynutil.delete(NEMO_SPACE) + NEMO_LOWER, 0, 1)
+
+        digit = pynini.string_file(get_abs_path("data/numbers/digits.tsv")) | pynini.string_file(
+            get_abs_path("data/numbers/zero.tsv")
+        )
+        digit = pynini.difference(NEMO_SIGMA, indefinite_article) @ digit
+        two_digits = cardinal.graph_no_exception @ (NEMO_DIGIT**2)
+        postal_code = (digit | two_digits) + pynini.closure(pynutil.delete(NEMO_SPACE) + (digit | two_digits))
+        postal_code = postal_code @ (NEMO_DIGIT**5)
+
+        # "frankfurt am main" -> "Frankfurt am Main", "bad homburg" -> "Bad Homburg"
+        city_tail = pynini.closure(pynini.accep(NEMO_SPACE) + city_connectors, 1) + pynini.accep(NEMO_SPACE) + word
+        city_name = (
+            pynini.closure((city_prefixes @ word) + pynini.accep(NEMO_SPACE), 0, 1)
+            + word
+            + pynini.closure(city_tail, 0, 1)
+        )
+        city_name |= pynutil.add_weight(hyphenated_cities, -0.01)
+        city = pynutil.delete(NEMO_SPACE) + pynutil.insert(", ") + postal_code + pynini.accep(NEMO_SPACE) + city_name
+
+        address = street + pynini.accep(NEMO_SPACE) + house_number + pynini.closure(city, 0, 1)
+        return address.optimize()

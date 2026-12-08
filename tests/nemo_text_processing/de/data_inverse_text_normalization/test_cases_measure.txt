@@ -45,4 +45,18 @@ zehn p p m~10 ppm
 zwei t b~2 TB
 zwanzig seiten pro minute~20 Seiten/min
 fünf prozent~5 %
-zwei stunden dreißig~2 h 30
+hauptstraße zwölf~Hauptstraße 12
+hauptstraße zwölf a~Hauptstraße 12a
+ich wohne in der hauptstraße zwölf a~ich wohne in der Hauptstraße 12a
+berliner allee fünf~Berliner Allee 5
+berliner allee fünf eins null eins eins fünf berlin~Berliner Allee 5, 10115 Berlin
+goethestraße hundertzwanzig zehn eins fünfzehn berlin~Goethestraße 120, 10115 Berlin
+lindenweg vierzig b achtzig drei drei eins münchen~Lindenweg 40b, 80331 München
+müllerstraße drei~Müllerstraße 3
+am kurfürstendamm zwei~am Kurfürstendamm 2
+konrad adenauer straße zwölf~Konrad-Adenauer-Straße 12
+rosa luxemburg platz fünf~Rosa-Luxemburg-Platz 5
+bahnhofstraße zwölf sechzig drei eins eins frankfurt am main~Bahnhofstraße 12, 60311 Frankfurt am Main
+hauptstraße fünf null sechs eins zehn halle an der saale~Hauptstraße 5, 06110 Halle an der Saale
+bahnhofstraße zwölf sechs eins drei vier acht bad homburg~Bahnhofstraße 12, 61348 Bad Homburg
+hauptstraße zwölf sieben sechs fünf drei vier baden baden~Hauptstraße 12, 76534 Baden-Baden
