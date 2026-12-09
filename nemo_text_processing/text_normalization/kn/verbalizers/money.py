@@ -60,7 +60,6 @@ class MoneyFst(GraphFst):
             integer + pynutil.delete(NEMO_SPACE) + pynutil.insert(f" {DECIMAL_WORD} ") + fraction + space + major_name
         )
         dot_decimal = pynutil.insert(f"{DECIMAL_WORD} ") + fraction + space + major_name
-        
+
         body = major | (major + space + minor) | minor | decimal | dot_decimal
         self.fst = self.delete_tokens(self.optional_sign + body).optimize()
-        
