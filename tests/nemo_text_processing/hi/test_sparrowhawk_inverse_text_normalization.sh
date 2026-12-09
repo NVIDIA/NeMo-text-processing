@@ -7,13 +7,13 @@ runtest () {
   cd /workspace/sparrowhawk/documentation/grammars
 
   # read test file
-  while read testcase; do
-    IFS='~' read spoken written <<< $testcase
-    denorm_pred=$(echo $spoken | normalizer_main --config=sparrowhawk_configuration.ascii_proto 2>&1 | tail -n 1)
+  while IFS= read -r testcase; do
+    IFS='~' read -r spoken written <<< "$testcase"
+    denorm_pred=$(printf '%s\n' "$spoken" | normalizer_main --config=sparrowhawk_configuration.ascii_proto 2>&1 | tail -n 1 | sed 's/\xC2\xA0/ /g')
 
     # trim white space
-    written="$(echo -e "${written}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-    denorm_pred="$(echo -e "${denorm_pred}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    written="$(printf '%s' "${written}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    denorm_pred="$(printf '%s' "${denorm_pred}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 
     # input expected actual
     assertEquals "$spoken" "$written" "$denorm_pred"

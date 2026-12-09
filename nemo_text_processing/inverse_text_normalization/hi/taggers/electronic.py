@@ -126,10 +126,11 @@ class ElectronicFst(GraphFst):
                 + pynutil.insert("\"")
             )
 
+        escaped_backslash = spaced["backslash"] + pynutil.insert(pynini.escape("\\"))
         windows_path_fst = path_graph(
-            letter_map_upper + delete_space + sym["colon"] + spaced["backslash"], path_segment, spaced["backslash"]
+            letter_map_upper + delete_space + sym["colon"] + escaped_backslash, path_segment, escaped_backslash
         )
-        unc_path_fst = path_graph(spaced["backslash"], path_segment, spaced["backslash"])
+        unc_path_fst = path_graph(escaped_backslash, path_segment, escaped_backslash)
         unix_abs_path_fst = path_graph(spaced["forwardslash"], unix_segment, spaced["forwardslash"])
         tilde_path_fst = path_graph(sym["tilde"] + spaced["forwardslash"], unix_segment, spaced["forwardslash"])
         unix_rel_path_fst = path_graph(unix_segment + spaced["forwardslash"], unix_segment, spaced["forwardslash"])
