@@ -15,7 +15,17 @@
 import pynini
 from pynini.lib import pynutil
 
+<<<<<<< HEAD
 from nemo_text_processing.text_normalization.kn.graph_utils import DECIMAL_WORD, NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst
+=======
+from nemo_text_processing.text_normalization.kn.graph_utils import (
+    DECIMAL_WORD,
+    MINUS_WORD,
+    NEMO_NOT_QUOTE,
+    NEMO_SPACE,
+    GraphFst,
+)
+>>>>>>> 3efe6b4a (updated)
 
 
 class MoneyFst(GraphFst):
@@ -40,6 +50,8 @@ class MoneyFst(GraphFst):
         value = pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete('"')
         space = pynini.accep(NEMO_SPACE)
 
+        self.optional_sign = pynini.closure(pynini.cross('negative: "true" ', MINUS_WORD + " "), 0, 1)
+
         integer = pynutil.delete('integer_part: "') + value
         major_name = pynutil.delete('currency_maj: "') + value
         fraction = pynutil.delete('fractional_part: "') + value
@@ -52,5 +64,7 @@ class MoneyFst(GraphFst):
             integer + pynutil.delete(NEMO_SPACE) + pynutil.insert(f" {DECIMAL_WORD} ") + fraction + space + major_name
         )
         dot_decimal = pynutil.insert(f"{DECIMAL_WORD} ") + fraction + space + major_name
-
-        self.fst = self.delete_tokens(major | (major + space + minor) | minor | decimal | dot_decimal).optimize()
+        
+        body = major | (major + space + minor) | minor | decimal | dot_decimal
+        self.fst = self.delete_tokens(self.optional_sign + body).optimize()
+        
