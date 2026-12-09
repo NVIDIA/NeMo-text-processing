@@ -103,7 +103,7 @@ class MoneyFst(GraphFst):
         dot_decimal = major + pynutil.delete(period) + insert_space + decimal_fraction
         major_decimal = major + insert_space + integer + pynutil.delete(period) + insert_space + decimal_fraction
 
-        optional_graph_negative = pynini.closure(pynutil.insert('negative: "') + pynini.cross(MINUS, 'true" '), 0, 1)
+        opt_neg = pynini.closure(pynutil.insert("negative: ") + pynini.cross(MINUS, '"true"') + insert_space, 0, 1)
 
         graph = major_only | major_and_minor | minor_only | abbr_only | major_decimal | dot_decimal
-        self.fst = self.add_tokens(optional_graph_negative + graph).optimize()
+        self.fst = self.add_tokens(opt_neg + graph).optimize()
