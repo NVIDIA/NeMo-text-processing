@@ -42,6 +42,11 @@ testTNFraction() {
   runtest $input
 }
 
+testTNMeasure() {
+  input=$PROJECT_DIR/fr/data_text_normalization/test_cases_measure.txt
+  runtest $input
+}
+
 testTNOrdinal() {
   input=$PROJECT_DIR/fr/data_text_normalization/test_cases_ordinal.txt
   runtest $input
