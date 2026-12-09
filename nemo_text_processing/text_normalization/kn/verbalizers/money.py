@@ -15,12 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.kn.graph_utils import (
-    DECIMAL_WORD,
-    NEMO_NOT_QUOTE,
-    NEMO_SPACE,
-    GraphFst,
-)
+from nemo_text_processing.text_normalization.kn.graph_utils import DECIMAL_WORD, NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst
 
 
 class MoneyFst(GraphFst):
