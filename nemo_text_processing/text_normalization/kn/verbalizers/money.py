@@ -17,7 +17,6 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.kn.graph_utils import (
     DECIMAL_WORD,
-    MINUS_WORD,
     NEMO_NOT_QUOTE,
     NEMO_SPACE,
     GraphFst,
@@ -46,8 +45,6 @@ class MoneyFst(GraphFst):
         value = pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete('"')
         space = pynini.accep(NEMO_SPACE)
 
-        self.optional_sign = pynini.closure(pynini.cross('negative: "true" ', MINUS_WORD + " "), 0, 1)
-
         integer = pynutil.delete('integer_part: "') + value
         major_name = pynutil.delete('currency_maj: "') + value
         fraction = pynutil.delete('fractional_part: "') + value
@@ -61,5 +58,4 @@ class MoneyFst(GraphFst):
         )
         dot_decimal = pynutil.insert(f"{DECIMAL_WORD} ") + fraction + space + major_name
 
-        body = major | (major + space + minor) | minor | decimal | dot_decimal
-        self.fst = self.delete_tokens(self.optional_sign + body).optimize()
+        self.fst = self.delete_tokens(major | (major + space + minor) | minor | decimal | dot_decimal).optimize()
