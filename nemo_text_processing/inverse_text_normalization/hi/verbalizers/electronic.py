@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.inverse_text_normalization.hi.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.inverse_text_normalization.hi.graph_utils import NEMO_NOT_QUOTE, NEMO_SIGMA, GraphFst, delete_space
 
 
 class ElectronicFst(GraphFst):
@@ -40,7 +40,9 @@ class ElectronicFst(GraphFst):
 
         domain_graph = field_graph("domain")
         username_graph = field_graph("username")
-        path_graph = field_graph("path")
+        path_graph = field_graph("path") @ pynini.cdrewrite(
+            pynini.cross(pynini.escape("\\\\"), pynini.escape("\\")), "", "", NEMO_SIGMA
+        )
 
         email_graph = username_graph + pynutil.insert("@") + delete_space + domain_graph
 
