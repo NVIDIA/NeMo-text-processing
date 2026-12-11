@@ -20,7 +20,7 @@ from nemo_text_processing.inverse_text_normalization.inverse_normalize import In
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, parse_test_case_file
+from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, load_config, parse_test_case_file
 
 
 class TestTelephone:
@@ -39,12 +39,10 @@ class TestTelephone:
         pred = self.inverse_normalizer_sv_cased.inverse_normalize(test_input, verbose=False)
         assert pred == expected
 
-    normalizer_sv = Normalizer(input_case='cased', lang='sv', cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer_sv = Normalizer(load_config("sv", cache_dir=CACHE_DIR))
 
     normalizer_sv_with_audio = (
-        NormalizerWithAudio(input_case='cased', lang='sv', cache_dir=CACHE_DIR, overwrite_cache=False)
-        if RUN_AUDIO_BASED_TESTS
-        else None
+        NormalizerWithAudio(load_config("sv_with_audio", cache_dir=CACHE_DIR)) if RUN_AUDIO_BASED_TESTS else None
     )
 
     @parameterized.expand(parse_test_case_file('sv/data_text_normalization/test_cases_telephone.txt'))

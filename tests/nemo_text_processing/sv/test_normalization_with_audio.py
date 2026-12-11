@@ -17,14 +17,12 @@ from parameterized import parameterized
 
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, get_test_cases_multiple
+from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, get_test_cases_multiple, load_config
 
 
 class TestNormalizeWithAudio:
     normalizer_with_audio = (
-        NormalizerWithAudio(input_case='cased', lang='sv', cache_dir=CACHE_DIR, overwrite_cache=False)
-        if RUN_AUDIO_BASED_TESTS
-        else None
+        NormalizerWithAudio(load_config("sv_with_audio", cache_dir=CACHE_DIR)) if RUN_AUDIO_BASED_TESTS else None
     )
 
     @parameterized.expand(get_test_cases_multiple('sv/data_text_normalization/test_cases_normalize_with_audio.txt'))

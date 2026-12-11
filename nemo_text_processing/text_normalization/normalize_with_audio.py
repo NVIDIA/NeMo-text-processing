@@ -12,53 +12,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import importlib
 import os
-from argparse import ArgumentParser
-from pathlib import Path
-from time import perf_counter
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import orjson
 import pynini
+from omegaconf import DictConfig, OmegaConf
 from pynini.lib import rewrite
+from sacremoses import MosesDetokenizer
 
-from nemo_text_processing.text_normalization.data_loader_utils import post_process_punct, pre_process
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    ClassifyFst,
+    ClassifyWithAudioFst,
+    PostProcessFst,
+    VerbalizeFst,
+)
 from nemo_text_processing.text_normalization.normalize import Normalizer
-from nemo_text_processing.text_normalization.utils_audio_based import get_alignment
-from nemo_text_processing.utils.cli import get_supported_languages
+from nemo_text_processing.text_normalization.utils.data_loader_utils import post_process_punct, pre_process
+from nemo_text_processing.text_normalization.utils.normalize_utils import TokenParser
+from nemo_text_processing.text_normalization.utils.normalize_with_audio_utils import calculate_cer, get_alignment
 from nemo_text_processing.utils.logging import logger
-
-try:
-    import editdistance
-except ImportError as e:
-    raise ImportError("editdistance is not installed: pip install nemo_text_processing[audio]") from e
-
-"""
-The script provides multiple normalization options and chooses the best one that minimizes CER of the ASR output
-(most of the semiotic classes use deterministic=False flag).
-
-To run this script with a .json manifest file, the manifest file should contain the following fields:
-    "text" - raw text (could be changed using "--manifest_text_field")
-    "pred_text" - ASR model prediction, see https://github.com/NVIDIA/NeMo/blob/main/examples/asr/transcribe_speech.py 
-        on how to transcribe manifest
-    
-    Example for a manifest line:
-        {"text": "In December 2015, ...", "pred_txt": "on december two thousand fifteen"}
-
-    When the manifest is ready, run:
-        python normalize_with_audio.py \
-            --manifest PATH/TO/MANIFEST.JSON \
-            --language en \
-            --output_filename=<PATH TO OUTPUT .JSON MANIFEST> \
-            --n_jobs=-1 \
-            --batch_size=300 \
-            --manifest_text_field="text"
-
-To see possible normalization options for a text input without an audio file (could be used for debugging), run:
-    python python normalize_with_audio.py --text "RAW TEXT"
-
-Specify `--cache_dir` to generate .far grammars once and re-used them for faster inference
-"""
 
 
 class NormalizerWithAudio(Normalizer):
@@ -66,60 +40,74 @@ class NormalizerWithAudio(Normalizer):
     Normalizer class that converts text from written to spoken form.
     Useful for TTS preprocessing.
 
+    The audio-based tagger is built from config's audio.taggers and audio.verbalizers: by default a ClassifyFst (or the
+    class audio.tagger names, a full Python import path)
+    and a VerbalizeFst, each tagged text verbalized in every permutation of its tokens' fields (for grammars whose
+    verbalizer options depend on field order); with audio.compose, a ClassifyWithAudioFst, each class composed
+    with its verbalizer. If config has a normalizer section, the deterministic Normalizer is
+    built from config; its output is added to the options and used for alignment with pred_text.
+    Otherwise lang, the post-processor (final), the token parser and the Moses detokenizer are set up here. Either
+    section may be the path of a TN config (relative to configs/text_normalization unless absolute), whose section
+    of the same name is used with its ${...} resolved against config's top-level keys.
+
     Args:
-        input_case: expected input capitalization
-        lang: language
-        cache_dir: path to a dir with .far grammar file. Set to None to avoid using cache.
-        overwrite_cache: set to True to overwrite .far files
-        whitelist: path to a file with whitelist replacements
-        post_process: WFST-based post processing, e.g. to remove extra spaces added during TN.
-            Note: punct_post_process flag in normalize() supports all languages.
-        max_number_of_permutations_per_split: a maximum number
-                of permutations which can be generated from input sequence of tokens.
+        config: a TN config with audio and normalizer sections (configs/text_normalization/en_with_audio.yaml);
+            lm wraps every class but word in < > for the LM rescorer
     """
 
-    def __init__(
-        self,
-        input_case: str,
-        lang: str = 'en',
-        cache_dir: str = None,
-        overwrite_cache: bool = False,
-        whitelist: str = None,
-        lm: bool = False,
-        post_process: bool = True,
-        max_number_of_permutations_per_split: int = 729,
-    ):
-
-        # initialize non-deterministic normalizer
-        super().__init__(
-            input_case=input_case,
-            lang=lang,
-            deterministic=False,
-            cache_dir=cache_dir,
-            overwrite_cache=overwrite_cache,
-            whitelist=whitelist,
-            lm=lm,
-            post_process=post_process,
-        )
-        self.tagger_non_deterministic = self.tagger
-        self.verbalizer_non_deterministic = self.verbalizer
-
-        if lang != "ru":
-            # initialize deterministic normalizer
-            super().__init__(
-                input_case=input_case,
-                lang=lang,
-                deterministic=True,
-                cache_dir=cache_dir,
-                overwrite_cache=overwrite_cache,
-                whitelist=whitelist,
-                lm=lm,
-                post_process=post_process,
-                max_number_of_permutations_per_split=max_number_of_permutations_per_split,
-            )
+    def __init__(self, config: DictConfig):
+        cache_dir = config.cache_dir
+        if "normalizer" in config:
+            super().__init__(config)
         else:
             self.tagger, self.verbalizer = None, None
-        self.lm = lm
+            self.lang = config.lang
+            self.post_processor = (
+                PostProcessFst(
+                    fst_dict={"final": config.final},
+                    far_file=os.path.join(cache_dir, "tn_final.far") if cache_dir else None,
+                    overwrite_cache=config.overwrite_cache,
+                )
+                if config.post_process and config.final
+                else None
+            )
+            if self.post_processor is None and config.post_process and config.verbose:
+                logger.warning("No post-processor found.")
+            self.parser = TokenParser()
+            self.moses_detokenizer = MosesDetokenizer(lang=self.lang)
+        audio = config.audio
+        if isinstance(audio, str):
+            path = (
+                audio
+                if os.path.isabs(audio)
+                else os.path.join(os.path.dirname(__file__), "..", "..", "configs", "text_normalization", audio)
+            )
+            loaded = OmegaConf.load(path)
+            loaded.merge_with({k: config[k] for k in config if k not in ("normalizer", "audio", "final")})
+            audio = OmegaConf.create(OmegaConf.to_container(loaded.audio, resolve=True))
+        self.lm = config.get("lm", False)
+        far_file = os.path.join(cache_dir, f"tn_{config.input_case}_tokenize_with_audio.far") if cache_dir else None
+        if audio.get("compose", False):
+            self.tagger_non_deterministic = ClassifyWithAudioFst(
+                fst_dict=audio.taggers,
+                verbalizers=audio.verbalizers,
+                lm=self.lm,
+                far_file=far_file,
+                overwrite_cache=config.overwrite_cache,
+            )
+            self.verbalizer_non_deterministic = None
+        else:
+            package, cls = audio.get(
+                "tagger", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst"
+            ).rsplit(".", 1)
+            self.tagger_non_deterministic = getattr(importlib.import_module(package), cls)(
+                fst_dict=audio.taggers, far_file=far_file, overwrite_cache=config.overwrite_cache
+            )
+            self.verbalizer_non_deterministic = VerbalizeFst(
+                fst_dict=audio.verbalizers,
+                far_file=os.path.join(cache_dir, "tn_verbalizer_with_audio.far") if cache_dir else None,
+                overwrite_cache=config.overwrite_cache,
+            )
 
     def normalize(
         self,
@@ -217,29 +205,11 @@ class NormalizerWithAudio(Normalizer):
             return text
 
         text = pynini.escape(text)
-        if self.lm:
-            if self.lang not in ["en"]:
-                raise ValueError(f"{self.lang} is not supported in LM mode")
-
-            # this to keep arpabet phonemes in the list of options
-            if "[" in text and "]" in text:
-                lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst)
-            else:
-                try:
-                    lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst_no_digits)
-                except pynini.lib.rewrite.Error:
-                    lattice = rewrite.rewrite_lattice(text, self.tagger_non_deterministic.fst)
-            lattice = rewrite.lattice_to_nshortest(lattice, n_tagged)
-            tagged_texts = [(x[1], float(x[2])) for x in lattice.paths().items()]
-            tagged_texts.sort(key=lambda x: x[1])
-            tagged_texts, weights = list(zip(*tagged_texts))
-        else:
-            tagged_texts = self._get_tagged_text(text, n_tagged)
-
-        # non-deterministic Eng normalization uses tagger composed with verbalizer, no permutation in between
-        if self.lang == "en":
-            normalized_texts = tagged_texts
-            normalized_texts = [self.post_process(text) for text in normalized_texts]
+        if self.lm and self.lang not in ["en"]:
+            raise ValueError(f"{self.lang} is not supported in LM mode")
+        tagged_texts, weights = self._get_tagged_text(text, n_tagged)
+        if self.verbalizer_non_deterministic is None:
+            normalized_texts = [self.post_process(text) for text in tagged_texts]
         else:
             normalized_texts = []
             for tagged_text in tagged_texts:
@@ -311,37 +281,39 @@ class NormalizerWithAudio(Normalizer):
 
     def _get_tagged_text(self, text, n_tagged):
         """
-        Returns text after tokenize and classify
+        Returns the outputs of the non-deterministic tagger for text and their weights, lightest first.
+        For en, the tagger's fst_no_digits is tried first, unless text has [ ] (to keep arpabet phonemes).
         Args;
             text: input  text
             n_tagged: number of tagged options to consider, -1 - return all possible tagged options
         """
-        rewriter = (
-            (lambda t, f: rewrite.rewrites(t, f))
-            if n_tagged == -1
-            else (lambda t, f: rewrite.top_rewrites(t, f, nshortest=n_tagged))
-        )
-        # this to keep arpabet phonemes in the list of options
+        tagger = self.tagger_non_deterministic
+        lattice = None
         if self.lang == "en" and not ("[" in text and "]" in text):
             try:
-                # try self.tagger graph that produces output without digits
-                return rewriter(text, self.tagger_non_deterministic.fst_no_digits)
+                lattice = rewrite.rewrite_lattice(text, tagger.fst_no_digits)
             except pynini.lib.rewrite.Error:
                 pass
-        return rewriter(text, self.tagger_non_deterministic.fst)
+        if lattice is None:
+            lattice = rewrite.rewrite_lattice(text, tagger.fst)
+        if n_tagged != -1:
+            lattice = rewrite.lattice_to_nshortest(lattice, n_tagged)
+        tagged = sorted(((x[1], float(x[2])) for x in lattice.paths().items()), key=lambda x: x[1])
+        return [t for t, _ in tagged], [w for _, w in tagged]
 
     def _verbalize(self, tagged_text: str, normalized_texts: List[str], n_tagged: int, verbose: bool = False):
         """
-        Verbalizes tagged text
+        Verbalizes tagged text in every permutation of its tokens' fields, adding the options to normalized_texts
 
         Args:
             tagged_text: text with tags
             normalized_texts: list of possible normalization options
+            n_tagged: number of verbalized options to keep per permutation
             verbose: if true prints intermediate classification results
         """
-
         self.parser(tagged_text)
-        for tagged_text_reordered in self.generate_permutations(self.parser.parse()):
+        tokens = self.parser.parse()
+        for tagged_text_reordered in self.generate_permutations(tokens):
             try:
                 tagged_text_reordered = pynini.escape(tagged_text_reordered)
                 normalized_texts.extend(
@@ -349,7 +321,6 @@ class NormalizerWithAudio(Normalizer):
                 )
                 if verbose:
                     logger.info(tagged_text_reordered)
-
             except pynini.lib.rewrite.Error:
                 continue
 
@@ -380,150 +351,3 @@ class NormalizerWithAudio(Normalizer):
                 logger.info(option)
             logger.info('-' * 30)
         return normalized_text, cer, idx
-
-
-def calculate_cer(normalized_texts: List[str], pred_text: str, remove_punct=False) -> List[Tuple[str, float]]:
-    """
-    Calculates character error rate (CER)
-
-    Args:
-        normalized_texts: normalized text options
-        pred_text: ASR model output
-
-    Returns: normalized options with corresponding CER
-    """
-    normalized_options = []
-    for i, text in enumerate(normalized_texts):
-        text_clean = text.replace('-', ' ').lower()
-        if remove_punct:
-            for punct in "!?:;,.-()*+-/<=>@^_":
-                text_clean = text_clean.replace(punct, " ").replace("  ", " ")
-
-        cer = editdistance.eval(pred_text, text_clean) * 100.0 / len(pred_text)
-        normalized_options.append((text, cer, i))
-    return normalized_options
-
-
-def parse_args():
-    parser = ArgumentParser()
-    parser.add_argument("--text", help="input string or path to a .txt file", default=None, type=str)
-    parser.add_argument(
-        "--input_case", help="input capitalization", choices=["lower_cased", "cased"], default="cased", type=str
-    )
-    parser.add_argument(
-        "--language",
-        help="Select target language",
-        choices=get_supported_languages(Path(__file__).resolve().parent),
-        default="en",
-        type=str,
-    )
-    parser.add_argument("--manifest", default=None, help="path to .json manifest")
-    parser.add_argument(
-        "--output_filename",
-        default=None,
-        help="Path of where to save .json manifest with normalization outputs."
-        " It will only be saved if --manifest is a .json manifest.",
-        type=str,
-    )
-    parser.add_argument(
-        '--manifest_text_field',
-        help="A field in .json manifest to normalize (applicable only --manifest is specified)",
-        type=str,
-        default="text",
-    )
-    parser.add_argument(
-        '--manifest_asr_pred_field',
-        help="A field in .json manifest with ASR predictions (applicable only --manifest is specified)",
-        type=str,
-        default="pred_text",
-    )
-    parser.add_argument(
-        "--n_tagged",
-        type=int,
-        default=30,
-        help="number of tagged options to consider, -1 - return all possible tagged options",
-    )
-    parser.add_argument("--verbose", help="print info for debugging", action="store_true")
-    parser.add_argument(
-        "--no_remove_punct_for_cer",
-        help="Set to True to NOT remove punctuation before calculating CER",
-        action="store_true",
-    )
-    parser.add_argument(
-        "--no_punct_post_process", help="set to True to disable punctuation post processing", action="store_true"
-    )
-    parser.add_argument("--overwrite_cache", help="set to True to re-create .far grammar files", action="store_true")
-    parser.add_argument("--whitelist", help="path to a file with with whitelist", default=None, type=str)
-    parser.add_argument(
-        "--cache_dir",
-        help="path to a dir with .far grammar file. Set to None to avoid using cache",
-        default=None,
-        type=str,
-    )
-    parser.add_argument("--n_jobs", default=-2, type=int, help="The maximum number of concurrently running jobs")
-    parser.add_argument(
-        "--lm", action="store_true", help="Set to True for WFST+LM. Only available for English right now."
-    )
-    parser.add_argument(
-        "--cer_threshold",
-        default=-1,
-        type=float,
-        help="if CER for pred_text and the normalization option is above the cer_threshold, default deterministic normalization will be used. Set to -1 to disable cer-based filtering. Specify the value in %%, e.g. 100 not 1.",
-    )
-    parser.add_argument("--batch_size", default=200, type=int, help="Number of examples for each process")
-    parser.add_argument(
-        "--max_number_of_permutations_per_split",
-        default=729,
-        type=int,
-        help="a maximum number of permutations which can be generated from input sequence of tokens.",
-    )
-    return parser.parse_args()
-
-
-if __name__ == "__main__":
-    args = parse_args()
-
-    args.whitelist = os.path.abspath(args.whitelist) if args.whitelist else None
-    if args.text is None and not (args.manifest or "").endswith(".json"):
-        raise ValueError(
-            "Provide either path to .json manifest with '--manifest' OR "
-            + "an input text with '--text' (for debugging without audio)"
-        )
-    normalizer = NormalizerWithAudio(
-        input_case=args.input_case,
-        lang=args.language,
-        cache_dir=args.cache_dir,
-        overwrite_cache=args.overwrite_cache,
-        whitelist=args.whitelist,
-        lm=args.lm and args.text is not None,
-        max_number_of_permutations_per_split=args.max_number_of_permutations_per_split,
-    )
-    start = perf_counter()
-    if args.text is not None:
-        if os.path.exists(args.text):
-            with open(args.text, 'r') as f:
-                args.text = f.read().strip()
-
-        options = normalizer.normalize(
-            text=args.text,
-            n_tagged=args.n_tagged,
-            punct_post_process=not args.no_punct_post_process,
-            verbose=args.verbose,
-        )
-        for option in options:
-            logger.info(option)
-    else:
-        normalizer.normalize_manifest(
-            manifest=args.manifest,
-            n_jobs=args.n_jobs,
-            punct_pre_process=True,
-            punct_post_process=not args.no_punct_post_process,
-            batch_size=args.batch_size,
-            output_filename=args.output_filename,
-            n_tagged=args.n_tagged,
-            text_field=args.manifest_text_field,
-            asr_pred_field=args.manifest_asr_pred_field,
-            cer_threshold=args.cer_threshold,
-            verbose=args.verbose,
-        )
-    logger.info(f'Execution time: {round((perf_counter() - start)/60, 2)} min.')

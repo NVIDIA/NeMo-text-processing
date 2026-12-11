@@ -18,11 +18,11 @@ from parameterized import parameterized
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestDecimal:
-    normalizer_ko = Normalizer(lang='ko', cache_dir=CACHE_DIR, overwrite_cache=False, input_case='lower_cased')
+    normalizer_ko = Normalizer(load_config("ko", cache_dir=CACHE_DIR, input_case='lower_cased'))
 
     @parameterized.expand(parse_test_case_file('ko/data_text_normalization/test_cases_decimal.txt'))
     @pytest.mark.run_only_on('CPU')

@@ -17,17 +17,11 @@ from parameterized import parameterized
 
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestPunctuation:
-    normalizer_en = Normalizer(
-        input_case='cased',
-        lang='en',
-        cache_dir=CACHE_DIR,
-        overwrite_cache=False,
-        post_process=True,
-    )
+    normalizer_en = Normalizer(load_config("en", cache_dir=CACHE_DIR))
 
     # address is tagged by the measure class
     @parameterized.expand(parse_test_case_file('en/data_text_normalization/test_cases_punctuation.txt'))

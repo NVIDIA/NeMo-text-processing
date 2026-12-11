@@ -18,11 +18,11 @@ from parameterized import parameterized
 
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestMeasure:
-    normalizer_hu = Normalizer(input_case='cased', lang='hu', cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer_hu = Normalizer(load_config("hu", cache_dir=CACHE_DIR))
 
     @parameterized.expand(parse_test_case_file('hu/data_text_normalization/test_cases_measure.txt'))
     @pytest.mark.run_only_on('CPU')

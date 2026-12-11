@@ -1,0 +1,153 @@
+# The audio-based tagger for ru: ru.yaml's classes and weights with deterministic false. origin/main's
+# NormalizerWithAudio built only the non-deterministic ru tagger (no deterministic Normalizer), so there is no
+# normalizer section.
+deterministic: false
+input_case: cased
+lang: ru
+text: null
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+cache_dir: null
+overwrite_cache: false
+n_jobs: -2
+batch_size: 200
+punct_pre_process: false
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+# origin/main's ru join (punctuation attached to tokens, whitespace separators weighted by separator's weight) is
+# lang.ru.graph_utils.ClassifyFst; the weights are origin's.
+audio:
+  tagger: nemo_text_processing.text_normalization.lang.ru.graph_utils.ClassifyFst
+  taggers:
+    separator:
+      weight: 1.1
+    preprocess:
+      graph: nemo_text_processing.text_normalization.base.taggers.preprocess.PreProcessFst
+      args:
+        lang: ru
+        deterministic: false
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.en.taggers.PunctuationFst
+      weight: 1.1
+      args:
+        deterministic: false
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.CardinalFst
+      weight: 1.1
+      args:
+        deterministic: false
+    date:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.DateFst
+      weight: 1.09
+      args:
+        deterministic: false
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.DecimalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: false
+    electronic:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.ElectronicFst
+      weight: 1.1
+      args:
+        deterministic: false
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.MeasureFst
+      weight: 0.9
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        deterministic: false
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.MoneyFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        deterministic: false
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.OrdinalFst
+      weight: 1.1
+      args:
+        deterministic: false
+    telephone:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.TelephoneFst
+      weight: 1.1
+      args:
+        deterministic: false
+    time:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.TimeFst
+      weight: 1.1
+      args:
+        deterministic: false
+    whitelist:
+      graph: nemo_text_processing.text_normalization.lang.ru.taggers.WhiteListFst
+      weight: 1.01
+      args:
+        input_case: ${input_case}
+        input_file: null
+        deterministic: false
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 100
+      args:
+        deterministic: false
+    postprocess:
+      graph: nemo_text_processing.text_normalization.base.taggers.postprocess.PostProcessFst
+      args:
+        lang: ru
+        deterministic: false
+  verbalizers:
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.CardinalFst
+      args:
+        deterministic: false
+    date:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.DateFst
+      args:
+        deterministic: false
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.DecimalFst
+      args:
+        deterministic: false
+    electronic:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.ElectronicFst
+      args:
+        deterministic: false
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.MeasureFst
+      args:
+        deterministic: false
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.MoneyFst
+      args:
+        deterministic: false
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.OrdinalFst
+      args:
+        deterministic: false
+    telephone:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.TelephoneFst
+      args:
+        deterministic: false
+    time:
+      graph: nemo_text_processing.text_normalization.lang.ru.verbalizers.TimeFst
+      args:
+        deterministic: false
+    whitelist:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
+      args:
+        deterministic: false
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+      args:
+        deterministic: false
+final: null

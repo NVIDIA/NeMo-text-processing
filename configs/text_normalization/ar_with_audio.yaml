@@ -1,0 +1,103 @@
+# The audio-based tagger (ClassifyWithAudioFst) for ar: ar.yaml's classes and weights with deterministic false, as
+# origin/main's NormalizerWithAudio built ar's ClassifyFst/VerbalizeFst with deterministic=False.
+# normalizer is the deterministic Normalizer's graph; audio is the audio-based tagger's graph.
+lang: ar
+input_case: cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/ar_with_audio
+overwrite_cache: false
+
+punct_pre_process: true
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+
+normalizer: ar.yaml
+audio:
+  taggers:
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.en.taggers.PunctuationFst
+      weight: 1.1
+      args:
+        deterministic: false
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.ar.taggers.CardinalFst
+      weight: 1.1
+      args:
+        deterministic: false
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ar.taggers.DecimalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: false
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.ar.taggers.FractionFst
+      weight: 1.0
+      args:
+        cardinal: cardinal
+        deterministic: false
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ar.taggers.MeasureFst
+      weight: 1.0
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        fraction: fraction
+        deterministic: false
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ar.taggers.MoneyFst
+      weight: 1.0
+      args:
+        cardinal: cardinal
+        deterministic: false
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 100
+      args:
+        deterministic: false
+  verbalizers:
+    cardinal:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.CardinalFst
+      args:
+        minus: minus
+        deterministic: false
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ar.verbalizers.DecimalFst
+      args:
+        deterministic: false
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.ar.verbalizers.FractionFst
+      args:
+        deterministic: false
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ar.verbalizers.MeasureFst
+      args:
+        decimal: decimal
+        cardinal: cardinal
+        fraction: fraction
+        deterministic: false
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ar.verbalizers.MoneyFst
+      args:
+        deterministic: false
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+      args:
+        deterministic: false
+final: null

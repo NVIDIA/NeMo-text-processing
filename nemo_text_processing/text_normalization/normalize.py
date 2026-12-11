@@ -12,35 +12,32 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import importlib
 import itertools
 import os
 import re
 import sys
-from argparse import ArgumentParser
 from collections import OrderedDict
 from math import factorial, prod
 from pathlib import Path
-from time import perf_counter
-from typing import Dict, List, Literal, Optional, Union
+from typing import Dict, List, Optional, Union
 
 import orjson
 import pynini
 import regex
 from joblib import Parallel, delayed
+from omegaconf import DictConfig, OmegaConf
 from pynini.lib.rewrite import top_rewrite
 from sacremoses import MosesDetokenizer
 from tqdm import tqdm
 
-from nemo_text_processing.text_normalization import grammar
-from nemo_text_processing.text_normalization.data_loader_utils import (
-    load_file,
-    post_process_punct,
-    pre_process,
-    write_file,
+from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst, PostProcessFst, VerbalizeFst
+from nemo_text_processing.text_normalization.utils.data_loader_utils import post_process_punct, pre_process
+from nemo_text_processing.text_normalization.utils.normalize_utils import (
+    PRESERVE_ORDER_KEY,
+    TokenParser,
+    additional_split,
 )
-from nemo_text_processing.text_normalization.preprocessing_utils import additional_split
-from nemo_text_processing.text_normalization.token_parser import PRESERVE_ORDER_KEY, TokenParser
-from nemo_text_processing.utils.cli import get_supported_languages
 from nemo_text_processing.utils.logging import logger
 
 # this is to handle long input
@@ -49,104 +46,87 @@ sys.setrecursionlimit(3000)
 SPACE_DUP = re.compile(' {2,}')
 
 
-"""
-To normalize a single entry:
-    python normalize.py --text=<INPUT_TEXT>
-        
-To normalize text in .json manifest:
-
-    python normalize.py \
-        --input_file=<PATH TO INPUT .JSON MANIFEST> \
-        --output_file=<PATH TO OUTPUT .JSON MANIFEST> \
-        --n_jobs=-1 \
-        --batch_size=300 \
-        --manifest_text_field="text" \
-        --whitelist=<PATH TO YOUR WHITELIST>
-    
-    For a complete list of optional arguments, run:
-    >>> python normalize.py --help
-
-
-To integrate Normalizer in your script:
-    >>> from nemo_text_processing.text_normalization.normalize import Normalizer
-    # see the script for args details
-    >>> normalizer_en = Normalizer(input_case='cased', lang='en', cache_dir=CACHE_DIR, overwrite_cache=False, post_process=True)
-    >>> normalizer_en.normalize("<INPUT_TEXT>")
-    # normalize list of entries
-    >>> normalizer_en.normalize_list(["<INPUT_TEXT1>", "<INPUT_TEXT2>"])
-    # normalize .json manifest entries
-    >>> normalizer_en.normalize_manifest(manifest=<PATH TO INPUT .JSON MANIFEST>, n_jobs=-1, batch_size=300, 
-                                        output_filename=<PATH TO OUTPUT .JSON MANIFEST>, text_field="text",
-                                        punct_pre_process=False, punct_post_process=False)
-
-"""
-
-
 class Normalizer:
     """
     Normalizer class that converts text from written to spoken form.
     Useful for TTS preprocessing.
 
-    Args:
-        input_case: Input text capitalization, set to 'cased' if text contains capital letters.
-            This flag affects normalization rules applied to the text. Note, `lower_cased` won't lower case input.
-        lang: language specifying the TN rules, by default: English
-        cache_dir: path to a dir with .far grammar file. Set to None to avoid using cache.
+    The tagger, verbalizer and post-processor are built from config's normalizer.taggers, normalizer.verbalizers and
+    final; the tagger is base ClassifyFst unless normalizer.tagger names another class (a full Python import
+    path). normalizer may instead be the path of a TN config (relative to configs/text_normalization unless
+    absolute), whose normalizer section is used with its ${...} resolved against that config's own keys. It also reads from config:
+        lang: language of the Moses detokenizer and of sentence splitting
+        cache_dir: path to a dir with .far grammar files. None to avoid using cache.
         overwrite_cache: set to True to overwrite .far files
-        whitelist: path to a file with whitelist replacements
         post_process: WFST-based post processing, e.g. to remove extra spaces added during TN.
             Note: punct_post_process flag in normalize() supports all languages.
         max_number_of_permutations_per_split: a maximum number
             of permutations which can be generated from input sequence of tokens.
-        verbose: whether to print intermediate meta information
+        verbose: whether to warn when there is no post-processor
+
+    Args:
+        config: a TN config (configs/text_normalization/<lang>.yaml)
+        deterministic: overrides config.deterministic if given
+        lm: overrides config.lm if given
+        inverse: not used yet
     """
 
     def __init__(
         self,
-        input_case: Literal["lower_cased", "cased"],
-        lang: str = 'en',
-        deterministic: bool = True,
-        cache_dir: str = None,
-        overwrite_cache: bool = False,
-        whitelist: str = None,
-        lm: bool = False,
-        post_process: bool = True,
-        max_number_of_permutations_per_split: int = 729,
+        config: DictConfig,
+        deterministic: bool = None,
+        lm: bool = None,
         inverse: bool = False,
-        verbose: bool = False,
     ):
-        assert input_case in ["lower_cased", "cased"]
-
-        self.lang = lang
-        self.tagger = grammar.Tagger.build(
-            lang,
-            input_case=input_case,
-            lm=lm,
-            deterministic=deterministic,
-            cache_dir=cache_dir,
-            overwrite_cache=overwrite_cache,
-            whitelist=whitelist,
-            inverse=inverse,
+        if deterministic is not None:
+            config.deterministic = deterministic
+        if lm is not None:
+            config.lm = lm
+        if isinstance(config.normalizer, str):
+            path = (
+                config.normalizer
+                if os.path.isabs(config.normalizer)
+                else os.path.join(
+                    os.path.dirname(__file__), "..", "..", "configs", "text_normalization", config.normalizer
+                )
+            )
+            loaded = OmegaConf.load(path)
+            loaded.merge_with({k: config[k] for k in config if k not in ("normalizer", "audio", "final")})
+            config.normalizer = OmegaConf.to_container(loaded.normalizer, resolve=True)
+        cache_dir = config.cache_dir
+        self.lang = config.lang
+        package, cls = config.normalizer.get(
+            "tagger", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst"
+        ).rsplit(".", 1)
+        self.tagger = getattr(importlib.import_module(package), cls)(
+            fst_dict=config.normalizer.taggers,
+            far_file=(
+                os.path.join(cache_dir, f"tn_{config.deterministic}_{config.input_case}_tokenize.far")
+                if cache_dir
+                else None
+            ),
+            overwrite_cache=config.overwrite_cache,
         )
-        self.verbalizer = grammar.Verbalizer.build(
-            lang,
-            deterministic=deterministic,
-            cache_dir=cache_dir,
-            overwrite_cache=overwrite_cache,
-            inverse=inverse,
+        self.verbalizer = VerbalizeFst(
+            fst_dict=config.normalizer.verbalizers,
+            far_file=os.path.join(cache_dir, f"tn_{config.deterministic}_verbalizer.far") if cache_dir else None,
+            overwrite_cache=config.overwrite_cache,
         )
-        self.post_processor = grammar.PostProcessor.build(
-            lang,
-            cache_dir=cache_dir,
-            overwrite_cache=overwrite_cache,
-            inverse=inverse,
-        ) if post_process else None
-        if self.post_processor is None and post_process and verbose:
+        self.post_processor = (
+            PostProcessFst(
+                fst_dict={"final": config.final},
+                far_file=os.path.join(cache_dir, "tn_final.far") if cache_dir else None,
+                overwrite_cache=config.overwrite_cache,
+            )
+            if config.post_process and config.final
+            else None
+        )
+        if self.post_processor is None and config.post_process and config.verbose:
             logger.warning("No post-processor found.")
 
-        self.max_number_of_permutations_per_split = max_number_of_permutations_per_split
+        self.max_number_of_permutations_per_split = config.max_number_of_permutations_per_split
         self.parser = TokenParser()
-        self.moses_detokenizer = MosesDetokenizer(lang=lang)
+        self.moses_detokenizer = MosesDetokenizer(lang=self.lang)
 
     def normalize_list(
         self,
@@ -196,7 +176,9 @@ class Normalizer:
         self, token_group: Dict[str, Union[OrderedDict, str, bool]]
     ) -> int:
         return factorial(len(token_group)) * prod(
-            self._estimate_number_of_permutations_in_nested_dict(v) for v in token_group.values() if isinstance(v, dict)
+            self._estimate_number_of_permutations_in_nested_dict(v)
+            for v in token_group.values()
+            if isinstance(v, dict)
         )
 
     def _split_tokens_to_reduce_number_of_permutations(self, tokens: List[dict]) -> List[List[dict]]:
@@ -482,147 +464,6 @@ class Normalizer:
         normalized_text = normalized_text.strip()
         if not normalized_text:
             return normalized_text
-        normalized_text = pynini.escape(normalized_text)
-
         if self.post_processor is not None:
-            normalized_text = top_rewrite(normalized_text, self.post_processor.fst)
+            normalized_text = top_rewrite(pynini.escape(normalized_text), self.post_processor.fst)
         return normalized_text
-
-
-def parse_args():
-    parser = ArgumentParser()
-    input = parser.add_mutually_exclusive_group(required=True)
-    input.add_argument("--text", dest="input_string", help="input string", type=str)
-    input.add_argument(
-        "--input_file",
-        dest="input_file",
-        help="input file path. "
-        "The input file can be either a .txt file containing one example for normalization per line or "
-        "a .json manifest file. Field to normalize in .json manifest is specified with `--manifest_text_field` arg.",
-        type=str,
-    )
-    parser.add_argument(
-        '--manifest_text_field',
-        help="The field in a .json manifest to normalize (applicable only when input_file is a .json manifest)",
-        type=str,
-        default="text",
-    )
-    parser.add_argument(
-        "--output_field",
-        help="Name of the field in a .json manifest in which to save normalized text (applicable only when input_file is a .json manifest)",
-        type=str,
-        default="normalized",
-    )
-    parser.add_argument('--output_file', dest="output_file", help="Output file path", type=str)
-    parser.add_argument(
-        "--language",
-        help="language",
-        choices=get_supported_languages(Path(__file__).resolve().parent),
-        default="en",
-        type=str,
-    )
-    parser.add_argument(
-        "--input_case",
-        help="Input text capitalization, set to 'cased' if text contains capital letters."
-        "This argument affects normalization rules applied to the text. Note, `lower_cased` won't lower case input.",
-        choices=["lower_cased", "cased"],
-        default="cased",
-        type=str,
-    )
-    parser.add_argument("--verbose", help="print info for debugging", action='store_true')
-    parser.add_argument(
-        "--no_post_process",
-        help="WFST-based post processing, e.g. to remove extra spaces added during TN, normalize punctuation marks [could differ from the input]. Only Eng is supported, not supported in Sparrowhawk",
-        action="store_true",
-    )
-    parser.add_argument(
-        "--punct_post_process",
-        help="Add this flag to enable punctuation post processing to match input.",
-        action="store_true",
-    )
-    parser.add_argument(
-        "--punct_pre_process",
-        help="Add this flag to add spaces around square brackets, otherwise text between square brackets won't be normalized",
-        action="store_true",
-    )
-    parser.add_argument("--overwrite_cache", help="Add this flag to re-create .far grammar files", action="store_true")
-    parser.add_argument(
-        "--whitelist",
-        help="Path to a file with with whitelist replacement,"
-        "e.g., for English, whitelist files are stored under text_normalization/en/data/whitelist",
-        default=None,
-        type=str,
-    )
-    parser.add_argument(
-        "--cache_dir",
-        help="path to a dir with .far grammar file. Set to None to avoid using cache",
-        default=None,
-        type=str,
-    )
-    parser.add_argument("--n_jobs", default=-2, type=int, help="The maximum number of concurrently running jobs")
-    parser.add_argument("--batch_size", default=200, type=int, help="Number of examples for each process")
-    parser.add_argument(
-        "--max_number_of_permutations_per_split",
-        default=729,
-        type=int,
-        help="a maximum number of permutations which can be generated from input sequence of tokens.",
-    )
-    return parser.parse_args()
-
-
-if __name__ == "__main__":
-    args = parse_args()
-    whitelist = os.path.abspath(args.whitelist) if args.whitelist else None
-
-    normalizer = Normalizer(
-        input_case=args.input_case,
-        post_process=not args.no_post_process,
-        cache_dir=args.cache_dir,
-        overwrite_cache=args.overwrite_cache,
-        whitelist=whitelist,
-        lang=args.language,
-        max_number_of_permutations_per_split=args.max_number_of_permutations_per_split,
-    )
-    start_time = perf_counter()
-    if args.input_string:
-        output = normalizer.normalize(
-            args.input_string,
-            verbose=args.verbose,
-            punct_pre_process=args.punct_pre_process,
-            punct_post_process=args.punct_post_process,
-        )
-        print("=" * 40)
-        print(output)
-        print("=" * 40)
-    else:
-        if args.input_file.endswith(".json"):
-            normalizer.normalize_manifest(
-                args.input_file,
-                n_jobs=args.n_jobs,
-                punct_pre_process=args.punct_pre_process,
-                punct_post_process=args.punct_post_process,
-                batch_size=args.batch_size,
-                text_field=args.manifest_text_field,
-                output_field=args.output_field,
-                output_filename=args.output_file,
-                verbose=args.verbose,
-            )
-
-        else:
-            logger.info("Loading data: " + args.input_file)
-            data = load_file(args.input_file)
-
-            logger.info("- Data: " + str(len(data)) + " sentences")
-            normalizer_prediction = normalizer.normalize_list(
-                data,
-                verbose=args.verbose,
-                punct_pre_process=args.punct_pre_process,
-                punct_post_process=args.punct_post_process,
-            )
-            if args.output_file:
-                write_file(args.output_file, normalizer_prediction)
-                logger.info(f"- Normalized. Writing out to {args.output_file}")
-            else:
-                logger.info(normalizer_prediction)
-
-    logger.info(f"Execution time: {perf_counter() - start_time:.02f} sec")

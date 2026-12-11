@@ -16,13 +16,11 @@ import pytest
 
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR
+from ..utils import CACHE_DIR, load_config
 
 
 class TestTextSentenceSplit:
-    normalizer_en = Normalizer(
-        input_case='cased', lang='en', cache_dir=CACHE_DIR, overwrite_cache=False, post_process=True
-    )
+    normalizer_en = Normalizer(load_config("en", cache_dir=CACHE_DIR))
 
     @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit

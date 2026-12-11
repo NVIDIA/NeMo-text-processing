@@ -19,7 +19,7 @@ from nemo_text_processing.inverse_text_normalization.inverse_normalize import In
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, parse_test_case_file
+from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, load_config, parse_test_case_file
 
 
 class TestTime:
@@ -45,10 +45,10 @@ class TestTime:
         pred = self.inverse_normalizer_es_cased.inverse_normalize(test_input, verbose=False)
         assert pred == expected
 
-    normalizer = Normalizer(input_case='cased', lang='es', cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer = Normalizer(load_config("es", cache_dir=CACHE_DIR))
 
     normalizer_with_audio = (
-        NormalizerWithAudio(input_case='cased', lang='es', cache_dir=CACHE_DIR, overwrite_cache=False)
+        NormalizerWithAudio(load_config("es_with_audio", cache_dir=CACHE_DIR))
         if CACHE_DIR and RUN_AUDIO_BASED_TESTS
         else None
     )

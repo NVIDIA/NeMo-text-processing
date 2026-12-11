@@ -16,7 +16,7 @@
 import pytest
 from parameterized import parameterized
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 try:
     from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
@@ -43,9 +43,7 @@ class TestMeasure:
         pred = self.inverse_normalizer.inverse_normalize(test_input, verbose=False)
         assert pred == expected
 
-    normalizer = Normalizer(
-        input_case='cased', lang='vi', cache_dir=CACHE_DIR, overwrite_cache=False, post_process=True
-    )
+    normalizer = Normalizer(load_config("vi", cache_dir=CACHE_DIR))
 
     @parameterized.expand(parse_test_case_file('vi/data_text_normalization/test_cases_measure.txt'))
     @pytest.mark.skipif(

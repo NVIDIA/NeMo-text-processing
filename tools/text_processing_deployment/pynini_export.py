@@ -15,6 +15,7 @@
 # limitations under the License.
 
 
+import functools
 import os
 import time
 from argparse import ArgumentParser
@@ -23,8 +24,9 @@ from pathlib import Path
 import pynini
 
 import nemo_text_processing
-from nemo_text_processing.text_normalization import grammar
-from nemo_text_processing.text_normalization.en.graph_utils import generator_main
+from nemo_text_processing.text_normalization.base import grammar
+from nemo_text_processing.text_normalization.base.verbalizers.verbalize import VerbalizeFst as BaseVerbalizeFst
+from nemo_text_processing.text_normalization.lang.en.utils.graph_utils import generator_main
 from nemo_text_processing.utils.cli import get_supported_languages
 
 ROOT = Path(nemo_text_processing.__file__).resolve().parent
@@ -94,8 +96,8 @@ def parse_args():
         "--language",
         help="language",
         choices=sorted(
-            set(get_supported_languages(ROOT / "text_normalization"))
-            | set(get_supported_languages(ROOT / "inverse_text_normalization"))
+            set(get_supported_languages(ROOT / "text_normalization" / "lang"))
+            | set(get_supported_languages(ROOT / "inverse_text_normalization" / "lang"))
         ),
         type=str,
         default='en',
@@ -135,7 +137,10 @@ if __name__ == '__main__':
         ClassifyFst = grammar.Tagger.find(args.language, inverse=inverse)
     except NotImplementedError:
         raise ValueError(f"{args.language} has no {args.grammars} to export.")
-    VerbalizeFst = grammar.Grammar.find(args.language, "verbalizers.verbalize", "VerbalizeFst", inverse=inverse)
+    if inverse:
+        VerbalizeFst = grammar.Grammar.find(args.language, "verbalizers.verbalize", "VerbalizeFst", inverse=inverse)
+    else:
+        VerbalizeFst = functools.partial(BaseVerbalizeFst, args.language)
     PostProcessingFst = grammar.PostProcessor.find(args.language, inverse=inverse)
    
     output_dir = os.path.join(args.output_dir, f"{args.language}_{args.grammars}_{args.input_case}")

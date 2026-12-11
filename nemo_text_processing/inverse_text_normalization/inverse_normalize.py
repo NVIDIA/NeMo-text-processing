@@ -18,9 +18,9 @@ from pathlib import Path
 from time import perf_counter
 from typing import List, Literal
 
-from nemo_text_processing.text_normalization.data_loader_utils import load_file, write_file
-from nemo_text_processing.text_normalization.en.graph_utils import INPUT_CASED, INPUT_LOWER_CASED
+from nemo_text_processing.text_normalization.lang.en.utils.graph_utils import INPUT_CASED, INPUT_LOWER_CASED
 from nemo_text_processing.text_normalization.normalize import Normalizer
+from nemo_text_processing.text_normalization.utils.data_loader_utils import load_file, write_file
 from nemo_text_processing.utils.cli import get_supported_languages
 
 
@@ -34,7 +34,7 @@ class InverseNormalizer(Normalizer):
             This flag affects normalization rules applied to the text. Note, `lower_cased` won't lower case input.
         lang: language specifying the ITN
         whitelist: path to a file with whitelist replacements. (each line of the file: written_form\tspoken_form\n),
-            e.g. nemo_text_processing/inverse_text_normalization/en/data/whitelist.tsv
+            e.g. nemo_text_processing/inverse_text_normalization/lang/en/data/whitelist.tsv
         cache_dir: path to a dir with .far grammar file. Set to None to avoid using cache.
         overwrite_cache: set to True to overwrite .far files
         max_number_of_permutations_per_split: a maximum number
@@ -104,7 +104,7 @@ def parse_args():
     parser.add_argument(
         "--language",
         help="language",
-        choices=get_supported_languages(Path(__file__).resolve().parent),
+        choices=get_supported_languages(Path(__file__).resolve().parent / "lang"),
         default="en",
         type=str,
     )

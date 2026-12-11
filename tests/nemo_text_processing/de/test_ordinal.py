@@ -19,7 +19,7 @@ from parameterized import parameterized
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, RUN_AUDIO_BASED_TESTS, parse_test_case_file
 
 
 class TestOrdinal:
@@ -33,7 +33,7 @@ class TestOrdinal:
         assert pred == expected
 
     normalizer_with_audio = (
-        NormalizerWithAudio(input_case='cased', lang='de', cache_dir=CACHE_DIR, overwrite_cache=False)
+        NormalizerWithAudio(load_config("de_with_audio", cache_dir=CACHE_DIR))
         if CACHE_DIR and RUN_AUDIO_BASED_TESTS
         else None
     )

@@ -20,12 +20,12 @@ from parameterized import parameterized
 
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestWhitelist:
 
-    normalizer_rw = Normalizer(input_case='cased', lang='rw', cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer_rw = Normalizer(load_config("rw", cache_dir=CACHE_DIR))
 
     @parameterized.expand(parse_test_case_file('rw/data_text_normalization/test_cases_whitelist.txt'))
     @pytest.mark.run_only_on('CPU')

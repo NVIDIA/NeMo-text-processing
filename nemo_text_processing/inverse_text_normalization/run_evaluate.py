@@ -18,7 +18,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
-from nemo_text_processing.text_normalization.data_loader_utils import (
+from nemo_text_processing.text_normalization.utils.data_loader_utils import (
     evaluate,
     known_types,
     load_files,
@@ -39,7 +39,7 @@ def parse_args():
     parser.add_argument(
         "--lang",
         help="language",
-        choices=get_supported_languages(Path(__file__).resolve().parent),
+        choices=get_supported_languages(Path(__file__).resolve().parent / "lang"),
         default="en",
         type=str,
     )
@@ -70,7 +70,7 @@ if __name__ == "__main__":
     training_data = load_files([file_path], to_lower=to_lower)
 
     if args.filter:
-        clean = f"nemo_text_processing.inverse_text_normalization.{args.lang}.clean_eval_data"
+        clean = f"nemo_text_processing.inverse_text_normalization.lang.{args.lang}.clean_eval_data"
         if importlib.util.find_spec(clean) is None:
             raise ValueError(f"--filter is not available for {args.lang}: no clean_eval_data module.")
         filter_loaded_data = importlib.import_module(clean).filter_loaded_data

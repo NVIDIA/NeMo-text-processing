@@ -18,7 +18,7 @@ from parameterized import parameterized
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestDate:
@@ -32,7 +32,7 @@ class TestDate:
         pred = self.inverse_normalizer.inverse_normalize(test_input, verbose=False)
         assert pred == expected
 
-    normalizer = Normalizer(lang='ja', cache_dir=CACHE_DIR, overwrite_cache=False, input_case='cased')
+    normalizer = Normalizer(load_config("ja", cache_dir=CACHE_DIR))
 
     @parameterized.expand(parse_test_case_file('ja/data_text_normalization/test_cases_date.txt'))
     @pytest.mark.run_only_on('CPU')

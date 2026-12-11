@@ -15,7 +15,7 @@
 import pytest
 from parameterized import parameterized
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 try:
     from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
@@ -27,7 +27,7 @@ except (ImportError, ModuleNotFoundError):
 
 class TestRuNormalizeWithAudio:
 
-    normalizer = NormalizerWithAudio(input_case='cased', lang='ru', cache_dir=CACHE_DIR) if PYNINI_AVAILABLE else None
+    normalizer = NormalizerWithAudio(load_config("ru_with_audio", cache_dir=CACHE_DIR)) if PYNINI_AVAILABLE else None
     N_TAGGED = 100
 
     @parameterized.expand(parse_test_case_file('ru/data_text_normalization/test_cases_cardinal.txt'))
@@ -82,7 +82,7 @@ class TestRuNormalizeWithAudio:
     @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit
     def test_norm_date(self, expected, test_input):
-        preds = self.normalizer.normalize(test_input, n_tagged=self.N_TAGGED)
+        preds = self.normalizer.normalize(test_input, n_tagged=125)
         assert expected in preds, expected not in preds
 
     @parameterized.expand(parse_test_case_file('ru/data_text_normalization/test_cases_telephone.txt'))

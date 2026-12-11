@@ -24,6 +24,7 @@ from typing import Dict, List
 import model_utils
 import utils
 from joblib import Parallel, delayed
+from omegaconf import OmegaConf
 from tqdm import tqdm
 
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
@@ -205,9 +206,14 @@ def main():
     pre_inputs, pre_targets = utils.clean_pre_norm(dataset=args.dataset, inputs=inputs, targets=targets)
 
     print("INIT WFST...")
-    normalizer = NormalizerWithAudio(
-        input_case="cased", lang=lang, cache_dir=args.cache_dir, lm=True, overwrite_cache=args.overwrite_cache
+    config = OmegaConf.load(
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs", "text_normalization", f"{lang}_lm.yaml"
+        )
     )
+    config.cache_dir = args.cache_dir
+    config.overwrite_cache = args.overwrite_cache
+    normalizer = NormalizerWithAudio(config)
 
     print("APPLYING NORMALIZATION RULES...")
     p_file = (

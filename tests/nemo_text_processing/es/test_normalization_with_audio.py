@@ -17,12 +17,12 @@ from parameterized import parameterized
 
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, get_test_cases_multiple
+from ..utils import CACHE_DIR, get_test_cases_multiple, load_config
 
 
 class TestNormalizeWithAudio:
 
-    normalizer_es = NormalizerWithAudio(input_case='cased', lang='es', cache_dir=CACHE_DIR, overwrite_cache=False)
+    normalizer_es = NormalizerWithAudio(load_config("es_with_audio", cache_dir=CACHE_DIR))
 
     @parameterized.expand(get_test_cases_multiple('es/data_text_normalization/test_cases_normalize_with_audio.txt'))
     @pytest.mark.run_only_on('CPU')

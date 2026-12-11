@@ -14,8 +14,12 @@
 
 import os
 
+from hydra import compose, initialize_config_dir
+from omegaconf import OmegaConf
+
 CACHE_DIR = None
 RUN_AUDIO_BASED_TESTS = False
+CONFIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs", "text_normalization")
 
 
 def set_cache_dir(path: str = None):
@@ -24,6 +28,14 @@ def set_cache_dir(path: str = None):
     """
     global CACHE_DIR
     CACHE_DIR = path
+
+
+def load_config(name: str, **overrides):
+    """
+    The TN config configs/text_normalization/<name>.yaml with overrides merged over it, e.g. cache_dir=CACHE_DIR.
+    """
+    with initialize_config_dir(config_dir=os.path.abspath(CONFIG_DIR), version_base="1.3"):
+        return OmegaConf.merge(compose(config_name=name), overrides)
 
 
 def set_audio_based_tests(run_audio_based: bool = False):

@@ -18,7 +18,7 @@ from parameterized import parameterized
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestFraction:
@@ -32,7 +32,7 @@ class TestFraction:
         pred = self.inverse_normalizer.inverse_normalize(test_input, verbose=True)
         assert pred == expected
 
-    normalizer = Normalizer(lang='hy', cache_dir=CACHE_DIR, overwrite_cache=True, input_case='lower_cased')
+    normalizer = Normalizer(load_config("hy", cache_dir=CACHE_DIR, overwrite_cache=True, input_case='lower_cased'))
 
     @parameterized.expand(parse_test_case_file('hy/data_text_normalization/test_cases_fraction.txt'))
     @pytest.mark.run_only_on('CPU')
