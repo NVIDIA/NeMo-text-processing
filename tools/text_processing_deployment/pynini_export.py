@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright (c) 2024, DIGITAL UMUGANDA
 # Copyright 2015 and onwards Google, Inc.
 #
@@ -15,93 +15,55 @@
 # limitations under the License.
 
 
-import functools
 import os
-import time
 from argparse import ArgumentParser
-from pathlib import Path
 
 import pynini
+from hydra import compose, initialize_config_dir
+from omegaconf import OmegaConf
 
-import nemo_text_processing
-from nemo_text_processing.text_normalization.base import grammar
-from nemo_text_processing.text_normalization.base.verbalizers.verbalize import VerbalizeFst as BaseVerbalizeFst
-from nemo_text_processing.text_normalization.lang.en.utils.graph_utils import generator_main
-from nemo_text_processing.utils.cli import get_supported_languages
+from nemo_text_processing.text_normalization.base.graph_utils import UnionFst
+from nemo_text_processing.text_normalization.normalize import Normalizer
 
-ROOT = Path(nemo_text_processing.__file__).resolve().parent
+CONFIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs")
 
 # This script exports compiled grammars inside nemo_text_processing into OpenFst finite state archive files
-# tokenize_and_classify.far and verbalize.far for production purposes
+# tokenize_and_classify.far and verbalize.far for production purposes. The grammars are built from
+# configs/text_normalization/<language>.yaml or configs/inverse_text_normalization/<language>.yaml, as Normalizer
+# builds them.
 
 
-def itn_grammars(**kwargs):
-    d = {}
-    d['classify'] = {
-        'TOKENIZE_AND_CLASSIFY': ClassifyFst(
-            cache_dir=kwargs["cache_dir"],
-            overwrite_cache=kwargs["overwrite_cache"],
-            whitelist=kwargs["whitelist"],
-            input_case=kwargs["input_case"],
-        ).fst
-    }
-    d['verbalize'] = {'ALL': VerbalizeFst().fst, 'REDUP': pynini.accep("REDUP")}
-    if PostProcessingFst is not None:
-        d['post_process'] = {'POSTPROCESSOR': PostProcessingFst().fst}
-    return d
-
-
-def tn_grammars(**kwargs):
-    d = {}
-    d['classify'] = {
-        'TOKENIZE_AND_CLASSIFY': ClassifyFst(
-            input_case=kwargs["input_case"],
-            deterministic=True,
-            cache_dir=kwargs["cache_dir"],
-            overwrite_cache=kwargs["overwrite_cache"],
-            whitelist=kwargs["whitelist"],
-        ).fst
-    }
-    d['verbalize'] = {'ALL': VerbalizeFst(deterministic=True).fst, 'REDUP': pynini.accep("REDUP")}
-    if PostProcessingFst is not None:
-        d['post_process'] = {'POSTPROCESSOR': PostProcessingFst().fst}
-    return d
-
-
-def export_grammars(output_dir, grammars):
+def export_grammars(output_dir, config):
     """
-    Exports tokenizer_and_classify and verbalize Fsts as OpenFst finite state archive (FAR) files.
+    Exports tokenize_and_classify and verbalize Fsts as OpenFst finite state archive (FAR) files.
+
+    The post-processor, if any, goes to verbalize/post_process.far, where sparrowhawk_configuration_pp.ascii_proto
+    reads it. Sparrowhawk verbalizes one token at a time, so ALL is the verbalizer's union of token verbalizers,
+    without the join that strips tokens { } and joins a sentence.
 
     Args:
         output_dir: directory to export FAR files to. Subdirectories will be created for tagger and verbalizer respectively.
-        grammars: grammars to be exported
+        config: the language config the grammars are built from
     """
-
-    for category, graphs in grammars.items():
-        out_dir = os.path.join(output_dir, category)
-        if category == "post_process":
-            out_dir = os.path.join(output_dir, "verbalize")
-        if not os.path.exists(out_dir):
-            os.makedirs(out_dir)
-            time.sleep(1)
-        if category == "classify":
-            category = "tokenize_and_classify"
-        generator_main(f"{out_dir}/{category}.far", graphs)
+    normalizer = Normalizer(config)
+    verbalizer = type(normalizer.verbalizer)
+    token_verbalizer = type("TokenVerbalizeFst", (verbalizer,), {"join": lambda self, types: types})(
+        fst_dict=config.normalizer.verbalizers
+    )
+    classify = {"TOKENIZE_AND_CLASSIFY": normalizer.tagger.fst}
+    verbalize = {"ALL": token_verbalizer.fst, "REDUP": pynini.accep("REDUP")}
+    exports = [("classify", "tokenize_and_classify", classify), ("verbalize", "verbalize", verbalize)]
+    if normalizer.post_processor is not None:
+        exports.append(("verbalize", "post_process", {"POSTPROCESSOR": normalizer.post_processor.fst}))
+    for category, name, graphs in exports:
+        os.makedirs(os.path.join(output_dir, category), exist_ok=True)
+        UnionFst.generator_main(os.path.join(output_dir, category, f"{name}.far"), graphs)
 
 
 def parse_args():
     parser = ArgumentParser()
     parser.add_argument("--output_dir", help="output directory for grammars", required=True, type=str)
-    parser.add_argument(
-        "--language",
-        help="language",
-        choices=sorted(
-            set(get_supported_languages(ROOT / "text_normalization" / "lang"))
-            | set(get_supported_languages(ROOT / "inverse_text_normalization" / "lang"))
-        ),
-        type=str,
-        default='en',
-    )
+    parser.add_argument("--language", help="language: the name of its config", type=str, default="en")
     parser.add_argument(
         "--grammars", help="grammars to be exported", choices=["tn_grammars", "itn_grammars"], type=str, required=True
     )
@@ -110,9 +72,8 @@ def parse_args():
     )
     parser.add_argument(
         "--whitelist",
-        help="Path to a file with with whitelist replacements,"
-        "e.g., for English whitelist files are stored under inverse_normalization/en/data/whitelist. If None,"
-        "the default file will be used.",
+        help="Path to a file with whitelist replacements, replacing the config's whitelist input_file. If None, the "
+        "config's file is used.",
         default=None,
         type=lambda x: None if x == "None" else x,
     )
@@ -131,25 +92,22 @@ if __name__ == '__main__':
 
     if args.language == 'ru' and args.grammars == 'tn_grammars':
         raise ValueError('ru TN is non-deterministic only and cannot be deployed in Sparrowhawk.')
-    
-    inverse = args.grammars == "itn_grammars"
-    try:
-        ClassifyFst = grammar.Tagger.find(args.language, inverse=inverse)
-    except NotImplementedError:
-        raise ValueError(f"{args.language} has no {args.grammars} to export.")
-    if inverse:
-        VerbalizeFst = grammar.Grammar.find(args.language, "verbalizers.verbalize", "VerbalizeFst", inverse=inverse)
-    else:
-        VerbalizeFst = functools.partial(BaseVerbalizeFst, args.language)
-    PostProcessingFst = grammar.PostProcessor.find(args.language, inverse=inverse)
-   
-    output_dir = os.path.join(args.output_dir, f"{args.language}_{args.grammars}_{args.input_case}")
-    export_grammars(
-        output_dir=output_dir,
-        grammars=locals()[args.grammars](
-            input_case=args.input_case,
-            cache_dir=args.cache_dir,
-            overwrite_cache=args.overwrite_cache,
-            whitelist=args.whitelist,
-        ),
+
+    config_dir = os.path.join(
+        CONFIGS, "text_normalization" if args.grammars == "tn_grammars" else "inverse_text_normalization"
     )
+    if not os.path.exists(os.path.join(config_dir, f"{args.language}.yaml")):
+        raise ValueError(f"{args.language} has no {args.grammars} to export.")
+    with initialize_config_dir(config_dir=os.path.abspath(config_dir), version_base="1.3"):
+        config = compose(config_name=args.language)
+    overrides = dict(
+        input_case=args.input_case,
+        deterministic=True,
+        cache_dir=args.cache_dir,
+        overwrite_cache=args.overwrite_cache,
+    )
+    config = OmegaConf.merge(config, {k: v for k, v in overrides.items() if k in config})
+    if args.whitelist:
+        config.normalizer.taggers.whitelist.args.input_file = args.whitelist
+
+    export_grammars(os.path.join(args.output_dir, f"{args.language}_{args.grammars}_{args.input_case}"), config)
