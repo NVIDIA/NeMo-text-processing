@@ -26,10 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
-from nemo_text_processing.text_normalization.lang.hu.graph_utils import (
-    inflect_abbreviation,
-    naive_inflector,
-)
+from nemo_text_processing.text_normalization.lang.hu.graph_utils import inflect_abbreviation, naive_inflector
 
 QUARTERS = {15: "negyed", 30: "fél", 45: "háromnegyed"}
 

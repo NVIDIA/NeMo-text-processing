@@ -25,9 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_WHITE_SPACE,
 )
 from nemo_text_processing.text_normalization.base.graph_utils import VerbalizeFst as BaseVerbalizeFst
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    delete_space,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import delete_space
 
 NEMO_NARROW_NON_BREAK_SPACE = u"\u202f"
 
