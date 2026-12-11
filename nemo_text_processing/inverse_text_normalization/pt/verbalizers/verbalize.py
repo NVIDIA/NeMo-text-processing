@@ -1,4 +1,4 @@
-# Copyright (c) 2022, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ from nemo_text_processing.inverse_text_normalization.pt.verbalizers.ordinal impo
 from nemo_text_processing.inverse_text_normalization.pt.verbalizers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.pt.verbalizers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.pt.verbalizers.whitelist import WhiteListFst
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
+from nemo_text_processing.text_normalization.base.graph_utils import GraphFst
 
 
 class VerbalizeFst(GraphFst):

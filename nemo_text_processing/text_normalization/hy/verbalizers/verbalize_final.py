@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst, delete_extra_space, delete_space
+from nemo_text_processing.text_normalization.base.graph_utils import GraphFst, delete_extra_space, delete_space
 from nemo_text_processing.text_normalization.hy.verbalizers.verbalize import VerbalizeFst
 from nemo_text_processing.text_normalization.hy.verbalizers.word import WordFst
 

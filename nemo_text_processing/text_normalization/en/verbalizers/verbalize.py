@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
+from nemo_text_processing.text_normalization.base.graph_utils import GraphFst
+from nemo_text_processing.text_normalization.base.verbalizers.whitelist import WhiteListFst
 from nemo_text_processing.text_normalization.en.verbalizers.abbreviation import AbbreviationFst
 from nemo_text_processing.text_normalization.en.verbalizers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.en.verbalizers.date import DateFst
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.en.verbalizers.ordinal import Ordin
 from nemo_text_processing.text_normalization.en.verbalizers.roman import RomanFst
 from nemo_text_processing.text_normalization.en.verbalizers.telephone import TelephoneFst
 from nemo_text_processing.text_normalization.en.verbalizers.time import TimeFst
-from nemo_text_processing.text_normalization.en.verbalizers.whitelist import WhiteListFst
 
 
 class VerbalizeFst(GraphFst):

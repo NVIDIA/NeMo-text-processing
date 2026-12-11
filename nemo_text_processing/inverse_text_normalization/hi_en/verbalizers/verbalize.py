@@ -34,7 +34,7 @@ from nemo_text_processing.inverse_text_normalization.hi.verbalizers.ordinal impo
 from nemo_text_processing.inverse_text_normalization.hi.verbalizers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.hi.verbalizers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.hi.verbalizers.whitelist import WhiteListFst
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
+from nemo_text_processing.text_normalization.base.graph_utils import GraphFst
 
 
 class VerbalizeFst(GraphFst):

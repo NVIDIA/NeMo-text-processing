@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,7 +28,7 @@ from nemo_text_processing.inverse_text_normalization.hy.taggers.punctuation impo
 from nemo_text_processing.inverse_text_normalization.hy.taggers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.hy.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.hy.taggers.word import WordFst
-from nemo_text_processing.text_normalization.en.graph_utils import (
+from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_LOWER_CASED,
     GraphFst,
     delete_extra_space,

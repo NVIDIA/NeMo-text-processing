@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
+from nemo_text_processing.text_normalization.base.graph_utils import GraphFst
 from nemo_text_processing.text_normalization.hy.verbalizers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.hy.verbalizers.decimal import DecimalFst
 from nemo_text_processing.text_normalization.hy.verbalizers.fraction import FractionFst
