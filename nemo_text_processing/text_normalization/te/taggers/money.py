@@ -15,19 +15,12 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.te.graph_utils import (
-    NEMO_ALL_DIGIT,
-    NEMO_DIGIT,
-    GraphFst,
-    insert_space,
-)
+from nemo_text_processing.text_normalization.te.graph_utils import NEMO_ALL_DIGIT, NEMO_DIGIT, GraphFst, insert_space
 from nemo_text_processing.text_normalization.te.utils import get_abs_path, load_labels
 
 _CURRENCY_ROWS = load_labels(get_abs_path("data/money/currency.tsv"))
 fraction_digit = pynini.string_file(get_abs_path("data/money/fraction_digit.tsv"))
-normalize_fraction_digits = pynini.cdrewrite(
-    fraction_digit, "", "", pynini.closure(NEMO_ALL_DIGIT)
-).optimize()
+normalize_fraction_digits = pynini.cdrewrite(fraction_digit, "", "", pynini.closure(NEMO_ALL_DIGIT)).optimize()
 
 two_digits_fractional_part = (
     pynini.closure(NEMO_DIGIT) + (NEMO_DIGIT - "0") + pynini.closure(pynutil.delete("0"))

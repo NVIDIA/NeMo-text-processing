@@ -16,8 +16,8 @@ from nemo_text_processing.text_normalization.te.graph_utils import GraphFst
 from nemo_text_processing.text_normalization.te.verbalizers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.te.verbalizers.decimal import DecimalFst
 from nemo_text_processing.text_normalization.te.verbalizers.fraction import FractionFst
-from nemo_text_processing.text_normalization.te.verbalizers.ordinal import OrdinalFst
 from nemo_text_processing.text_normalization.te.verbalizers.money import MoneyFst
+from nemo_text_processing.text_normalization.te.verbalizers.ordinal import OrdinalFst
 
 
 class VerbalizeFst(GraphFst):
@@ -49,12 +49,6 @@ class VerbalizeFst(GraphFst):
         money = MoneyFst(deterministic=deterministic)
         money_graph = money.fst
 
-        graph = (
-            cardinal_graph
-            | decimal_graph
-            | ordinal_graph
-            | fraction_graph
-            | money_graph
-        )
+        graph = cardinal_graph | decimal_graph | ordinal_graph | fraction_graph | money_graph
 
         self.fst = graph

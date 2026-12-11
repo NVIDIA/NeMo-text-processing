@@ -15,12 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.te.graph_utils import (
-    NEMO_NOT_QUOTE,
-    NEMO_SPACE,
-    GraphFst,
-    delete_space,
-)
+from nemo_text_processing.text_normalization.te.graph_utils import NEMO_NOT_QUOTE, NEMO_SPACE, GraphFst, delete_space
 from nemo_text_processing.text_normalization.te.utils import get_abs_path, load_labels
 
 _DENOMINATIONS = load_labels(get_abs_path("data/money/denominations.tsv"))
@@ -34,8 +29,7 @@ _CRORES = dict(load_labels(get_abs_path("data/numbers/magnitudes.tsv")))
 _sigma = pynini.closure(NEMO_NOT_QUOTE)
 _number_rewrite = (
     pynini.cdrewrite(
-        verbalize_sandhi
-        | pynini.cross(NEMO_SPACE + _DIGIT_ONE, NEMO_SPACE + _ONE_SUFFIX),
+        verbalize_sandhi | pynini.cross(NEMO_SPACE + _DIGIT_ONE, NEMO_SPACE + _ONE_SUFFIX),
         "",
         "",
         _sigma,
@@ -57,11 +51,7 @@ _number_rewrite = (
     )
 ).optimize()
 
-_DELETE_CURRENCY_MIN = (
-    delete_space
-    + pynutil.delete('currency_min: "centiles"')
-    + delete_space
-)
+_DELETE_CURRENCY_MIN = delete_space + pynutil.delete('currency_min: "centiles"') + delete_space
 
 
 class MoneyFst(GraphFst):
@@ -115,10 +105,10 @@ class MoneyFst(GraphFst):
             )
 
             major_only_graphs.append(major + graph_maj)
-            major_minor_graphs.append(major + delete_space + output_space + fraction + _DELETE_CURRENCY_MIN + graph_maj)
-            minor_graphs.append(
-                zero_integer + delete_space + fraction + _DELETE_CURRENCY_MIN + graph_maj
+            major_minor_graphs.append(
+                major + delete_space + output_space + fraction + _DELETE_CURRENCY_MIN + graph_maj
             )
+            minor_graphs.append(zero_integer + delete_space + fraction + _DELETE_CURRENCY_MIN + graph_maj)
 
         graph = pynini.union(
             *major_only_graphs,
