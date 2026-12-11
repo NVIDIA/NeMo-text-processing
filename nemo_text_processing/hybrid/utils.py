@@ -17,16 +17,18 @@ import copy
 import difflib
 import json
 import logging
+import os
 import re
 import string
 from typing import List, Optional, Tuple, Union
 
 import pynini
+from omegaconf import OmegaConf
 from pynini.lib.rewrite import top_rewrite
 from tqdm import tqdm
 
-from nemo_text_processing.inverse_text_normalization.en.taggers.cardinal import CardinalFst
-from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
+from nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.normalize import Normalizer
 
 try:
     import pandas as pd
@@ -40,7 +42,11 @@ cardinal_graph = (
     pynini.closure(pynini.union("In ", "in ")) + cardinal_graph + pynini.closure(pynini.accep(" ") + cardinal_graph)
 )
 
-inverse_normalizer = InverseNormalizer()
+inverse_normalizer = Normalizer(
+    OmegaConf.load(
+        os.path.join(os.path.dirname(__file__), "..", "..", "configs", "inverse_text_normalization", "en.yaml")
+    )
+)
 
 
 def load_data(input_fs: List[str]):
@@ -529,6 +535,7 @@ def get_labels(
     Args:
         targets: ground truth normalization sentences
         norm_texts_weights: List of tuples: (normalization options, weights of normalization options)
+        lang: language, used to compare the options with the targets
     returns:
         List of labels [1, 0] for every normalization option
     """

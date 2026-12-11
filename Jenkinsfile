@@ -65,7 +65,7 @@ pipeline {
       parallel {
         stage('L0: Test utils') {
           steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/audio_based_utils/ --cpu'
+            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/utils/ --cpu'
           }
         }
         stage('L0: En TN grammars') {
@@ -394,95 +394,111 @@ pipeline {
         }
       }
       failFast true
-      stages {
-        stage('L1: Test EN non-deterministic TN & Run all En TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/en/ -m "not pleasefixme" --cpu --tn_cache_dir ${EN_TN_CACHE}'
+      parallel {
+        stage('L1: Lane 1') {
+          stages {
+            stage('L1: Test EN non-deterministic TN & Run all En TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/en/ -m "not pleasefixme" --cpu --tn_cache_dir ${EN_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all DE TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/de/ -m "not pleasefixme" --cpu --tn_cache_dir ${DE_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all HE TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/he/ -m "not pleasefixme" --cpu --tn_cache_dir ${HE_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all AR TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ar/ -m "not pleasefixme" --cpu --tn_cache_dir ${AR_TN_CACHE}'
+              }
+            }
           }
         }
-        stage('L1: Run all DE TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/de/ -m "not pleasefixme" --cpu --tn_cache_dir ${DE_TN_CACHE}'
+        stage('L1: Lane 2') {
+          stages {
+            stage('L1: Run all ES TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/es/ -m "not pleasefixme" --cpu --tn_cache_dir ${ES_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all ZH TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/zh/ -m "not pleasefixme" --cpu --tn_cache_dir ${ZH_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all PT TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/pt/ -m "not pleasefixme" --cpu --tn_cache_dir ${PT_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all HY TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hy/ -m "not pleasefixme" --cpu --tn_cache_dir ${HY_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all MR ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/mr/ -m "not pleasefixme" --cpu --tn_cache_dir ${MR_TN_CACHE}'
+              }
+            }
           }
         }
-        stage('L1: Run all ES TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/es/ -m "not pleasefixme" --cpu --tn_cache_dir ${ES_TN_CACHE}'
+        stage('L1: Lane 3') {
+          stages {
+            stage('L1: Run all HI TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hi/ -m "not pleasefixme" --cpu --tn_cache_dir ${HI_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all Codeswitched ES/EN TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/es_en/ -m "not pleasefixme" --cpu --tn_cache_dir ${ES_EN_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all KO TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ko/ -m "not pleasefixme" --cpu --tn_cache_dir ${KO_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all RU TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ru/ -m "not pleasefixme" --cpu --tn_cache_dir ${RU_TN_CACHE}'
+              }
+            }
           }
         }
-        stage('L1: Run all HI TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hi/ -m "not pleasefixme" --cpu --tn_cache_dir ${HI_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all Codeswitched ES/EN TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/es_en/ -m "not pleasefixme" --cpu --tn_cache_dir ${ES_EN_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all Codeswitched HI/EN TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hi_en/ -m "not pleasefixme" --cpu --tn_cache_dir ${HI_EN_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all AR TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ar/ -m "not pleasefixme" --cpu --tn_cache_dir ${AR_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all FR TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/fr/ -m "not pleasefixme" --cpu --tn_cache_dir ${FR_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all PT TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/pt/ -m "not pleasefixme" --cpu --tn_cache_dir ${PT_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all VI TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/vi/ -m "not pleasefixme" --cpu --tn_cache_dir ${VI_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all RU TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ru/ -m "not pleasefixme" --cpu --tn_cache_dir ${RU_TN_CACHE}'
-          }
-        }
-        // stage('L1: Run all SV TN/ITN tests (restore grammars from cache)') {
-        //   steps {
-        //     sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/sv/ -m "not pleasefixme" --cpu --tn_cache_dir ${SV_TN_CACHE}'
-        //   }
-        // }
-        stage('L1: Run all ZH TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/zh/ -m "not pleasefixme" --cpu --tn_cache_dir ${ZH_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all JA TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ja/ -m "not pleasefixme" --cpu --tn_cache_dir ${JA_TN_CACHE}'
-          }
-        }        
-        stage('L1: Run all MR ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/mr/ -m "not pleasefixme" --cpu --tn_cache_dir ${MR_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all HY TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hy/ -m "not pleasefixme" --cpu --tn_cache_dir ${HY_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all HE TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/he/ -m "not pleasefixme" --cpu --tn_cache_dir ${HE_TN_CACHE}'
-          }
-        }
-        stage('L1: Run all KO TN/ITN tests (restore grammars from cache)') {
-          steps {
-            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ko/ -m "not pleasefixme" --cpu --tn_cache_dir ${KO_TN_CACHE}'
+        stage('L1: Lane 4') {
+          stages {
+            stage('L1: Run all JA TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/ja/ -m "not pleasefixme" --cpu --tn_cache_dir ${JA_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all VI TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/vi/ -m "not pleasefixme" --cpu --tn_cache_dir ${VI_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all Codeswitched HI/EN TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/hi_en/ -m "not pleasefixme" --cpu --tn_cache_dir ${HI_EN_TN_CACHE}'
+              }
+            }
+            stage('L1: Run all FR TN/ITN tests (restore grammars from cache)') {
+              steps {
+                sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/fr/ -m "not pleasefixme" --cpu --tn_cache_dir ${FR_TN_CACHE}'
+              }
+            }
+            // stage('L1: Run all SV TN/ITN tests (restore grammars from cache)') {
+            //   steps {
+            //     sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/sv/ -m "not pleasefixme" --cpu --tn_cache_dir ${SV_TN_CACHE}'
+            //   }
+            // }
           }
         }
       }

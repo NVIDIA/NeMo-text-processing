@@ -1,0 +1,161 @@
+# Ported from text_normalization/lang/de/inverse_normalizer/taggers/tokenize_and_classify.py and verbalizers/verbalize.py,
+# verbalize_final.py. The TN grammars the ITN classes are built on are inline entries (non-deterministic, as there),
+# built only for them; the anchors only save repeating them.
+lang: de
+input_case: lower_cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/de_itn
+overwrite_cache: false
+tagger_far: itn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: itn_${deterministic}_verbalizer.far
+final_far: itn_final.far
+
+punct_pre_process: false
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+normalizer:
+  taggers:
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.PunctuationFst
+      weight: 1.1
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.CardinalFst
+      weight: 1.1
+      args:
+        tn_cardinal_tagger: &tn_cardinal_tagger
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.CardinalFst
+          args:
+            deterministic: false
+    whitelist:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.WhiteListFst
+      weight: 1.0
+      args:
+        tn_whitelist_tagger:
+          graph: nemo_text_processing.text_normalization.base.taggers.WhiteListFst
+          args:
+            module: nemo_text_processing.text_normalization.lang.de.normalizer
+            files: [data/whitelist.tsv]
+            alternative_files: [data/measure/measurements.tsv]
+            input_case: cased
+            deterministic: false
+            input_file: null
+    time:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.TimeFst
+      weight: 1.1
+      args:
+        tn_time_verbalizer:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.TimeFst
+          args:
+            deterministic: false
+    date:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.DateFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        tn_date_tagger:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.DateFst
+          args:
+            cardinal: *tn_cardinal_tagger
+            deterministic: false
+        tn_date_verbalizer:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.DateFst
+          args:
+            ordinal: &tn_ordinal_verbalizer
+              graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.OrdinalFst
+              args:
+                deterministic: false
+            deterministic: false
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.DecimalFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        tn_decimal_tagger:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.DecimalFst
+          args:
+            cardinal: *tn_cardinal_tagger
+            deterministic: false
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.MeasureFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        itn_decimal_tagger: decimal
+        itn_fraction_tagger: fraction
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.OrdinalFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        tn_ordinal_verbalizer: *tn_ordinal_verbalizer
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.FractionFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        tn_fraction_verbalizer:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.FractionFst
+          args:
+            ordinal: *tn_ordinal_verbalizer
+            deterministic: false
+    money:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.MoneyFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        itn_decimal_tagger: decimal
+    telephone:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.TelephoneFst
+      weight: 1.1
+      args:
+        tn_cardinal_tagger: *tn_cardinal_tagger
+    electronic:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.taggers.ElectronicFst
+      weight: 1.1
+      args:
+        tn_electronic_tagger:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.ElectronicFst
+          args:
+            deterministic: false
+        tn_electronic_verbalizer:
+          graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.ElectronicFst
+          args:
+            deterministic: false
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 100
+  verbalizers:
+    time:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.verbalizers.TimeFst
+    money:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.verbalizers.MoneyFst
+      args:
+        decimal: decimal
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.verbalizers.MeasureFst
+      args:
+        decimal: decimal
+        cardinal: cardinal
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.verbalizers.DecimalFst
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.de.inverse_normalizer.verbalizers.CardinalFst
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+final: null

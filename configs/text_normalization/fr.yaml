@@ -1,0 +1,115 @@
+lang: fr
+input_case: cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/fr
+overwrite_cache: false
+tagger_far: tn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: tn_${deterministic}_verbalizer.far
+final_far: tn_final.far
+
+punct_pre_process: false
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+
+normalizer:
+  taggers:
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
+      weight: 2.1
+      args:
+        deterministic: ${deterministic}
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.taggers.CardinalFst
+      weight: 1.1
+      args:
+        deterministic: ${deterministic}
+    date:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.taggers.DateFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.taggers.DecimalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.taggers.FractionFst
+      weight: 1.09
+      args:
+        cardinal: cardinal
+        ordinal: ordinal
+        deterministic: ${deterministic}
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.taggers.OrdinalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    whitelist:
+      graph: nemo_text_processing.text_normalization.base.taggers.WhiteListFst
+      weight: 1.01
+      args:
+        module: nemo_text_processing.text_normalization.lang.fr.normalizer
+        files: [data/whitelist.tsv]
+        alternative_files: [data/measures/measurements.tsv]
+        input_case: ${input_case}
+        deterministic: ${deterministic}
+        input_file: null
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 200
+      args:
+        deterministic: ${deterministic}
+  verbalizers:
+    cardinal:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.CardinalFst
+      args:
+        minus: moins
+        deterministic: ${deterministic}
+    date:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.verbalizers.DateFst
+      args:
+        deterministic: ${deterministic}
+    decimal:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.DecimalFst
+      args:
+        minus: moins
+        point: virgule
+        deterministic: ${deterministic}
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.verbalizers.FractionFst
+      args:
+        ordinal: ordinal
+        deterministic: ${deterministic}
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.fr.normalizer.verbalizers.OrdinalFst
+      args:
+        deterministic: ${deterministic}
+    whitelist:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
+      args:
+        deterministic: ${deterministic}
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+      args:
+        deterministic: ${deterministic}
+final: null

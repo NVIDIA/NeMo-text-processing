@@ -1,4 +1,4 @@
-# Copyright (c) 2025, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,17 +15,17 @@
 import pytest
 from parameterized import parameterized
 
-from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
+from nemo_text_processing.text_normalization.normalize import Normalizer
 
-from ..utils import CACHE_DIR, parse_test_case_file
+from ..utils import CACHE_DIR, load_config, parse_test_case_file
 
 
 class TestFullSentences:
-    inverse_normalizer_he = InverseNormalizer(lang='he', cache_dir=CACHE_DIR, overwrite_cache=False)
+    inverse_normalizer_he = Normalizer(load_config('he', inverse=True, cache_dir=CACHE_DIR))
 
     @parameterized.expand(parse_test_case_file('he/data_inverse_text_normalization/test_full_sentences.txt'))
     @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit
     def test_denorm(self, test_input, expected):
-        pred = self.inverse_normalizer_he.inverse_normalize(test_input, verbose=False)
+        pred = self.inverse_normalizer_he.normalize(test_input, verbose=False)
         assert pred == expected

@@ -58,14 +58,22 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
+    "hydra-core>=1.3",
     "inflect",
     "joblib",
+    "omegaconf>=2.3",
+    "orjson",
     "pynini<=2.1.7",
     "regex",
     "sacremoses>=0.0.43",
     "tqdm>=4.41.0",
 ]
 dynamic = ["version"]
+
+[project.scripts]
+normalize = "nemo_text_processing.text_normalization.cli:cli"
+# alias of normalize: ITN is the same Normalizer built from an ITN config
+inverse_normalize = "nemo_text_processing.text_normalization.cli:inverse_cli"
 
 [project.urls]
 Homepage = "https://docs.nvidia.com/deeplearning/nemo/user-guide/docs/en/stable/"
@@ -120,11 +128,10 @@ use_parentheses = true
 line_length = 119
 
 [tool.pytest.ini_options]
-addopts = "--verbose --pyargs --durations=0"
+addopts = "--verbose --durations=0"
 testpaths = ["tests"]
 norecursedirs = [
     "nemo",
-    "nemo_text_processing",
     "external",
     "examples",
     "docs",

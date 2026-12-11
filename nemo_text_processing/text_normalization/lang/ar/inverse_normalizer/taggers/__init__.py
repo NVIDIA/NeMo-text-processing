@@ -1,0 +1,6 @@
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.decimal import DecimalFst
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.fraction import FractionFst
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.measure import MeasureFst
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.money import MoneyFst
+from nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.punctuation import PunctuationFst

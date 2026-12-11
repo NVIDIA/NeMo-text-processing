@@ -85,7 +85,7 @@ test and style tooling. Run things through it with `uv run`:
 
 ```
 uv run pytest --cpu
-uv run python nemo_text_processing/text_normalization/normalize.py --text="1"
+uv run normalize --lang=en 1
 ```
 
 **_NOTE:_** uv is a convenience, not a requirement — the project is a standard

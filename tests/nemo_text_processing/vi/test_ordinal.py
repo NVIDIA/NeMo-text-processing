@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,33 +16,14 @@ import pytest
 from parameterized import parameterized
 from pynini.lib import rewrite
 
-from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
 from nemo_text_processing.text_normalization.normalize import Normalizer
-from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 
-from ..utils import CACHE_DIR, RUN_AUDIO_BASED_TESTS, parse_test_case_file
+from ..utils import CACHE_DIR, load_config
 
 
 class TestOrdinal:
 
-    inverse_normalizer = InverseNormalizer(lang='vi', cache_dir=CACHE_DIR, overwrite_cache=False)
-
-    @parameterized.expand(parse_test_case_file('vi/data_inverse_text_normalization/test_cases_ordinal.txt'))
-    @pytest.mark.run_only_on('CPU')
-    @pytest.mark.unit
-    def test_denorm(self, test_input, expected):
-        pred = self.inverse_normalizer.inverse_normalize(test_input, verbose=False)
-        assert pred == expected
-
-    normalizer = Normalizer(
-        input_case='cased', lang='vi', cache_dir=CACHE_DIR, overwrite_cache=False, post_process=True
-    )
-
-    normalizer_with_audio = (
-        NormalizerWithAudio(input_case='cased', lang='vi', cache_dir=CACHE_DIR, overwrite_cache=False)
-        if CACHE_DIR and RUN_AUDIO_BASED_TESTS
-        else None
-    )
+    normalizer = Normalizer(load_config("vi", cache_dir=CACHE_DIR))
 
     @parameterized.expand([("thứ 1", "thứ nhất"), ("thứ 4", "thứ tư"), ("thứ 3", "thứ ba")])
     @pytest.mark.run_only_on('CPU')
@@ -51,18 +32,3 @@ class TestOrdinal:
         # A plain shortest path can hide ties that another decoder resolves differently.
         tagged = rewrite.one_top_rewrite(test_input, self.normalizer.tagger.fst)
         assert rewrite.one_top_rewrite(tagged, self.normalizer.verbalizer.fst) == expected
-
-    @parameterized.expand(parse_test_case_file('vi/data_text_normalization/test_cases_ordinal.txt'))
-    @pytest.mark.run_only_on('CPU')
-    @pytest.mark.unit
-    def test_norm(self, test_input, expected):
-        pred = self.normalizer.normalize(test_input, verbose=False, punct_post_process=False)
-        assert pred == expected, f"input: {test_input}"
-
-        if self.normalizer_with_audio:
-            pred_non_deterministic = self.normalizer_with_audio.normalize(
-                test_input,
-                n_tagged=30,
-                punct_post_process=False,
-            )
-            assert expected in pred_non_deterministic, f"input: {test_input}"

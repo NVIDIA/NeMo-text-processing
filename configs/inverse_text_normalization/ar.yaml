@@ -1,0 +1,100 @@
+# Ported from text_normalization/lang/ar/inverse_normalizer/taggers/tokenize_and_classify.py and verbalizers/verbalize.py,
+# verbalize_final.py. The TN grammars the ITN classes are built on are inline entries, built only for them.
+lang: ar
+input_case: lower_cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/ar_itn
+overwrite_cache: false
+tagger_far: itn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: itn_${deterministic}_verbalizer.far
+final_far: itn_final.far
+
+punct_pre_process: false
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+normalizer:
+  taggers:
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.PunctuationFst
+      weight: 1.1
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.CardinalFst
+      weight: 1.1
+      args:
+        tn_cardinal:
+          graph: nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.CardinalFst
+          args:
+            deterministic: true
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.DecimalFst
+      weight: 1.1
+      args:
+        tn_decimal:
+          graph: nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.DecimalFst
+          args:
+            cardinal:
+              graph: nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.CardinalFst
+              args:
+                deterministic: true
+            deterministic: true
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.FractionFst
+      weight: 1.1
+      args:
+        tn_cardinal:
+          graph: nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.CardinalFst
+          args:
+            deterministic: true
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.MoneyFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.taggers.MeasureFst
+      weight: 1.1
+      args:
+        itn_cardinal_tagger: cardinal
+        itn_decimal_tagger: decimal
+        itn_fraction_tagger: fraction
+        deterministic: true
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 100
+  verbalizers:
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.verbalizers.CardinalFst
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.verbalizers.DecimalFst
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.verbalizers.FractionFst
+    money:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.verbalizers.MoneyFst
+      args:
+        decimal: decimal
+        deterministic: true
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.ar.inverse_normalizer.verbalizers.MeasureFst
+      args:
+        decimal: decimal
+        cardinal: cardinal
+        deterministic: true
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+final: null

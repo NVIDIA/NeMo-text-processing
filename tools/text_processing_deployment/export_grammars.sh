@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,7 +32,7 @@
 
 GRAMMARS="itn_grammars" # tn_grammars
 INPUT_CASE="lower_cased" # cased
-LANGUAGE="en" # language, {'en', 'es', 'de','zh'} supports both TN and ITN, {'pt', 'ru', 'fr', 'vi', 'mr'} supports ITN only
+LANGUAGE="en" # language: the name of its config; list available ones with: ls ../../configs/{text_normalization,inverse_text_normalization}
 MODE="export" # default is one of {'export', 'interactive', 'test', 'ci'}. Default "export"
 OVERWRITE_CACHE="True" # Set to False to re-use .far files
 FORCE_REBUILD="False" # Set to True to re-build docker file
@@ -50,6 +50,16 @@ do
     fi
 done
 
+case ${GRAMMARS} in
+  tn_grammars) KIND=text_normalization ;;
+  itn_grammars) KIND=inverse_text_normalization ;;
+  *) echo "[E] GRAMMARS must be tn_grammars or itn_grammars, got '${GRAMMARS}'"; exit 1 ;;
+esac
+CONFIG_ROOT="$(dirname "$0")/../../configs/${KIND}"
+if [[ ! -f ${CONFIG_ROOT}/${LANGUAGE}.yaml ]]; then
+  echo "[E] No ${GRAMMARS} for LANGUAGE=${LANGUAGE}. Available: $(ls ${CONFIG_ROOT}/*.yaml | xargs -n 1 basename | sed 's/\.yaml$//' | tr '\n' ' ')"
+  exit 1
+fi
 
 CACHE_DIR=${FAR_PATH}/${LANGUAGE}_${GRAMMARS}_${INPUT_CASE}
 
