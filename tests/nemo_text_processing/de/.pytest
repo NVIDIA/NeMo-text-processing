@@ -1,0 +1,15 @@
+[tn data_text_normalization]
+input_case = cased
+
+[tn data_text_normalization/test_cases_ordinal.txt]
+audio = true
+
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[sparrowhawk]
+pleasefixme = data_text_normalization/test_cases_date.txt:1 data_text_normalization/test_cases_date.txt:5 data_text_normalization/test_cases_date.txt:6 data_text_normalization/test_cases_date.txt:9 data_text_normalization/test_cases_date.txt:10 data_text_normalization/test_cases_date.txt:11 data_text_normalization/test_cases_date.txt:12 data_text_normalization/test_cases_date.txt:13 data_text_normalization/test_cases_date.txt:14 data_text_normalization/test_cases_date.txt:15
+    data_text_normalization/test_cases_measure.txt:12 data_text_normalization/test_cases_measure.txt:13
+    data_text_normalization/test_cases_money.txt:5 data_text_normalization/test_cases_money.txt:6 data_text_normalization/test_cases_money.txt:10 data_text_normalization/test_cases_money.txt:11 data_text_normalization/test_cases_money.txt:12 data_text_normalization/test_cases_money.txt:13 data_text_normalization/test_cases_money.txt:14 data_text_normalization/test_cases_money.txt:15 data_text_normalization/test_cases_money.txt:16 data_text_normalization/test_cases_money.txt:17 data_text_normalization/test_cases_money.txt:18 data_text_normalization/test_cases_money.txt:19 data_text_normalization/test_cases_money.txt:20 data_text_normalization/test_cases_money.txt:21
+    data_text_normalization/test_cases_ordinal.txt
+    data_inverse_text_normalization/test_cases_money.txt:23

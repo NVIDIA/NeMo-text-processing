@@ -1,0 +1,18 @@
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn data_inverse_text_normalization/test_cases_date_cased.txt]
+input_case = cased
+pleasefixme = 1, 2, 5, 7
+
+[itn data_inverse_text_normalization/test_cases_*_cased.txt]
+input_case = cased
+
+[itn_en ../en/data_inverse_text_normalization/test_cases_*_cased.txt]
+input_case = cased
+
+[itn_en ../en/data_inverse_text_normalization/test_cases_whitelist_cased.txt]
+skip = true
+
+[sparrowhawk]
+pleasefixme = data_inverse_text_normalization/test_cases_whitelist.txt:6

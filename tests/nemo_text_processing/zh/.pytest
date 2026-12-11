@@ -1,0 +1,16 @@
+[tn data_text_normalization]
+input_case = cased
+
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn data_inverse_text_normalization/test_cases_cardinal.txt]
+pleasefixme = 78, 79, 80, 81, 87, 96, 97, 98, 99, 102, 111, 112, 113, 114, 120, 126, 129
+
+[itn data_inverse_text_normalization/test_cases_ordinal.txt]
+pleasefixme = 52, 53, 54, 55
+
+[sparrowhawk]
+pleasefixme = data_inverse_text_normalization/test_cases_cardinal.txt:78 data_inverse_text_normalization/test_cases_cardinal.txt:79 data_inverse_text_normalization/test_cases_cardinal.txt:80 data_inverse_text_normalization/test_cases_cardinal.txt:81 data_inverse_text_normalization/test_cases_cardinal.txt:87 data_inverse_text_normalization/test_cases_cardinal.txt:96 data_inverse_text_normalization/test_cases_cardinal.txt:97 data_inverse_text_normalization/test_cases_cardinal.txt:98 data_inverse_text_normalization/test_cases_cardinal.txt:99 data_inverse_text_normalization/test_cases_cardinal.txt:102 data_inverse_text_normalization/test_cases_cardinal.txt:111 data_inverse_text_normalization/test_cases_cardinal.txt:112 data_inverse_text_normalization/test_cases_cardinal.txt:113 data_inverse_text_normalization/test_cases_cardinal.txt:114 data_inverse_text_normalization/test_cases_cardinal.txt:120 data_inverse_text_normalization/test_cases_cardinal.txt:126 data_inverse_text_normalization/test_cases_cardinal.txt:129
+    data_inverse_text_normalization/test_cases_ordinal.txt:52 data_inverse_text_normalization/test_cases_ordinal.txt:53 data_inverse_text_normalization/test_cases_ordinal.txt:54 data_inverse_text_normalization/test_cases_ordinal.txt:55
+    data_inverse_text_normalization/test_cases_word.txt:1 data_inverse_text_normalization/test_cases_word.txt:2 data_inverse_text_normalization/test_cases_word.txt:3 data_inverse_text_normalization/test_cases_word.txt:4 data_inverse_text_normalization/test_cases_word.txt:5 data_inverse_text_normalization/test_cases_word.txt:6 data_inverse_text_normalization/test_cases_word.txt:7 data_inverse_text_normalization/test_cases_word.txt:8 data_inverse_text_normalization/test_cases_word.txt:9 data_inverse_text_normalization/test_cases_word.txt:10 data_inverse_text_normalization/test_cases_word.txt:11 data_inverse_text_normalization/test_cases_word.txt:12 data_inverse_text_normalization/test_cases_word.txt:13 data_inverse_text_normalization/test_cases_word.txt:15 data_inverse_text_normalization/test_cases_word.txt:16 data_inverse_text_normalization/test_cases_word.txt:17 data_inverse_text_normalization/test_cases_word.txt:18 data_inverse_text_normalization/test_cases_word.txt:19 data_inverse_text_normalization/test_cases_word.txt:20 data_inverse_text_normalization/test_cases_word.txt:21

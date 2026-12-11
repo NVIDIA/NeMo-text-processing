@@ -1,0 +1,17 @@
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn data_inverse_text_normalization/test_cases_*_cased.txt]
+input_case = cased
+
+[itn_en ../en/data_inverse_text_normalization/test_cases_*_cased.txt]
+input_case = cased
+
+[itn_en ../en/data_inverse_text_normalization/test_cases_date_cased.txt]
+skip = true
+
+[itn_hi ../hi/data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn_hi ../hi/data_inverse_text_normalization/test_cases_telephone.txt]
+skip = true

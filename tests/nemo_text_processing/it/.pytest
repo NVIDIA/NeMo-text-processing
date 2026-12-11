@@ -1,0 +1,9 @@
+[tn data_text_normalization]
+input_case = cased
+
+[tn data_text_normalization/test_cases_electronic.txt]
+punct_post_process = true
+pleasefixme = 1, 2, 3, 13
+
+[tn data_text_normalization/test_cases_measure.txt data_text_normalization/test_cases_time.txt]
+punct_post_process = true

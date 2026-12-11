@@ -1,0 +1,22 @@
+[tn data_text_normalization]
+input_case = cased
+audio = true
+n_tagged = 100
+
+[tn data_text_normalization/test_cases_cardinal.txt]
+n_tagged = 50
+
+[tn data_text_normalization/test_cases_cardinal_normalize_with_audio.txt]
+pleasefixme = 7, 8
+
+[tn data_text_normalization/test_cases_date.txt]
+n_tagged = 125
+
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn data_inverse_text_normalization/test_cases_ordinal_hard.txt]
+pleasefixme = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 51, 52, 53, 54, 55, 56, 57
+
+[sparrowhawk]
+pleasefixme = data_inverse_text_normalization/test_cases_ordinal_hard.txt:1 data_inverse_text_normalization/test_cases_ordinal_hard.txt:2 data_inverse_text_normalization/test_cases_ordinal_hard.txt:3 data_inverse_text_normalization/test_cases_ordinal_hard.txt:4 data_inverse_text_normalization/test_cases_ordinal_hard.txt:5 data_inverse_text_normalization/test_cases_ordinal_hard.txt:6 data_inverse_text_normalization/test_cases_ordinal_hard.txt:7 data_inverse_text_normalization/test_cases_ordinal_hard.txt:8 data_inverse_text_normalization/test_cases_ordinal_hard.txt:9 data_inverse_text_normalization/test_cases_ordinal_hard.txt:10 data_inverse_text_normalization/test_cases_ordinal_hard.txt:11 data_inverse_text_normalization/test_cases_ordinal_hard.txt:12 data_inverse_text_normalization/test_cases_ordinal_hard.txt:13 data_inverse_text_normalization/test_cases_ordinal_hard.txt:14 data_inverse_text_normalization/test_cases_ordinal_hard.txt:15 data_inverse_text_normalization/test_cases_ordinal_hard.txt:16 data_inverse_text_normalization/test_cases_ordinal_hard.txt:17 data_inverse_text_normalization/test_cases_ordinal_hard.txt:18 data_inverse_text_normalization/test_cases_ordinal_hard.txt:19 data_inverse_text_normalization/test_cases_ordinal_hard.txt:20 data_inverse_text_normalization/test_cases_ordinal_hard.txt:21 data_inverse_text_normalization/test_cases_ordinal_hard.txt:22 data_inverse_text_normalization/test_cases_ordinal_hard.txt:23 data_inverse_text_normalization/test_cases_ordinal_hard.txt:24 data_inverse_text_normalization/test_cases_ordinal_hard.txt:25 data_inverse_text_normalization/test_cases_ordinal_hard.txt:26 data_inverse_text_normalization/test_cases_ordinal_hard.txt:27 data_inverse_text_normalization/test_cases_ordinal_hard.txt:28 data_inverse_text_normalization/test_cases_ordinal_hard.txt:29 data_inverse_text_normalization/test_cases_ordinal_hard.txt:30 data_inverse_text_normalization/test_cases_ordinal_hard.txt:31 data_inverse_text_normalization/test_cases_ordinal_hard.txt:32 data_inverse_text_normalization/test_cases_ordinal_hard.txt:33 data_inverse_text_normalization/test_cases_ordinal_hard.txt:34 data_inverse_text_normalization/test_cases_ordinal_hard.txt:35 data_inverse_text_normalization/test_cases_ordinal_hard.txt:36 data_inverse_text_normalization/test_cases_ordinal_hard.txt:37 data_inverse_text_normalization/test_cases_ordinal_hard.txt:38 data_inverse_text_normalization/test_cases_ordinal_hard.txt:39 data_inverse_text_normalization/test_cases_ordinal_hard.txt:40 data_inverse_text_normalization/test_cases_ordinal_hard.txt:41 data_inverse_text_normalization/test_cases_ordinal_hard.txt:42 data_inverse_text_normalization/test_cases_ordinal_hard.txt:43 data_inverse_text_normalization/test_cases_ordinal_hard.txt:44 data_inverse_text_normalization/test_cases_ordinal_hard.txt:45 data_inverse_text_normalization/test_cases_ordinal_hard.txt:46 data_inverse_text_normalization/test_cases_ordinal_hard.txt:47 data_inverse_text_normalization/test_cases_ordinal_hard.txt:48 data_inverse_text_normalization/test_cases_ordinal_hard.txt:51 data_inverse_text_normalization/test_cases_ordinal_hard.txt:52 data_inverse_text_normalization/test_cases_ordinal_hard.txt:53 data_inverse_text_normalization/test_cases_ordinal_hard.txt:54 data_inverse_text_normalization/test_cases_ordinal_hard.txt:55 data_inverse_text_normalization/test_cases_ordinal_hard.txt:56 data_inverse_text_normalization/test_cases_ordinal_hard.txt:57

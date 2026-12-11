@@ -1,0 +1,31 @@
+[tn data_text_normalization]
+input_case = cased
+
+[tn data_text_normalization/test_cases_money.txt]
+post_process = false
+pleasefixme = 66
+
+[tn data_text_normalization/test_cases_punctuation_match_input.txt]
+punct_post_process = true
+pleasefixme = 1, 3, 6, 7, 9, 10, 11, 12, 13
+
+[tn data_text_normalization/test_cases_roman.txt]
+audio = true
+n_tagged = 30
+
+[tn data_text_normalization/test_cases_normalize_with_audio.txt]
+n_tagged = 50
+punct_post_process = true
+
+[itn data_inverse_text_normalization]
+input_case = lower_cased
+
+[itn_cased data_inverse_text_normalization]
+input_case = cased
+
+[itn data_inverse_text_normalization/test_cases_*_cased.txt]
+skip = true
+
+[sparrowhawk]
+pleasefixme = data_text_normalization/test_cases_punctuation.txt data_text_normalization/test_cases_punctuation_match_input.txt data_text_normalization/test_cases_roman.txt
+    data_text_normalization/test_cases_electronic.txt:45 data_text_normalization/test_cases_money.txt:71 data_text_normalization/test_cases_word.txt:39

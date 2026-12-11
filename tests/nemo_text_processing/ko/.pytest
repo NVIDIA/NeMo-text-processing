@@ -1,0 +1,5 @@
+[tn data_text_normalization]
+input_case = lower_cased
+
+[itn data_inverse_text_normalization]
+input_case = lower_cased
