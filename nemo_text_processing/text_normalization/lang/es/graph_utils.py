@@ -1,4 +1,4 @@
-# Copyright (c) 2022, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -12,30 +12,41 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
 import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, NEMO_SPACE, get_abs_path, load_labels
-from nemo_text_processing.text_normalization.lang.es import LOCALIZATION
+from nemo_text_processing.text_normalization.lang.es.normalizer import LOCALIZATION
 
 digits = pynini.project(
-    pynini.string_file(get_abs_path("nemo_text_processing.text_normalization.lang.es", "data/numbers/digit.tsv")),
+    pynini.string_file(
+        get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/digit.tsv")
+    ),
     "input",
 )
 tens = pynini.project(
-    pynini.string_file(get_abs_path("nemo_text_processing.text_normalization.lang.es", "data/numbers/ties.tsv")),
+    pynini.string_file(
+        get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/ties.tsv")
+    ),
     "input",
 )
 teens = pynini.project(
-    pynini.string_file(get_abs_path("nemo_text_processing.text_normalization.lang.es", "data/numbers/teen.tsv")),
+    pynini.string_file(
+        get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/teen.tsv")
+    ),
     "input",
 )
 twenties = pynini.project(
-    pynini.string_file(get_abs_path("nemo_text_processing.text_normalization.lang.es", "data/numbers/twenties.tsv")),
+    pynini.string_file(
+        get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/twenties.tsv")
+    ),
     "input",
 )
 hundreds = pynini.project(
-    pynini.string_file(get_abs_path("nemo_text_processing.text_normalization.lang.es", "data/numbers/hundreds.tsv")),
+    pynini.string_file(
+        get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/hundreds.tsv")
+    ),
     "input",
 )
 
@@ -176,7 +187,7 @@ def roman_to_int(fst: "pynini.FstLike") -> "pynini.FstLike":
     """
 
     def _load_roman(file: str, upper_casing: bool):
-        roman = load_labels(get_abs_path("nemo_text_processing.text_normalization.lang.es", file))
+        roman = load_labels(get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", file))
         if upper_casing:
             roman_numerals = [(x.upper(), y) for x, y in roman]
         else:
@@ -230,3 +241,43 @@ def roman_to_int(fst: "pynini.FstLike") -> "pynini.FstLike":
     ).optimize()
 
     return graph @ fst
+
+
+def int_to_roman(fst: 'pynini.FstLike') -> 'pynini.FstLike':
+    """
+    Alters given fst to convert Arabic numerals into Roman integers (lower cased). Valid for values up to 3999.
+    e.g.
+        "5" -> "v"
+        "treinta y uno" -> "xxxi"
+    Args:
+        fst: Any fst. Composes fst onto Roman conversion outputs.
+    """
+
+    def _load_roman(file: str):
+        roman_numerals = pynini.string_file(
+            get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", file)
+        )
+        return pynini.invert(roman_numerals)
+
+    digit = _load_roman("data/roman/digit.tsv")
+    ties = _load_roman("data/roman/ties.tsv")
+    hundreds = _load_roman("data/roman/hundreds.tsv")
+    thousands = _load_roman("data/roman/thousands.tsv")
+
+    graph = (
+        digit
+        | ties + (digit | pynutil.add_weight(pynutil.delete("0"), 0.01))
+        | (
+            hundreds
+            + (ties | pynutil.add_weight(pynutil.delete("0"), 0.01))
+            + (digit | pynutil.add_weight(pynutil.delete("0"), 0.01))
+        )
+        | (
+            thousands
+            + (hundreds | pynutil.add_weight(pynutil.delete("0"), 0.01))
+            + (ties | pynutil.add_weight(pynutil.delete("0"), 0.01))
+            + (digit | pynutil.add_weight(pynutil.delete("0"), 0.01))
+        )
+    ).optimize()
+
+    return fst @ graph

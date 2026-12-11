@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright (c) 2024, DIGITAL UMUGANDA
 # Copyright 2015 and onwards Google, Inc.
 #
@@ -23,8 +23,7 @@ NEMO_VOWELS = pynini.union(*"aeiouAEIOU").optimize()
 NEMO_CONSONANTS = pynini.union(*"BCDFGHJKLMNPQRSTVWXYZbcdfghjklmnpqrstvwxyz").optimize()
 
 
-delete_space_or_punct = NEMO_PUNCT | delete_space
-delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), " ")
+delete_space_or_punct = NEMO_PUNCT | pynini.closure(delete_space)
 
 
 # Common string literals; expand as you see fit.

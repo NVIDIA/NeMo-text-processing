@@ -14,6 +14,11 @@ output_field: normalized
 
 cache_dir: cache/de_with_audio
 overwrite_cache: false
+tagger_far: tn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: tn_${deterministic}_verbalizer.far
+final_far: tn_final.far
+audio_tagger_far: tn_${input_case}_tokenize_with_audio.far
+audio_verbalizer_far: tn_verbalizer_with_audio.far
 
 punct_pre_process: true
 punct_post_process: false
@@ -31,40 +36,40 @@ normalizer: de.yaml
 audio:
   taggers:
     punctuation:
-      graph: nemo_text_processing.text_normalization.lang.en.taggers.PunctuationFst
+      graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
       weight: 1.1
       args:
         deterministic: false
     cardinal:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.CardinalFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         deterministic: false
     date:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.DateFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.DateFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: false
     decimal:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.DecimalFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.DecimalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: false
     electronic:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.ElectronicFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.ElectronicFst
       weight: 1.11
       args:
         deterministic: false
     fraction:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.FractionFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.FractionFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: false
     measure:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.MeasureFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.MeasureFst
       weight: 1.1
       args:
         cardinal: cardinal
@@ -72,26 +77,26 @@ audio:
         fraction: fraction
         deterministic: false
     money:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.MoneyFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.MoneyFst
       weight: 1.1
       args:
         cardinal: cardinal
         decimal: decimal
         deterministic: false
     ordinal:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.OrdinalFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.OrdinalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: false
     telephone:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.TelephoneFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.TelephoneFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: false
     time:
-      graph: nemo_text_processing.text_normalization.lang.de.taggers.TimeFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.taggers.TimeFst
       weight: 1.1
       args:
         deterministic: false
@@ -99,7 +104,7 @@ audio:
       graph: nemo_text_processing.text_normalization.base.taggers.WhiteListFst
       weight: 1.01
       args:
-        module: nemo_text_processing.text_normalization.lang.de
+        module: nemo_text_processing.text_normalization.lang.de.normalizer
         files: [data/whitelist.tsv]
         alternative_files: [data/measure/measurements.tsv]
         input_case: ${input_case}
@@ -117,7 +122,7 @@ audio:
         minus: minus
         deterministic: false
     date:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.DateFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.DateFst
       args:
         ordinal: ordinal
         deterministic: false
@@ -128,28 +133,28 @@ audio:
         point: komma
         deterministic: false
     electronic:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.ElectronicFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.ElectronicFst
       args:
         deterministic: false
     fraction:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.FractionFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.FractionFst
       args:
         ordinal: ordinal
         deterministic: false
     measure:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.MeasureFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.MeasureFst
       args:
         decimal: decimal
         cardinal: cardinal
         fraction: fraction
         deterministic: false
     money:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.MoneyFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.MoneyFst
       args:
         decimal: decimal
         deterministic: false
     ordinal:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.OrdinalFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.OrdinalFst
       args:
         deterministic: false
     telephone:
@@ -157,7 +162,7 @@ audio:
       args:
         deterministic: false
     time:
-      graph: nemo_text_processing.text_normalization.lang.de.verbalizers.TimeFst
+      graph: nemo_text_processing.text_normalization.lang.de.normalizer.verbalizers.TimeFst
       args:
         deterministic: false
     whitelist:

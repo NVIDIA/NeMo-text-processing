@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ from collections import defaultdict, namedtuple
 from typing import Dict, List, Optional, Set, Tuple
 from unicodedata import category
 
-from nemo_text_processing.utils.logging import logger
+from nemo_text_processing import logger
 
 NFC = 'NFC'
 EOS_TYPE = "EOS"
@@ -71,6 +71,7 @@ def _load_kaggle_text_norm_file(file_path: str, to_lower: bool) -> List[Instance
 
     Args:
         file_path: file path to text file
+        to_lower: whether to lower-case the tokens and their normalizations
 
     Returns: flat list of instances
     """
@@ -100,6 +101,7 @@ def load_files(file_paths: List[str], load_func=_load_kaggle_text_norm_file, to_
     Args:
         file_paths: list of file paths
         load_func: loading function
+        to_lower: whether to lower-case the tokens and their normalizations
 
     Returns: flat list of instances
     """

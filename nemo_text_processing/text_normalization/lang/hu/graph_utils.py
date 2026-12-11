@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 # Copyright (c) 2023, Jim O'Regan
 #
@@ -16,27 +16,28 @@
 import csv
 
 import pynini
-from pynini.lib import byte
 
-from nemo_text_processing.text_normalization.base.graph_utils import delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_DIGIT_ARABIC,
+    delete_space,
+    get_abs_path,
+    insert_space,
+)
 
 _ALPHA_UPPER = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ"
 _ALPHA_LOWER = "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyz"
 _VOWELS = "AÁEÉIÍOÓÖŐUÚÜŰaáeéiíoóöőuúüű"
 
-TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(_ALPHA_UPPER, _ALPHA_LOWER)])
-TO_UPPER = pynini.invert(TO_LOWER)
+HU_TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(_ALPHA_UPPER, _ALPHA_LOWER)])
+HU_TO_UPPER = pynini.invert(HU_TO_LOWER)
 
 HU_LOWER = pynini.union(*_ALPHA_LOWER).optimize()
 HU_UPPER = pynini.union(*_ALPHA_UPPER).optimize()
 HU_ALPHA = pynini.union(HU_LOWER, HU_UPPER).optimize()
-HU_ALNUM = pynini.union(byte.DIGIT, HU_ALPHA).optimize()
+HU_ALNUM = pynini.union(NEMO_DIGIT_ARABIC, HU_ALPHA).optimize()
 HU_VOWELS = pynini.union(*[x for x in _VOWELS])
 
-ensure_space = pynini.closure(delete_space, 0, 1) + insert_space
-
-bos_or_space = pynini.union("[BOS]", " ")
-eos_or_space = pynini.union("[EOS]", " ")
+ensure_space = pynini.closure(delete_space) + insert_space
 
 
 def load_inflection(abs_path):
@@ -134,13 +135,15 @@ def naive_inflector(abbr: str, word: str, singular_only=False):
     its expansion.
     """
     singular = load_inflection(
-        get_abs_path("nemo_text_processing.text_normalization.lang.hu", "data/inflection/endings.tsv")
+        get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/inflection/endings.tsv")
     )
     plural = load_inflection(
-        get_abs_path("nemo_text_processing.text_normalization.lang.hu", "data/inflection/plural_endings.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.hu.normalizer", "data/inflection/plural_endings.tsv"
+        )
     )
     lexical = load_inflection(
-        get_abs_path("nemo_text_processing.text_normalization.lang.hu", "data/inflection/word_endings.tsv")
+        get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/inflection/word_endings.tsv")
     )
     keys_sorted = sorted(singular, key=len, reverse=True)
 

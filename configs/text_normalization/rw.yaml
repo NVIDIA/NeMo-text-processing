@@ -11,6 +11,9 @@ output_field: normalized
 
 cache_dir: cache/rw
 overwrite_cache: false
+tagger_far: tn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: tn_${deterministic}_verbalizer.far
+final_far: tn_final.far
 
 punct_pre_process: false
 punct_post_process: false
@@ -27,38 +30,38 @@ cer_threshold: -1
 normalizer:
   taggers:
     punctuation:
-      graph: nemo_text_processing.text_normalization.lang.en.taggers.PunctuationFst
+      graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     cardinal:
-      graph: nemo_text_processing.text_normalization.lang.rw.taggers.CardinalFst
+      graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     time:
-      graph: nemo_text_processing.text_normalization.lang.rw.taggers.TimeFst
+      graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.TimeFst
       weight: 1.05
       args:
         deterministic: ${deterministic}
     whitelist:
-      graph: nemo_text_processing.text_normalization.lang.rw.taggers.WhiteListFst
+      graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.WhiteListFst
       weight: 1.01
       args:
         deterministic: ${deterministic}
     word:
-      graph: nemo_text_processing.text_normalization.lang.en.taggers.WordFst
+      graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.WordFst
       weight: 1.5
       args:
         punctuation: punctuation
         deterministic: ${deterministic}
   verbalizers:
     cardinal:
-      graph: nemo_text_processing.text_normalization.lang.rw.verbalizers.CardinalFst
+      graph: nemo_text_processing.text_normalization.lang.rw.normalizer.verbalizers.CardinalFst
       args:
         deterministic: ${deterministic}
     time:
-      graph: nemo_text_processing.text_normalization.lang.rw.verbalizers.VerbalizeTimeFst
+      graph: nemo_text_processing.text_normalization.lang.rw.normalizer.verbalizers.VerbalizeTimeFst
       args:
         deterministic: ${deterministic}
     word:

@@ -16,8 +16,7 @@
 """
 Portuguese (PT) text normalization graph utilities.
 
-Builds on base.graph_utils. Provides the PT variants of NEMO_NOT_QUOTE, delete_extra_space and
-delete_preserve_order (which deletes only preserve_order), and PT-specific helpers
+Builds on base.graph_utils. Provides the PT variant of delete_extra_space and PT-specific helpers
 (filter_cardinal_punctuation, shift_cardinal_gender_pt).
 """
 
@@ -25,21 +24,17 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import (
-    NEMO_CHAR,
-    NEMO_DIGIT,
+    NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
     NEMO_SPACE,
     NEMO_WHITE_SPACE,
 )
-
-# ---- Character/digit symbols (same semantics as EN) ----
-NEMO_NOT_QUOTE = pynini.difference(NEMO_CHAR, pynini.accep('"')).optimize()
-
-
-delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), " ").optimize()
-
-delete_preserve_order = pynini.closure(pynutil.delete(" preserve_order: true"))
-
+from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst as BaseClassifyFst
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    delete_extra_space,
+    delete_space,
+    insert_space,
+)
 
 # ---- PT-specific (Brazilian: 1.000.000 or 1 000 000) ----
 cardinal_separator = pynini.string_map([".", " "])
@@ -55,9 +50,9 @@ def filter_cardinal_punctuation(fst: "pynini.FstLike") -> "pynini.FstLike":
     Returns:
         Composed FST that accepts digit strings with optional thousand separators.
     """
-    exactly_three = NEMO_DIGIT**3
-    up_to_three = pynini.closure(NEMO_DIGIT, 1, 3)
-    cardinal_string = pynini.closure(NEMO_DIGIT, 1)
+    exactly_three = NEMO_DIGIT_ARABIC**3
+    up_to_three = pynini.closure(NEMO_DIGIT_ARABIC, 1, 3)
+    cardinal_string = pynini.closure(NEMO_DIGIT_ARABIC, 1)
     cardinal_string |= (
         up_to_three
         + pynutil.delete(cardinal_separator)
@@ -97,3 +92,23 @@ def shift_cardinal_gender_pt(fst: "pynini.FstLike") -> "pynini.FstLike":
         NEMO_SIGMA,
     )
     return fst @ fem_ones @ fem_twos @ fem_hundreds
+
+
+class ClassifyFst(BaseClassifyFst):
+    """
+    The tagger of pt ITN, with origin/main's pt join: punctuation is attached to a token, never standing alone or
+    between two tokens, and tokens are separated by whitespace only, so punctuation inside a word ("segunda-feira")
+    is not split off.
+    """
+
+    def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
+        punctuation = self.grammar("punctuation")
+        punct = (
+            pynutil.insert("tokens { ")
+            + pynutil.add_weight(punctuation.fst, punctuation.weight)
+            + pynutil.insert(" }")
+        )
+        token = pynutil.insert("tokens { ") + types + pynutil.insert(" }")
+        token_plus_punct = pynini.closure(punct + insert_space) + token + pynini.closure(insert_space + punct)
+        graph = token_plus_punct + pynini.closure(delete_extra_space + token_plus_punct)
+        return (pynini.closure(delete_space) + graph + pynini.closure(delete_space)).optimize()

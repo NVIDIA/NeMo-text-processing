@@ -1,4 +1,4 @@
-# Copyright (c) 2023, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ class WhiteListFst(TokenFst):
 
     Args:
         module: full Python import path of the package the files are relative to,
-            e.g. nemo_text_processing.text_normalization.lang.de
+            e.g. nemo_text_processing.text_normalization.lang.de.normalizer
         files: tsv files of whitelist replacements, relative to module
         alternative_files: tsv files added only when deterministic is False, relative to module
         input_case: accepting either "lower_cased" or "cased" input.
@@ -42,6 +42,7 @@ class WhiteListFst(TokenFst):
             lower-cased whitelist
         input_file: path to a file with whitelist replacements, which replaces the whitelist if deterministic, else is
             added to it
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(

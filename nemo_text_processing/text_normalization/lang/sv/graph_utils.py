@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 # Copyright (c) 2023, Jim O'Regan for Språkbanken Tal
 #
@@ -14,25 +14,30 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import pynini
-from pynini.lib import byte, pynutil
+from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import delete_space, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_DIGIT_ARABIC,
+    delete_space,
+    get_abs_path,
+    load_labels,
+)
 
 _ALPHA_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖÜÉ"
 _ALPHA_LOWER = "abcdefghijklmnopqrstuvwxyzåäöüé"
 
-TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(_ALPHA_UPPER, _ALPHA_LOWER)])
-TO_UPPER = pynini.invert(TO_LOWER)
+SV_TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(_ALPHA_UPPER, _ALPHA_LOWER)])
+SV_TO_UPPER = pynini.invert(SV_TO_LOWER)
 
 SV_LOWER = pynini.union(*_ALPHA_LOWER).optimize()
 SV_UPPER = pynini.union(*_ALPHA_UPPER).optimize()
 SV_ALPHA = pynini.union(SV_LOWER, SV_UPPER).optimize()
-SV_ALNUM = pynini.union(byte.DIGIT, SV_ALPHA).optimize()
+SV_ALNUM = pynini.union(NEMO_DIGIT_ARABIC, SV_ALPHA).optimize()
 
 bos_or_space = pynini.union("[BOS]", " ")
 eos_or_space = pynini.union("[EOS]", " ")
 
-ensure_space = pynini.cross(pynini.closure(delete_space, 0, 1), " ")
+ensure_space = pynini.cross(pynini.closure(delete_space), " ")
 
 
 def roman_to_int(fst: 'pynini.FstLike') -> 'pynini.FstLike':
@@ -47,7 +52,7 @@ def roman_to_int(fst: 'pynini.FstLike') -> 'pynini.FstLike':
     """
 
     def _load_roman(file: str):
-        roman = load_labels(get_abs_path("nemo_text_processing.text_normalization.lang.sv", file))
+        roman = load_labels(get_abs_path("nemo_text_processing.text_normalization.lang.sv.normalizer", file))
         roman_numerals = [(x, y) for x, y in roman] + [(x.upper(), y) for x, y in roman]
         return pynini.string_map(roman_numerals)
 

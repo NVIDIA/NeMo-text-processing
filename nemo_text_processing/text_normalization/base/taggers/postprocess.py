@@ -25,6 +25,7 @@ class PostProcessFst(TokenFst):
         lang: unused
         deterministic: if True will provide a single transduction option,
             for False multiple options (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(self, lang: str, deterministic: bool = True, weight: float = 0):

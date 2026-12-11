@@ -14,6 +14,8 @@
 
 from typing import Dict, List, Tuple
 
+from nemo_text_processing import logger
+
 try:
     import editdistance
 except ImportError as e:
@@ -295,6 +297,7 @@ def calculate_cer(normalized_texts: List[str], pred_text: str, remove_punct=Fals
     Args:
         normalized_texts: normalized text options
         pred_text: ASR model output
+        remove_punct: replace punctuation in the normalized options with spaces before scoring
 
     Returns: normalized options with corresponding CER
     """

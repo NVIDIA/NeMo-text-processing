@@ -265,21 +265,21 @@ class TokenParser:
 
 """
 To normalize a single entry:
-    python normalize.py text="<INPUT_TEXT>"
+    python cli.py <INPUT_TEXT>
 
 To normalize a .json manifest, or a text file with one entry per line:
 
-    python normalize.py \
+    python cli.py \
         input_file=<PATH TO INPUT .JSON MANIFEST> \
         output_file=<PATH TO OUTPUT .JSON MANIFEST> \
         n_jobs=-1 \
         batch_size=300 \
         manifest_text_field="text" \
-        graph.taggers.whitelist.args.input_file=<PATH TO YOUR WHITELIST>
+        normalizer.taggers.whitelist.args.input_file=<PATH TO YOUR WHITELIST>
 
-    The config is configs/text_normalization/en.yaml; choose another with --config-name (e.g. ru, en_lm) or
-    --config-dir. Any key in it can be overridden as key=value. To print the composed config, run:
-    >>> python normalize.py --cfg job
+    The config is configs/text_normalization/en.yaml; choose another with --lang (e.g. ru, en_lm). Any
+    key in it can be overridden as key=value. To print the composed config, run:
+    >>> python cli.py --cfg job
 
 To integrate Normalizer in your script:
     >>> from omegaconf import OmegaConf

@@ -1,4 +1,4 @@
-# Copyright (c) 2023, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,7 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_CHAR, NEMO_SIGMA, TokenFst, delete_space
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_CHAR,
+    NEMO_SIGMA,
+    TokenFst,
+    delete_double_quote,
+    delete_space,
+)
 
 
 class WordFst(TokenFst):
@@ -26,12 +32,15 @@ class WordFst(TokenFst):
     Args:
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="word", deterministic=deterministic, weight=weight)
         chars = pynini.closure(NEMO_CHAR - " ", 1)
-        char = pynutil.delete("name:") + delete_space + pynutil.delete("\"") + chars + pynutil.delete("\"")
+        char = (
+            pynutil.delete("name:") + pynini.closure(delete_space) + delete_double_quote + chars + delete_double_quote
+        )
         graph = char @ pynini.cdrewrite(pynini.cross(u"\u00a0", " "), "", "", NEMO_SIGMA)
 
         self.fst = graph.optimize()

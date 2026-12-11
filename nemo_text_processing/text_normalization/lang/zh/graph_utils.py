@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,15 +15,6 @@
 
 import pynini
 
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    NEMO_ALPHA,
-    NEMO_CHAR,
-    NEMO_SIGMA,
-    NEMO_SPACE,
-    NEMO_WHITE_SPACE,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_CHAR, NEMO_SPACE
 
-NEMO_NOT_ALPHA = pynini.difference(NEMO_SIGMA, NEMO_ALPHA).optimize()
 NEMO_SPACE_CHAR = pynini.union(NEMO_CHAR, NEMO_SPACE)
-
-delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), " ")

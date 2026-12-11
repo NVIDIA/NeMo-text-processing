@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,15 +26,16 @@ from omegaconf import DictConfig, ListConfig, OmegaConf
 from pynini.export import export
 from pynini.lib import byte, pynutil, utf8
 
-from nemo_text_processing.utils.logging import logger
+from nemo_text_processing import logger
 
 NEMO_CHAR = utf8.VALID_UTF8_CHAR
 
-NEMO_DIGIT = byte.DIGIT
+NEMO_DIGIT_ARABIC = byte.DIGIT
+NEMO_DIGIT_DEVANAGARI = pynini.union(*"०१२३४५६७८९").optimize()
 NEMO_LOWER = pynini.union(*string.ascii_lowercase).optimize()
 NEMO_UPPER = pynini.union(*string.ascii_uppercase).optimize()
 NEMO_ALPHA = pynini.union(NEMO_LOWER, NEMO_UPPER).optimize()
-NEMO_ALNUM = pynini.union(NEMO_DIGIT, NEMO_ALPHA).optimize()
+NEMO_ALNUM = pynini.union(NEMO_DIGIT_ARABIC, NEMO_ALPHA).optimize()
 NEMO_HEX = pynini.union(*string.hexdigits).optimize()
 NEMO_NON_BREAKING_SPACE = u"\u00a0"
 NEMO_SPACE = " "
@@ -50,16 +51,20 @@ NEMO_SIGMA = pynini.closure(NEMO_CHAR)
 MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
 
-delete_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE))
+delete_space = pynutil.delete(NEMO_WHITE_SPACE)
 delete_zero_or_one_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 0, 1))
-insert_space = pynutil.insert(" ")
+insert_space = pynutil.insert(NEMO_SPACE)
+delete_double_quote = pynutil.delete('"')
+delete_hyphen = pynutil.delete(pynini.closure("-", 0, 1))
+insert_hyphen = pynutil.insert("-")
 delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), NEMO_SPACE)
-delete_preserve_order = pynini.closure(
-    pynutil.delete(" preserve_order: true")
-    | (pynutil.delete(" field_order: \"") + NEMO_NOT_QUOTE + pynutil.delete("\""))
-)
 convert_space = pynini.cdrewrite(pynini.cross(NEMO_SPACE, NEMO_NON_BREAKING_SPACE), "", "", NEMO_SIGMA)
 flop_digits = pynini.union(*"23456789") + pynini.union(*"123456789")
+
+TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(string.ascii_uppercase, string.ascii_lowercase)])
+TO_UPPER = pynini.invert(TO_LOWER)
+INPUT_CASED = "cased"
+INPUT_LOWER_CASED = "lower_cased"
 
 
 class PostInit(type):
@@ -194,11 +199,11 @@ class TokenFst(GraphFst):
         """
         res = (
             pynutil.delete(f"{self.name}")
-            + delete_space
+            + pynini.closure(delete_space)
             + pynutil.delete("{")
-            + delete_space
+            + pynini.closure(delete_space)
             + fst
-            + delete_space
+            + pynini.closure(delete_space)
             + pynutil.delete("}")
         )
         return res @ pynini.cdrewrite(pynini.cross("\u00a0", " "), "", "", NEMO_SIGMA)
@@ -332,7 +337,7 @@ class ClassifyFst(UnionFst):
     ):
         whitelist = fst_dict.get("whitelist", {}).get("args", {}).get("input_file")
         super().__init__(name, fst_dict, None if whitelist else far_file, overwrite_cache)
-        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT))
+        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT_ARABIC))
         self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
@@ -349,15 +354,11 @@ class ClassifyFst(UnionFst):
                 + pynutil.insert(" }")
             )
         # whitespace inside a punctuation run, so punctuation attached to a token may be spaced ("word .", "( word )")
-        punct = pynini.closure(delete_extra_space | (pynutil.insert(NEMO_SPACE) + punct), 1)
+        punct = pynini.closure(delete_extra_space | (insert_space + punct), 1)
         token = pynutil.insert("tokens { ") + types + pynutil.insert(" }")
-        token_plus_punct = (
-            pynini.closure(punct + pynutil.insert(NEMO_SPACE))
-            + token
-            + pynini.closure(pynutil.insert(NEMO_SPACE) + punct)
-        )
+        token_plus_punct = pynini.closure(punct + insert_space) + token + pynini.closure(insert_space + punct)
 
-        gap = pynutil.insert(NEMO_SPACE) + punct + pynutil.insert(NEMO_SPACE)
+        gap = insert_space + punct + insert_space
         graph = token_plus_punct + pynini.closure(gap + token_plus_punct)
         graph |= punct
         return graph.optimize()
@@ -390,14 +391,19 @@ class VerbalizeFst(UnionFst):
         """Strips each tokens { } and joins the tokens with a single space."""
         graph = (
             pynutil.delete("tokens")
-            + delete_space
+            + pynini.closure(delete_space)
             + pynutil.delete("{")
-            + delete_space
+            + pynini.closure(delete_space)
             + types
-            + delete_space
+            + pynini.closure(delete_space)
             + pynutil.delete("}")
         )
-        return delete_space + pynini.closure(graph + delete_extra_space) + graph + delete_space
+        return (
+            pynini.closure(delete_space)
+            + pynini.closure(graph + delete_extra_space)
+            + graph
+            + pynini.closure(delete_space)
+        )
 
 
 class PostProcessFst(UnionFst):
@@ -469,7 +475,7 @@ class ClassifyWithAudioFst(UnionFst):
             "lm": lm,
         }
         super().__init__(name, fst_dict, far_file, overwrite_cache, config)
-        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT))
+        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT_ARABIC))
         self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
 
     def build(self) -> "pynini.FstLike":
@@ -508,18 +514,13 @@ class ClassifyWithAudioFst(UnionFst):
         if "punctuation" in self.fst_dict:
             punctuation = self.grammar("punctuation")
             punct = pynutil.add_weight(punctuation.graph, punctuation.weight)
-        punct_run = pynini.closure(delete_extra_space | (pynutil.insert(NEMO_SPACE) + punct), 1)
-        token_plus_punct = (
-            pynini.closure(punct_run + pynutil.insert(NEMO_SPACE))
-            + types
-            + pynini.closure(pynutil.insert(NEMO_SPACE) + punct_run)
-        )
+        punct_run = pynini.closure(delete_extra_space | (insert_space + punct), 1)
+        token_plus_punct = pynini.closure(punct_run + insert_space) + types + pynini.closure(insert_space + punct_run)
         graph = token_plus_punct + pynini.closure(
-            (delete_extra_space | (pynutil.insert(NEMO_SPACE) + punct_run + pynutil.insert(NEMO_SPACE)))
-            + token_plus_punct
+            (delete_extra_space | (insert_space + punct_run + insert_space)) + token_plus_punct
         )
         graph |= punct + pynini.closure(punct_run)
-        graph = delete_space + graph + delete_space
+        graph = pynini.closure(delete_space) + graph + pynini.closure(delete_space)
 
         remove_extra_spaces = pynini.closure(NEMO_NOT_SPACE, 1) + pynini.closure(
             delete_extra_space + pynini.closure(NEMO_NOT_SPACE, 1)
@@ -532,12 +533,22 @@ class ClassifyWithAudioFst(UnionFst):
         return pynini.compose(graph.optimize(), remove_extra_spaces).optimize()
 
 
+def delete_field(fst: "pynini.FstLike", field: str) -> "pynini.FstLike":
+    """
+    fst followed by the deletion of any number of ` <field>: true` and ` field_order: "<x>"` fields, e.g.
+    delete_field(graph, "preserve_order")
+    """
+    return fst + pynini.closure(
+        pynutil.delete(f" {field}: true") | (pynutil.delete(" field_order: \"") + NEMO_NOT_QUOTE + delete_double_quote)
+    )
+
+
 def get_abs_path(module: str, rel_path: str) -> str:
     """
     The absolute path of rel_path in the directory of module.
 
     Args:
-        module: full Python import path of a module or package, e.g. nemo_text_processing.text_normalization.lang.en
+        module: full Python import path of a module or package, e.g. nemo_text_processing.text_normalization.lang.en.normalizer
         rel_path: path relative to that module's directory, e.g. data/number/digit.tsv
     """
     return os.path.join(os.path.dirname(importlib.import_module(module).__file__), rel_path)
@@ -573,3 +584,72 @@ def augment_labels_with_punct_at_end(labels):
             if label[0][-1] == "." and label[1][-1] != ".":
                 res.append([label[0], label[1] + "."] + label[2:])
     return res
+
+
+def capitalized_input_graph(
+    graph: "pynini.FstLike",
+    original_graph_weight: float = None,
+    capitalized_graph_weight: float = None,
+) -> "pynini.FstLike":
+    """
+    Allow graph input to be capitalized, e.g. for ITN)
+
+    Args:
+        graph: FstGraph
+        original_graph_weight: weight to add to the original `graph`
+        capitalized_graph_weight: weight to add to the capitalized graph
+    """
+    capitalized_graph = pynini.compose(TO_LOWER + NEMO_SIGMA, graph).optimize()
+
+    if original_graph_weight is not None:
+        graph = pynutil.add_weight(graph, weight=original_graph_weight)
+
+    if capitalized_graph_weight is not None:
+        capitalized_graph = pynutil.add_weight(capitalized_graph, weight=capitalized_graph_weight)
+
+    graph |= capitalized_graph
+    return graph
+
+
+def string_map_cased(input_file: str, input_case: str = INPUT_LOWER_CASED):
+    labels = load_labels(input_file)
+
+    if input_case == INPUT_CASED:
+        additional_labels = []
+        for written, spoken, *weight in labels:
+            written_capitalized = written[0].upper() + written[1:]
+            additional_labels.extend(
+                [
+                    [
+                        written_capitalized,
+                        spoken.capitalize(),
+                    ],  # first letter capitalized
+                    [
+                        written_capitalized,
+                        spoken.upper().replace(" AND ", " and "),
+                    ],  # # add pairs with the all letters capitalized
+                ]
+            )
+
+            spoken_no_space = spoken.replace(" ", "")
+            # add abbreviations without spaces (both lower and upper case), i.e. "BMW" not "B M W"
+            if len(spoken) == (2 * len(spoken_no_space) - 1):
+                logger.debug(f"This is weight {weight}")
+                if len(weight) == 0:
+                    additional_labels.extend(
+                        [
+                            [written, spoken_no_space],
+                            [written_capitalized, spoken_no_space.upper()],
+                        ]
+                    )
+                else:
+                    additional_labels.extend(
+                        [
+                            [written, spoken_no_space, weight[0]],
+                            [written_capitalized, spoken_no_space.upper(), weight[0]],
+                        ]
+                    )
+        labels += additional_labels
+
+    whitelist = pynini.string_map(labels).invert().optimize()
+    return whitelist

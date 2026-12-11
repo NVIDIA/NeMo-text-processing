@@ -19,7 +19,8 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_SPACE,
     TokenFst,
-    delete_preserve_order,
+    delete_double_quote,
+    delete_field,
     delete_space,
     insert_space,
 )
@@ -34,6 +35,7 @@ class TelephoneFst(TokenFst):
     Args:
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
@@ -41,8 +43,8 @@ class TelephoneFst(TokenFst):
         optional_country_code = pynini.closure(
             pynutil.delete("country_code: \"")
             + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\"")
-            + delete_space
+            + delete_double_quote
+            + pynini.closure(delete_space)
             + insert_space,
             0,
             1,
@@ -51,16 +53,16 @@ class TelephoneFst(TokenFst):
             pynutil.delete("number_part: \"")
             + pynini.closure(NEMO_NOT_QUOTE, 1)
             + pynini.closure(pynutil.add_weight(pynutil.delete(NEMO_SPACE), MIN_NEG_WEIGHT), 0, 1)
-            + pynutil.delete("\"")
+            + delete_double_quote
         )
         optional_extension = pynini.closure(
-            delete_space
+            pynini.closure(delete_space)
             + insert_space
             + pynutil.delete("extension: \"")
             + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\""),
+            + delete_double_quote,
             0,
             1,
         )
-        graph = optional_country_code + number_part + optional_extension + delete_preserve_order
+        graph = delete_field(optional_country_code + number_part + optional_extension, "preserve_order")
         self.fst = self.delete_tokens(graph).optimize()

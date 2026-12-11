@@ -17,10 +17,15 @@ from pynini.lib import pynutil
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
-    delete_preserve_order,
+    delete_double_quote,
+    delete_field,
     delete_space,
     insert_space,
 )
+
+integer = pynutil.delete("integer: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + delete_double_quote
+integer_part = pynutil.delete("integer_part: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + delete_double_quote
+fractional_part = pynutil.delete("fractional_part: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + delete_double_quote
 
 
 class DecimalFst(TokenFst):
@@ -34,27 +39,25 @@ class DecimalFst(TokenFst):
         point: the word for the decimal point
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(self, minus: str = "minus", point: str = "point", deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)
-        optional_sign = pynini.closure(pynini.cross("negative: \"true\"", f"{minus} ") + delete_space, 0, 1)
-        integer = pynutil.delete("integer_part: \"") + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete("\"")
-        fractional = (
-            pynutil.insert(f" {point} ")
-            + pynutil.delete("fractional_part: \"")
-            + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\"")
+        optional_sign = pynini.closure(
+            pynini.cross("negative: \"true\"", f"{minus} ") + pynini.closure(delete_space), 0, 1
         )
+        fractional = pynutil.insert(f" {point} ") + fractional_part
         quantity = (
-            delete_space
+            pynini.closure(delete_space)
             + insert_space
             + pynutil.delete("quantity: \"")
             + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\"")
+            + delete_double_quote
         )
         self.numbers = optional_sign + (
-            integer + quantity | integer + delete_space + fractional + pynini.closure(quantity, 0, 1)
+            integer_part + quantity
+            | integer_part + pynini.closure(delete_space) + fractional + pynini.closure(quantity, 0, 1)
         )
-        self.graph = (self.numbers + delete_preserve_order).optimize()
+        self.graph = (delete_field(self.numbers, "preserve_order")).optimize()
         self.fst = self.delete_tokens(self.graph).optimize()

@@ -1,0 +1,135 @@
+# Ported from text_normalization/lang/es/inverse_normalizer/taggers/tokenize_and_classify.py and verbalizers/verbalize.py,
+# verbalize_final.py.
+lang: es
+input_case: lower_cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/es_itn
+overwrite_cache: false
+tagger_far: itn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: itn_${deterministic}_verbalizer.far
+final_far: itn_final.far
+
+punct_pre_process: false
+punct_post_process: false
+post_process: true
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+normalizer:
+  taggers:
+    punctuation:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.PunctuationFst
+      weight: 1.1
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.CardinalFst
+      weight: 1.6
+      args:
+        input_case: ${input_case}
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.OrdinalFst
+      weight: 1.6
+      args:
+        cardinal: cardinal
+        input_case: ${input_case}
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.DecimalFst
+      weight: 1.09
+      args:
+        cardinal: cardinal
+        input_case: ${input_case}
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.FractionFst
+      weight: 1.09
+      args:
+        cardinal: cardinal
+        ordinal: ordinal
+        input_case: ${input_case}
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.MeasureFst
+      weight: 1.6
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        fraction: fraction
+        input_case: ${input_case}
+    date:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.DateFst
+      weight: 1.09
+      args:
+        cardinal: cardinal
+        input_case: ${input_case}
+    time:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.TimeFst
+      weight: 1.08
+      args:
+        input_case: ${input_case}
+    money:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.MoneyFst
+      weight: 1.6
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        input_case: ${input_case}
+    whitelist:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.WhiteListFst
+      weight: 1.01
+      args:
+        input_case: ${input_case}
+    electronic:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.ElectronicFst
+      weight: 2.96
+      args:
+        input_case: ${input_case}
+    telephone:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.taggers.TelephoneFst
+      weight: 1.6
+      args:
+        input_case: ${input_case}
+    word:
+      graph: nemo_text_processing.text_normalization.base.taggers.WordFst
+      weight: 100
+  verbalizers:
+    cardinal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.CardinalFst
+    decimal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.DecimalFst
+    fraction:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.FractionFst
+    ordinal:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.OrdinalFst
+    measure:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.MeasureFst
+      args:
+        decimal: decimal
+        cardinal: cardinal
+        fraction: fraction
+    money:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.MoneyFst
+      args:
+        decimal: decimal
+    time:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.TimeFst
+    date:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.DateFst
+    whitelist:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
+    telephone:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.TelephoneFst
+    electronic:
+      graph: nemo_text_processing.text_normalization.lang.es.inverse_normalizer.verbalizers.ElectronicFst
+    word:
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
+final: null

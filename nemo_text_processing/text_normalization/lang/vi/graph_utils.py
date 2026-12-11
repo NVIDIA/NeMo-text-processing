@@ -1,4 +1,4 @@
-# Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,20 +17,39 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, NEMO_WHITE_SPACE, delete_space
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_NOT_QUOTE,
+    NEMO_SPACE,
+    delete_double_quote,
+    delete_space,
+)
 
 NEMO_COMMA = ","
 NEMO_COMMA_VI = "phẩy"
 
-delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), " ")
 
 quoted_text = pynini.closure(NEMO_NOT_QUOTE)
 
 
 def extract_field(field_name):
-    return pynutil.delete(f"{field_name}:") + delete_space + pynutil.delete("\"") + quoted_text + pynutil.delete("\"")
+    return (
+        pynutil.delete(f"{field_name}:")
+        + pynini.closure(delete_space)
+        + delete_double_quote
+        + quoted_text
+        + delete_double_quote
+    )
 
 
 def extract_wrapper_content(wrapper_type: str, content_graph):
     """Helper to extract content from wrapper like 'decimal { ... }'"""
-    return pynutil.delete(f"{wrapper_type} {{") + delete_space + content_graph + delete_space + pynutil.delete("}")
+    return (
+        pynutil.delete(f"{wrapper_type} {{")
+        + pynini.closure(delete_space)
+        + content_graph
+        + pynini.closure(delete_space)
+        + pynutil.delete("}")
+    )
+
+
+delete_single_space = pynutil.delete(NEMO_SPACE)

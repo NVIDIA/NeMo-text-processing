@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 # Copyright 2017 Google Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,12 +28,15 @@
 import pynini
 from pynini.lib import pynutil, rewrite
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_SIGMA,
+)
 from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst as BaseClassifyFst
 from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_space,
     get_abs_path,
+    insert_space,
     load_labels,
 )
 
@@ -48,32 +51,45 @@ def get_number_names():
     Minimally supervised written-to-spoken text normalization. In ASRU, pages 665-670.
     """
     a = pynini.Far(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", 'data/utils/util_arithmetic.far'), mode='r'
+        get_abs_path("nemo_text_processing.text_normalization.lang.ru.normalizer", 'data/utils/util_arithmetic.far'),
+        mode='r',
     )
     d = a['DELTA_STAR']
     f = a['IARITHMETIC_RESTRICTED']
-    g = pynini.Fst.read(get_abs_path("nemo_text_processing.text_normalization.lang.ru", 'data/utils/g.fst'))
+    g = pynini.Fst.read(get_abs_path("nemo_text_processing.text_normalization.lang.ru.normalizer", 'data/utils/g.fst'))
     fg = (d @ (f @ (f @ (f @ g).optimize()).optimize()).optimize()).optimize()
     assert rewrite.top_rewrite("230", fg) == "(+ 200 30 +)"
 
     # Compiles lexicon transducers (L).
     cardinal_name_nominative = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/1_cardinals_nominative.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/1_cardinals_nominative.tsv"
+        )
     ).optimize()
     cardinal_name_genitive = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/2_cardinals_genitive.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/2_cardinals_genitive.tsv"
+        )
     ).optimize()
     cardinal_name_dative = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/3_cardinals_dative.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/3_cardinals_dative.tsv"
+        )
     ).optimize()
     cardinal_name_accusative = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/4_cardinals_accusative.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/4_cardinals_accusative.tsv"
+        )
     ).optimize()
     cardinal_name_instrumental = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/5_cardinals_instrumental.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/5_cardinals_instrumental.tsv"
+        )
     ).optimize()
     cardinal_name_prepositional = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/6_cardinals_prepositional.tsv")
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/6_cardinals_prepositional.tsv"
+        )
     ).optimize()
 
     cardinal_name_nominative = (
@@ -108,7 +124,7 @@ def get_number_names():
     ).optimize()
     fg_ordinal = pynutil.add_weight(pynini.compose(fg, complex_numbers), -1) | fg
     ordinal_name = pynini.string_file(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", "data/numbers/ordinals.tsv")
+        get_abs_path("nemo_text_processing.text_normalization.lang.ru.normalizer", "data/numbers/ordinals.tsv")
     )
     ordinal_l = (pynini.closure(cardinal_name_nominative + pynini.accep(" ")) + ordinal_name).optimize()
 
@@ -126,7 +142,9 @@ def get_alternative_formats():
     Utils to get alternative formats for numbers.
     """
     one_alternatives = load_labels(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", 'data/numbers/cardinals_alternatives.tsv')
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", 'data/numbers/cardinals_alternatives.tsv'
+        )
     )
     one_thousand_map = []
     for k in one_alternatives:
@@ -140,7 +158,9 @@ def get_alternative_formats():
     # https://github.com/google/TextNormalizationCoveringGrammars/blob/master/src/universal/thousands_punct.grm
     # Specifies common ways of delimiting thousands in digit strings.
     t = pynini.Far(
-        get_abs_path("nemo_text_processing.text_normalization.lang.ru", 'data/utils/universal_thousands_punct.far')
+        get_abs_path(
+            "nemo_text_processing.text_normalization.lang.ru.normalizer", 'data/utils/universal_thousands_punct.far'
+        )
     )
     separators = (
         pynutil.add_weight(t['dot_thousands'], 0.1)
@@ -180,10 +200,8 @@ class ClassifyFst(BaseClassifyFst):
             + pynutil.insert(" }")
         )
         token = pynutil.insert("tokens { ") + types + pynutil.insert(" }")
-        token_plus_punct = (
-            pynini.closure(punct + pynutil.insert(" ")) + token + pynini.closure(pynutil.insert(" ") + punct)
-        )
+        token_plus_punct = pynini.closure(punct + insert_space) + token + pynini.closure(insert_space + punct)
         graph = token_plus_punct + pynini.closure(
             pynutil.add_weight(delete_extra_space, self.fst_dict["separator"]["weight"]) + token_plus_punct
         )
-        return (delete_space + graph + delete_space).optimize()
+        return (pynini.closure(delete_space) + graph + pynini.closure(delete_space)).optimize()

@@ -22,6 +22,7 @@ from omegaconf import DictConfig, OmegaConf
 from pynini.lib import rewrite
 from sacremoses import MosesDetokenizer
 
+from nemo_text_processing import logger
 from nemo_text_processing.text_normalization.base.graph_utils import (
     ClassifyFst,
     ClassifyWithAudioFst,
@@ -32,7 +33,6 @@ from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.utils.data_loader_utils import post_process_punct, pre_process
 from nemo_text_processing.text_normalization.utils.normalize_utils import TokenParser
 from nemo_text_processing.text_normalization.utils.normalize_with_audio_utils import calculate_cer, get_alignment
-from nemo_text_processing.utils.logging import logger
 
 
 class NormalizerWithAudio(Normalizer):
@@ -65,7 +65,7 @@ class NormalizerWithAudio(Normalizer):
             self.post_processor = (
                 PostProcessFst(
                     fst_dict={"final": config.final},
-                    far_file=os.path.join(cache_dir, "tn_final.far") if cache_dir else None,
+                    far_file=os.path.join(cache_dir, config.final_far) if cache_dir else None,
                     overwrite_cache=config.overwrite_cache,
                 )
                 if config.post_process and config.final
@@ -86,7 +86,7 @@ class NormalizerWithAudio(Normalizer):
             loaded.merge_with({k: config[k] for k in config if k not in ("normalizer", "audio", "final")})
             audio = OmegaConf.create(OmegaConf.to_container(loaded.audio, resolve=True))
         self.lm = config.get("lm", False)
-        far_file = os.path.join(cache_dir, f"tn_{config.input_case}_tokenize_with_audio.far") if cache_dir else None
+        far_file = os.path.join(cache_dir, config.audio_tagger_far) if cache_dir else None
         if audio.get("compose", False):
             self.tagger_non_deterministic = ClassifyWithAudioFst(
                 fst_dict=audio.taggers,
@@ -105,7 +105,7 @@ class NormalizerWithAudio(Normalizer):
             )
             self.verbalizer_non_deterministic = VerbalizeFst(
                 fst_dict=audio.verbalizers,
-                far_file=os.path.join(cache_dir, "tn_verbalizer_with_audio.far") if cache_dir else None,
+                far_file=os.path.join(cache_dir, config.audio_verbalizer_far) if cache_dir else None,
                 overwrite_cache=config.overwrite_cache,
             )
 
@@ -132,6 +132,7 @@ class NormalizerWithAudio(Normalizer):
             cer_threshold: if CER for pred_text and the normalization option is above the cer_threshold,
                 default deterministic normalization will be used. Set to -1 to disable cer-based filtering.
                 Specify the value in %, e.g. 100 not 1.
+            **kwargs: ignored
 
         Returns:
             normalized text options (usually there are multiple ways of normalizing a given semiotic class)

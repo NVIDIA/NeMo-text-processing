@@ -14,7 +14,12 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_space
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_NOT_QUOTE,
+    TokenFst,
+    delete_double_quote,
+    delete_space,
+)
 
 
 class OrdinalFst(TokenFst):
@@ -25,15 +30,16 @@ class OrdinalFst(TokenFst):
     Args:
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)
         graph = (
             pynutil.delete("integer:")
-            + delete_space
-            + pynutil.delete("\"")
+            + pynini.closure(delete_space)
+            + delete_double_quote
             + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\"")
+            + delete_double_quote
         )
         self.fst = self.delete_tokens(graph).optimize()

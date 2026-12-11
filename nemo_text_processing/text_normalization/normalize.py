@@ -31,6 +31,7 @@ from pynini.lib.rewrite import top_rewrite
 from sacremoses import MosesDetokenizer
 from tqdm import tqdm
 
+from nemo_text_processing import logger
 from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst, PostProcessFst, VerbalizeFst
 from nemo_text_processing.text_normalization.utils.data_loader_utils import post_process_punct, pre_process
 from nemo_text_processing.text_normalization.utils.normalize_utils import (
@@ -38,7 +39,6 @@ from nemo_text_processing.text_normalization.utils.normalize_utils import (
     TokenParser,
     additional_split,
 )
-from nemo_text_processing.utils.logging import logger
 
 # this is to handle long input
 sys.setrecursionlimit(3000)
@@ -53,10 +53,11 @@ class Normalizer:
 
     The tagger, verbalizer and post-processor are built from config's normalizer.taggers, normalizer.verbalizers and
     final; the tagger is base ClassifyFst unless normalizer.tagger names another class (a full Python import
-    path). normalizer may instead be the path of a TN config (relative to configs/text_normalization unless
-    absolute), whose normalizer section is used with its ${...} resolved against that config's own keys. It also reads from config:
+    path), and the verbalizer likewise base VerbalizeFst unless normalizer.verbalizer names another. normalizer may
+    instead be the path of a TN config (relative to configs/text_normalization unless absolute), whose normalizer section is used with its ${...} resolved against that config's own keys. It also reads from config:
         lang: language of the Moses detokenizer and of sentence splitting
         cache_dir: path to a dir with .far grammar files. None to avoid using cache.
+        tagger_far, verbalizer_far, final_far: names of the tagger, verbalizer and post-processor .far files in cache_dir
         overwrite_cache: set to True to overwrite .far files
         post_process: WFST-based post processing, e.g. to remove extra spaces added during TN.
             Note: punct_post_process flag in normalize() supports all languages.
@@ -68,7 +69,6 @@ class Normalizer:
         config: a TN config (configs/text_normalization/<lang>.yaml)
         deterministic: overrides config.deterministic if given
         lm: overrides config.lm if given
-        inverse: not used yet
     """
 
     def __init__(
@@ -76,7 +76,6 @@ class Normalizer:
         config: DictConfig,
         deterministic: bool = None,
         lm: bool = None,
-        inverse: bool = False,
     ):
         if deterministic is not None:
             config.deterministic = deterministic
@@ -100,22 +99,21 @@ class Normalizer:
         ).rsplit(".", 1)
         self.tagger = getattr(importlib.import_module(package), cls)(
             fst_dict=config.normalizer.taggers,
-            far_file=(
-                os.path.join(cache_dir, f"tn_{config.deterministic}_{config.input_case}_tokenize.far")
-                if cache_dir
-                else None
-            ),
+            far_file=os.path.join(cache_dir, config.tagger_far) if cache_dir else None,
             overwrite_cache=config.overwrite_cache,
         )
-        self.verbalizer = VerbalizeFst(
+        package, cls = config.normalizer.get(
+            "verbalizer", "nemo_text_processing.text_normalization.base.graph_utils.VerbalizeFst"
+        ).rsplit(".", 1)
+        self.verbalizer = getattr(importlib.import_module(package), cls)(
             fst_dict=config.normalizer.verbalizers,
-            far_file=os.path.join(cache_dir, f"tn_{config.deterministic}_verbalizer.far") if cache_dir else None,
+            far_file=os.path.join(cache_dir, config.verbalizer_far) if cache_dir else None,
             overwrite_cache=config.overwrite_cache,
         )
         self.post_processor = (
             PostProcessFst(
                 fst_dict={"final": config.final},
-                far_file=os.path.join(cache_dir, "tn_final.far") if cache_dir else None,
+                far_file=os.path.join(cache_dir, config.final_far) if cache_dir else None,
                 overwrite_cache=config.overwrite_cache,
             )
             if config.post_process and config.final
@@ -150,6 +148,7 @@ class Normalizer:
                 no parallel computing code is used at all, which is useful for debugging. For n_jobs below -1,
                 (n_cpus + 1 + n_jobs) are used. Thus for n_jobs = -2, all CPUs but one are used.
             batch_size: Number of examples for each process
+            **kwargs: passed to normalize
 
         Returns converted list input strings
         """
@@ -308,6 +307,7 @@ class Normalizer:
             punct_post_process: set to True to do punctuation post-processing
             text_field: name of the field in the manifest to normalize
             output_field: name of the field in the manifest to save normalized text
+            **kwargs: passed to normalize
         """
         line = orjson.loads(line)
 
@@ -347,7 +347,8 @@ class Normalizer:
             output_filename: path to .json file to save normalized text
             text_field: name of the field in the manifest to normalize
             output_field: name of the field in the manifest to save normalized text
-            **kwargs are need for audio-based normalization that requires extra args
+            verbose: set to True to see intermediate output of normalization
+            **kwargs: extra args for audio-based normalization, passed to normalize
         """
 
         def _process_batch(batch):

@@ -37,10 +37,10 @@ from time import perf_counter
 import hydra
 from omegaconf import DictConfig
 
+from nemo_text_processing import logger
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
 from nemo_text_processing.text_normalization.utils.data_loader_utils import load_file, write_file
-from nemo_text_processing.utils.logging import logger
 
 
 # absolute: run as an installed entry point, hydra reads a relative config_path as a python package
@@ -149,6 +149,21 @@ def cli():
         argv.append(f"text='{text}'")
     sys.argv = argv
     main()
+
+
+def inverse_cli():
+    """
+    cli with the configs read from configs/inverse_text_normalization. --config-path, not --config-dir: a
+    --config-dir is searched after the primary path, so a TN config of the same name would win.
+    """
+    sys.argv.insert(
+        1,
+        "--config-path="
+        + os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs", "inverse_text_normalization"
+        ),
+    )
+    cli()
 
 
 if __name__ == "__main__":

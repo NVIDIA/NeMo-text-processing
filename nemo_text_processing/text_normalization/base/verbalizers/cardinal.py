@@ -16,7 +16,12 @@ from typing import List
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_space
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_NOT_QUOTE,
+    TokenFst,
+    delete_double_quote,
+    delete_space,
+)
 
 
 class CardinalFst(TokenFst):
@@ -29,6 +34,7 @@ class CardinalFst(TokenFst):
         minus_alternatives: further words for a negative sign, used only when deterministic is False
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
+        weight: the grammar's weight in a UnionFst's union
     """
 
     def __init__(
@@ -39,7 +45,9 @@ class CardinalFst(TokenFst):
         if not deterministic:
             for alternative in minus_alternatives:
                 self.optional_sign |= pynini.cross("negative: \"true\"", f"{alternative} ")
-        self.optional_sign = pynini.closure(self.optional_sign + delete_space, 0, 1)
-        self.integer = delete_space + pynutil.delete("\"") + pynini.closure(NEMO_NOT_QUOTE) + pynutil.delete("\"")
+        self.optional_sign = pynini.closure(self.optional_sign + pynini.closure(delete_space), 0, 1)
+        self.integer = (
+            pynini.closure(delete_space) + delete_double_quote + pynini.closure(NEMO_NOT_QUOTE) + delete_double_quote
+        )
         self.numbers = self.optional_sign + pynutil.delete("integer:") + self.integer
         self.fst = self.delete_tokens(self.numbers).optimize()

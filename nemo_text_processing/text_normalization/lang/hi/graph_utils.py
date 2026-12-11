@@ -1,4 +1,4 @@
-# Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,18 +13,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import string
 
 import pynini
-from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT, NEMO_SIGMA
+from nemo_text_processing.text_normalization.base.graph_utils import (
+    NEMO_DIGIT_ARABIC,
+    NEMO_DIGIT_DEVANAGARI,
+    get_abs_path,
+)
 
-NEMO_HI_DIGIT = pynini.union("०", "१", "२", "३", "४", "५", "६", "७", "८", "९").optimize()
 NEMO_HI_NON_ZERO = pynini.union("१", "२", "३", "४", "५", "६", "७", "८", "९").optimize()
 NEMO_HI_ZERO = "०"
 # Combined Hindi and Arabic digits for graphs that need to accept both
-NEMO_ALL_DIGIT = pynini.union(NEMO_HI_DIGIT, NEMO_DIGIT).optimize()
+NEMO_ALL_DIGIT = pynini.union(NEMO_DIGIT_DEVANAGARI, NEMO_DIGIT_ARABIC).optimize()
 NEMO_ALL_ZERO = pynini.union("०", "0").optimize()
 NEMO_ALL_NON_ZERO = pynini.union(NEMO_HI_NON_ZERO, "1", "2", "3", "4", "5", "6", "7", "8", "9").optimize()
 
@@ -66,32 +67,20 @@ COMMA = ","
 PERIOD = "."
 HI_PERIOD = "।"
 
-TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(string.ascii_uppercase, string.ascii_lowercase)])
-TO_UPPER = pynini.invert(TO_LOWER)
-
-INPUT_CASED = "cased"
-INPUT_LOWER_CASED = "lower_cased"
-MINUS = pynini.union(" ऋणात्मक ", " ऋणात्मक ").optimize()
+MINUS_SINGLE = pynini.union(" ऋणात्मक ", " ऋणात्मक ").optimize()
 
 
-def capitalized_input_graph(
-    graph: 'pynini.FstLike', original_graph_weight: float = None, capitalized_graph_weight: float = None
-) -> 'pynini.FstLike':
-    """
-    Allow graph input to be capitalized, e.g. for ITN)
+graph_digit = pynini.string_file(
+    get_abs_path("nemo_text_processing.text_normalization.lang.hi.inverse_normalizer", "data/numbers/digit.tsv")
+)
 
-    Args:
-        graph: FstGraph
-        original_graph_weight: weight to add to the original `graph`
-        capitalized_graph_weight: weight to add to the capitalized graph
-    """
-    capitalized_graph = pynini.compose(TO_LOWER + NEMO_SIGMA, graph).optimize()
+DEVANAGARI_DIGIT = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"]
 
-    if original_graph_weight is not None:
-        graph = pynutil.add_weight(graph, weight=original_graph_weight)
+NEMO_ZWNJ = u"\u200c"
 
-    if capitalized_graph_weight is not None:
-        capitalized_graph = pynutil.add_weight(capitalized_graph, weight=capitalized_graph_weight)
 
-    graph |= capitalized_graph
-    return graph
+MINUS_UNION = pynini.union("ऋणात्मक", "नकारात्मक").optimize()
+
+
+def integer_to_devanagari(n: int) -> str:
+    return ''.join(DEVANAGARI_DIGIT[int(d)] for d in str(n))

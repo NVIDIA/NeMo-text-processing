@@ -8,6 +8,9 @@ manifest_text_field: text
 output_field: normalized
 cache_dir: null
 overwrite_cache: false
+tagger_far: tn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: tn_${deterministic}_verbalizer.far
+final_far: tn_final.far
 n_jobs: -2
 batch_size: 200
 punct_pre_process: false
@@ -26,50 +29,50 @@ normalizer:
         lang: sv
         deterministic: ${deterministic}
     punctuation:
-      graph: nemo_text_processing.text_normalization.lang.en.taggers.PunctuationFst
+      graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
       weight: 2.1
       args:
         deterministic: ${deterministic}
     # abbreviation is nondeterministic only (it spells out upper-case runs, ABC -> A B C), so it belongs in the tagger
     # only when deterministic is false. Add it back for that case:
     # abbreviation:
-    #   graph: nemo_text_processing.text_normalization.lang.sv.taggers.AbbreviationFst
+    #   graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.AbbreviationFst
     #   weight: 100
     #   args:
     #     whitelist: whitelist
     #     deterministic: ${deterministic}
     cardinal:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.CardinalFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     date:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.DateFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.DateFst
       weight: 1.09
       args:
         cardinal: cardinal
         ordinal: ordinal
         deterministic: ${deterministic}
     decimal:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.DecimalFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.DecimalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     electronic:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.ElectronicFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.ElectronicFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     fraction:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.FractionFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.FractionFst
       weight: 1.1
       args:
         cardinal: cardinal
         ordinal: ordinal
         deterministic: ${deterministic}
     measure:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.MeasureFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.MeasureFst
       weight: 1.1
       args:
         cardinal: cardinal
@@ -77,31 +80,31 @@ normalizer:
         fraction: fraction
         deterministic: ${deterministic}
     money:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.MoneyFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.MoneyFst
       weight: 1.1
       args:
         cardinal: cardinal
         decimal: decimal
         deterministic: ${deterministic}
     ordinal:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.OrdinalFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.OrdinalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     telephone:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.TelephoneFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.TelephoneFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     time:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.TimeFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.TimeFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     whitelist:
-      graph: nemo_text_processing.text_normalization.lang.sv.taggers.WhiteListFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.WhiteListFst
       weight: 1.01
       args:
         input_case: ${input_case}
@@ -119,47 +122,47 @@ normalizer:
         deterministic: ${deterministic}
   verbalizers:
     cardinal:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.CardinalFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.CardinalFst
       args:
         deterministic: ${deterministic}
     date:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.DateFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.DateFst
       args:
         deterministic: ${deterministic}
     decimal:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.DecimalFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.DecimalFst
       args:
         deterministic: ${deterministic}
     electronic:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.ElectronicFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.ElectronicFst
       args:
         deterministic: ${deterministic}
     fraction:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.FractionFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.FractionFst
       args:
         deterministic: ${deterministic}
     measure:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.MeasureFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.MeasureFst
       args:
         decimal: decimal
         cardinal: cardinal
         fraction: fraction
         deterministic: ${deterministic}
     money:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.MoneyFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.MoneyFst
       args:
         decimal: decimal
         deterministic: ${deterministic}
     ordinal:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.OrdinalFst
+      graph: nemo_text_processing.text_normalization.base.verbalizers.OrdinalFst
       args:
         deterministic: ${deterministic}
     telephone:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.TelephoneFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.TelephoneFst
       args:
         deterministic: ${deterministic}
     time:
-      graph: nemo_text_processing.text_normalization.lang.sv.verbalizers.TimeFst
+      graph: nemo_text_processing.text_normalization.lang.sv.normalizer.verbalizers.TimeFst
       args:
         deterministic: ${deterministic}
     whitelist:
