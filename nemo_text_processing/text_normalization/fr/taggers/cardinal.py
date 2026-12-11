@@ -134,6 +134,10 @@ class CardinalFst(GraphFst):
         final_graph = final_graph_fem | final_graph_masc
 
         self.all_nums_no_tokens = final_graph
+        self.all_nums_masc = final_graph_masc.optimize()
+        self.all_nums_fem = (
+            final_graph_masc @ pynini.cdrewrite(pynini.cross("un", "une"), "", "[EOS]", NEMO_SIGMA)
+        ).optimize()
 
         optional_minus_graph = pynini.closure(pynutil.insert("negative: ") + pynini.cross("-", "\"true\" "), 0, 1)
 

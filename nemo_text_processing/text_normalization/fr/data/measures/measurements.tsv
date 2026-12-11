@@ -1,17 +1,70 @@
 m	mètres
 m²	mètres carrés
 m³	mètres cubes
+km	kilomètres
+km²	kilomètres carrés
+km³	kilomètres cubes
+cm	centimètres
+cm²	centimètres carrés
+cm³	centimètres cubes
+mm	millimètres
+mm²	millimètres carrés
+mm³	millimètres cubes
+dm	décimètres
+µm	micromètres
+μm	micromètres
+nm	nanomètres
+ha	hectares
 s	secondes
+ms	millisecondes
+µs	microsecondes
+μs	microsecondes
+ns	nanosecondes
 min	minutes
 h	heures
 °	degrés
 °C	degrés celsius
+°F	degrés fahrenheit
+°K	degrés kelvin
 g	grammes
-l	litres
+mg	milligrammes
+µg	microgrammes
+μg	microgrammes
 kg	kilos
-''	pouce
+t	tonnes
+l	litres
+L	litres
+ml	millilitres
+mL	millilitres
+cl	centilitres
+cL	centilitres
+dl	décilitres
+dL	décilitres
+''	pouces
 lb	livres
+oz	onces
 %	pour cent
 ‰	pour mille
 km/h	kilomètres heure
 m/h	mètres à l’heure
+m/s	mètres par seconde
+Hz	hertz
+kHz	kilohertz
+MHz	mégahertz
+GHz	gigahertz
+W	watts
+kW	kilowatts
+MW	mégawatts
+GW	gigawatts
+Wh	watts heure
+kWh	kilowatts heure
+MWh	mégawatts heure
+GWh	gigawatts heure
+V	volts
+kV	kilovolts
+mV	millivolts
+A	ampères
+mA	milliampères
+dB	décibels
+cal	calories
+kcal	kilocalories

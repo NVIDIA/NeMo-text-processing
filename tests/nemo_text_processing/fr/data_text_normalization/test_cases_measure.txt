@@ -1,0 +1,64 @@
+18%~dix-huit pour cent
+18 %~dix-huit pour cent
+1%~un pour cent
+0%~zéro pour cent
+-5%~moins cinq pour cent
+10,5%~dix virgule cinq pour cent
+5‰~cinq pour mille
+1 m~un mètre
+0 m~zéro mètre
+200 m~deux cents mètres~deux-cents mètres
+1 m²~un mètre carré
+10 m²~dix mètres carrés
+2 m³~deux mètres cubes
+1 km~un kilomètre
+5 km~cinq kilomètres
+65 km²~soixante-cinq kilomètres carrés
+25 cm~vingt-cinq centimètres
+300 µm~trois cents micromètres~trois-cents micromètres
+1 kg~un kilo
+10 kg~dix kilos
+10kg~dix kilos
+-66 kg~moins soixante-six kilos
+2,5 kg~deux virgule cinq kilos
+90 g~quatre-vingt-dix grammes
+1 t~une tonne
+3 t~trois tonnes
+1 l~un litre
+0,5 l~zéro virgule cinq litre
+2 l~deux litres
+440 ml~quatre cent quarante millilitres~quatre-cent-quarante millilitres
+1 h~une heure
+2 h~deux heures
+21 h~vingt et une heures~vingt-et-une heures
+1 min~une minute
+50 min~cinquante minutes
+1 s~une seconde
+45 s~quarante-cinq secondes
+1 lb~une livre
+5 lb~cinq livres
+0 °C~zéro degré celsius
+-1 °C~moins un degré celsius
+-5 °C~moins cinq degrés celsius
+25°C~vingt-cinq degrés celsius
+37,5 °C~trente-sept virgule cinq degrés celsius
+100 km/h~cent kilomètres heure
+1 km/h~un kilomètre heure
+9,8 m/s~neuf virgule huit mètres par seconde
+12 g/l~douze grammes par litre
+56,3 /km²~cinquante-six virgule trois par kilomètre carré
+1/2 l~un demi litre
+2 1/2 kg~deux et demi kilos
+100 Hz~cent hertz
+2,4 GHz~deux virgule quatre gigahertz
+12 V~douze volts
+220 W~deux cent vingt watts~deux-cent-vingt watts
+1000 m~mille mètres
+1 000 m~mille mètres
+1500 km~mille cinq cents kilomètres~mille-cinq-cents kilomètres
+1 500 km~mille cinq cents kilomètres~mille-cinq-cents kilomètres
+25000 W~vingt-cinq mille watts~vingt-cinq-mille watts
+25 000 W~vingt-cinq mille watts~vingt-cinq-mille watts
+42 259 /m²~quarante-deux mille deux cent cinquante-neuf par mètre carré~quarante-deux-mille-deux-cent-cinquante-neuf par mètre carré
+1 234,5 kg~mille deux cent trente-quatre virgule cinq kilos~mille-deux-cent-trente-quatre virgule cinq kilos
+Il a 50% de chance.~Il a cinquante pour cent de chance.
