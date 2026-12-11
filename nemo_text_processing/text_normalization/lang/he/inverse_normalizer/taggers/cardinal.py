@@ -25,11 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
-from nemo_text_processing.text_normalization.lang.he.graph_utils import (
-    NEMO_ALPHA_HE,
-    delete_and,
-    delete_optional_and,
-)
+from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE, delete_and, delete_optional_and
 
 
 class CardinalFst(TokenFst):

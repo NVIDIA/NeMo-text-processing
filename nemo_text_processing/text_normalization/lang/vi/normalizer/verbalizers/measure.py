@@ -14,16 +14,8 @@
 
 import pynini
 
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    TokenFst,
-    delete_field,
-    delete_space,
-    insert_space,
-)
-from nemo_text_processing.text_normalization.lang.vi.graph_utils import (
-    extract_field,
-    extract_wrapper_content,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_field, delete_space, insert_space
+from nemo_text_processing.text_normalization.lang.vi.graph_utils import extract_field, extract_wrapper_content
 
 
 class MeasureFst(TokenFst):

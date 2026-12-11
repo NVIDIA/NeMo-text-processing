@@ -30,11 +30,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_WHITE_SPACE,
 )
 from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst as BaseClassifyFst
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    delete_extra_space,
-    delete_space,
-    insert_space,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import delete_extra_space, delete_space, insert_space
 
 # ---- PT-specific (Brazilian: 1.000.000 or 1 000 000) ----
 cardinal_separator = pynini.string_map([".", " "])

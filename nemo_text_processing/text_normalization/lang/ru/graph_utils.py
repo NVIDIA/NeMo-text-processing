@@ -28,9 +28,7 @@
 import pynini
 from pynini.lib import pynutil, rewrite
 
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    NEMO_SIGMA,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA
 from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst as BaseClassifyFst
 from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,

@@ -17,12 +17,7 @@ from typing import List
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import (
-    TokenFst,
-    convert_space,
-    get_abs_path,
-    load_labels,
-)
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path, load_labels
 
 
 class WhiteListFst(TokenFst):
