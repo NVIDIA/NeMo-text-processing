@@ -64,6 +64,11 @@ testITNMoney() {
   runtest $input
 }
 
+testITNRange() {
+  input=$PROJECT_DIR/de/data_inverse_text_normalization/test_cases_range.txt
+  runtest $input
+}
+
 testITNWhitelist() {
   input=$PROJECT_DIR/de/data_inverse_text_normalization/test_cases_whitelist.txt
   runtest $input

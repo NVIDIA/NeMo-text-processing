@@ -25,9 +25,16 @@ from nemo_text_processing.inverse_text_normalization.de.taggers.fraction import 
 from nemo_text_processing.inverse_text_normalization.de.taggers.measure import MeasureFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.ordinal import OrdinalFst
+from nemo_text_processing.inverse_text_normalization.de.taggers.range import RangeFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.whitelist import WhiteListFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.cardinal import CardinalFst as VCardinalFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.decimal import DecimalFst as VDecimalFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.fraction import FractionFst as VFractionFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.measure import MeasureFst as VMeasureFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.money import MoneyFst as VMoneyFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.time import TimeFst as VTimeFst
 from nemo_text_processing.inverse_text_normalization.en.taggers.punctuation import PunctuationFst
 from nemo_text_processing.inverse_text_normalization.en.taggers.word import WordFst
 from nemo_text_processing.text_normalization.de.taggers.cardinal import CardinalFst as TNCardinalTagger
@@ -40,6 +47,7 @@ from nemo_text_processing.text_normalization.de.verbalizers.ordinal import Ordin
 from nemo_text_processing.text_normalization.de.verbalizers.time import TimeFst as TNTimeVerbalizer
 from nemo_text_processing.text_normalization.en.graph_utils import (
     INPUT_LOWER_CASED,
+    NEMO_SIGMA,
     GraphFst,
     delete_extra_space,
     delete_space,
@@ -112,7 +120,25 @@ class ClassifyFst(GraphFst):
             electronic_graph = ElectronicFst(
                 tn_electronic_tagger=tn_electronic_tagger, tn_electronic_verbalizer=tn_electronic_verbalizer
             ).fst
+
             telephone_graph = TelephoneFst(cardinal=cardinal).fst
+            # the range grammar operates on the final written form, so the taggers are composed with the verbalizers
+            time_final = pynini.compose(time_graph, VTimeFst().fst)
+            date_final = pynini.compose(date_graph, pynutil.delete("name: \"") + NEMO_SIGMA + pynutil.delete("\""))
+            measure_final = pynini.compose(
+                measure_graph,
+                VMeasureFst(cardinal=VCardinalFst(), decimal=VDecimalFst(), fraction=VFractionFst()).fst,
+            )
+            decimal_final = pynini.compose(decimal_graph, VDecimalFst().fst)
+            money_final = pynini.compose(money_graph, VMoneyFst(decimal=VDecimalFst()).fst)
+            range_graph = RangeFst(
+                time=time_final,
+                date=date_final,
+                cardinal=cardinal,
+                measure=measure_final,
+                decimal=decimal_final,
+                money=money_final,
+            ).fst
 
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
@@ -126,6 +152,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(money_graph, 1.1)
                 | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(electronic_graph, 1.1)
+                | pynutil.add_weight(range_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
             )
 
