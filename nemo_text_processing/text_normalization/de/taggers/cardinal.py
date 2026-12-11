@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,14 +17,14 @@ from collections import defaultdict
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.de.utils import get_abs_path, load_labels
-from nemo_text_processing.text_normalization.en.graph_utils import (
+from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT,
     NEMO_SIGMA,
     GraphFst,
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.de.utils import get_abs_path, load_labels
 
 AND = "und"
 

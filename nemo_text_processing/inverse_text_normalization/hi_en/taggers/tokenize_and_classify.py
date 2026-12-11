@@ -41,7 +41,7 @@ from nemo_text_processing.inverse_text_normalization.hi.taggers.telephone import
 from nemo_text_processing.inverse_text_normalization.hi.taggers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.hi.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.hi.taggers.word import WordFst
-from nemo_text_processing.text_normalization.en.graph_utils import (
+from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_LOWER_CASED,
     GraphFst,
     delete_extra_space,

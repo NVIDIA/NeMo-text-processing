@@ -1,4 +1,4 @@
-# Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 # Copyright 2015 and onwards Google, Inc.
 # Copyright (c) 2023, Jim O'Regan for Språkbanken Tal
 #
@@ -16,7 +16,7 @@
 import pynini
 from pynini.lib import byte, pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import delete_space, insert_space
+from nemo_text_processing.text_normalization.base.graph_utils import delete_space, insert_space
 
 from .utils import get_abs_path, load_labels
 
