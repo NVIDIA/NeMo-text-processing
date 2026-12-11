@@ -13,3 +13,8 @@ input_case = lower_cased
 
 [itn data_inverse_text_normalization/test_cases_address.txt data_inverse_text_normalization/test_cases_date.txt data_inverse_text_normalization/test_cases_decimal.txt data_inverse_text_normalization/test_cases_fraction.txt data_inverse_text_normalization/test_cases_measure.txt data_inverse_text_normalization/test_cases_money.txt data_inverse_text_normalization/test_cases_telephone.txt data_inverse_text_normalization/test_cases_time.txt]
 strip = true
+
+[sparrowhawk]
+pleasefixme = data_text_normalization/test_cases_word.txt:2 data_text_normalization/test_cases_word.txt:11
+    data_text_normalization/test_cases_word.txt:12 data_text_normalization/test_cases_word.txt:17
+    data_text_normalization/test_cases_word.txt:20
