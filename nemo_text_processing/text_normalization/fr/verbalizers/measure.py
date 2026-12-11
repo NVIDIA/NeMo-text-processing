@@ -15,7 +15,12 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_preserve_order
+from nemo_text_processing.text_normalization.en.graph_utils import (
+    NEMO_NOT_QUOTE,
+    NEMO_SPACE,
+    GraphFst,
+    delete_preserve_order,
+)
 
 
 class MeasureFst(GraphFst):
@@ -42,7 +47,7 @@ class MeasureFst(GraphFst):
         graph_decimal = decimal.fst
         graph_fraction = fraction.fst
 
-        graph = (graph_cardinal | graph_decimal | graph_fraction) + pynini.accep(" ") + unit
+        graph = (graph_cardinal | graph_decimal | graph_fraction) + NEMO_SPACE + unit
         graph += delete_preserve_order
 
         delete_tokens = self.delete_tokens(graph)

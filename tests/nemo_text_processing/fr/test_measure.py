@@ -39,4 +39,7 @@ class TestMeasure:
     @pytest.mark.unit
     def test_norm(self, test_input, expected):
         pred = self.normalizer.normalize(test_input, verbose=False)
-        assert pred == expected
+        if isinstance(expected, list):
+            assert pred in expected
+        else:
+            assert pred == expected
