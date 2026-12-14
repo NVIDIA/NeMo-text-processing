@@ -192,13 +192,15 @@ class MeasureFst(GraphFst):
         adjective_street = TO_UPPER + pynini.closure(DE_LOWER, 1) + pynini.accep("er")
         adjective_street += pynini.accep(NEMO_SPACE) + (address_words @ word)
         # Durchkopplung: "konrad adenauer straße" -> "Konrad-Adenauer-Straße"
+        street_names = pynini.string_file(get_abs_path("data/address/street_names.tsv"))
+        street_name = word @ street_names
         hyphen_street = (
-            word
-            + pynini.closure(pynini.cross(NEMO_SPACE, "-") + word, 1)
+            street_name
+            + pynini.closure(pynini.cross(NEMO_SPACE, "-") + street_name, 1, 2)
             + pynini.cross(NEMO_SPACE, "-")
             + (address_words @ word)
         )
-        street = compound_street | adjective_street | pynutil.add_weight(hyphen_street, -0.001)
+        street = compound_street | adjective_street | hyphen_street
 
         house_number = cardinal.graph_no_exception @ (pynini.difference(NEMO_DIGIT, "0") + NEMO_DIGIT ** (0, 2))
         house_number += pynini.closure(pynutil.delete(NEMO_SPACE) + NEMO_LOWER, 0, 1)
