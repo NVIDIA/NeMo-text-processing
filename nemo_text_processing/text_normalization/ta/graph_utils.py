@@ -44,10 +44,19 @@ NEMO_SIGMA = pynini.closure(NEMO_CHAR)
 PERIOD = "."
 COMMA = ","
 MINUS = "-"
+SLASH = "/"
+
+# Fused mixed-number constants (ஒன்றரை, இரண்டேகால்)
+STEM_END = "ு"
+ABSORB = "அ"
+JOIN = "ே"
+SPECIAL_PREFIX = "மு"
 
 # Spoken-word constants
 POINT = "புள்ளி"
 MINUS_WORD = "கழித்தல்"
+AND_WORD = "மற்றும்"
+BY_WORD = "பை"
 
 delete_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE))
 insert_space = pynutil.insert(" ")
