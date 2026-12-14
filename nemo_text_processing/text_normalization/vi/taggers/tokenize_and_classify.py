@@ -137,10 +137,24 @@ class ClassifyFst(GraphFst):
             )
             range_graph = range_fst.fst
 
+            # Money ranges for prefix/suffix amounts (e.g. "$10-$20", "$10 - $20")
+            range_space = pynini.closure(pynutil.delete(NEMO_SPACE), 0, 1)
+            money_dash = (
+                range_space + pynutil.insert('name: "') + pynini.cross("-", "đến") + pynutil.insert('"') + range_space
+            ).optimize()
+            graph_range_money = (
+                money_graph
+                + pynutil.insert(" } tokens { ")
+                + money_dash
+                + pynutil.insert(" } tokens { ")
+                + money_graph
+            )
+
             classify = (
                 pynutil.add_weight(whitelist_graph, 1.01)
                 | pynutil.add_weight(money_graph, 1.1)
                 | pynutil.add_weight(range_graph, 1.1)
+                | pynutil.add_weight(graph_range_money, 1.11)
                 | pynutil.add_weight(decimal_graph, 1.1)
                 | pynutil.add_weight(date_graph, 1.1)
                 | pynutil.add_weight(cardinal_graph, 1.1)

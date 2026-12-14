@@ -81,6 +81,18 @@ class MoneyFst(GraphFst):
         integer_part = pynutil.insert('integer_part: "') + cardinal_graph + pynutil.insert('"')
         preserve_order = pynutil.insert(" preserve_order: true")
         optional_space = pynini.closure(delete_space, 0, 1)
+        quantity_tag = pynutil.insert(' quantity: "') + convert_space(quantity_graph) + pynutil.insert('"')
+        prefix_currency_symbols = frozenset({"$", "€", "£", "¥", "₩", "₫", "₹", "₣"})
+        prefix_currency_graph = pynini.string_map(
+            [(s, m) for s, m in currency_major_labels if s in prefix_currency_symbols]
+        )
+        prefix_space = pynutil.delete(pynini.closure(NEMO_SPACE, 1))
+        # Tight prefix ($50) gets lower weight than spaced prefix ($ 50) so suffix
+        # amounts followed by a number (e.g. "10$ 5 cái") keep the suffix parse.
+        prefix_maj_tight = (
+            pynutil.insert('currency_maj: "') + convert_space(prefix_currency_graph) + pynutil.insert('"')
+        )
+        prefix_maj_tag = prefix_maj_tight | pynutil.add_weight(prefix_maj_tight + prefix_space, 0.2)
 
         # Fractional part conversion for cents
         two_digits_fractional_part = (
@@ -97,6 +109,7 @@ class MoneyFst(GraphFst):
 
         # 1. Symbol-based patterns
         symbol_patterns = []
+        prefix_symbol_patterns = []
         minor_only_patterns = []
 
         for symbol, major_name in currency_major_labels:
@@ -137,6 +150,41 @@ class MoneyFst(GraphFst):
                 )
                 symbol_patterns.append(major_minor)
 
+                if symbol in prefix_currency_symbols:
+                    prefix_sym = pynutil.delete(symbol) | pynutil.add_weight(
+                        pynutil.delete(symbol) + prefix_space, 0.2
+                    )
+                    prefix_minor_only = (
+                        prefix_sym
+                        + pynutil.delete("0")
+                        + pynutil.delete(NEMO_COMMA)
+                        + fractional_part
+                        + insert_space
+                        + min_tag
+                        + preserve_order
+                    )
+                    minor_only_patterns.append(prefix_minor_only)
+
+                    prefix_major_minor = (
+                        prefix_sym
+                        + integer_part
+                        + insert_space
+                        + maj_tag
+                        + pynini.cross(NEMO_COMMA, NEMO_SPACE)
+                        + fractional_part
+                        + insert_space
+                        + min_tag
+                        + preserve_order
+                    )
+                    prefix_symbol_patterns.append(prefix_major_minor)
+
+        # Shared prefix symbol patterns: $10 -> mười đô la, $2,5 triệu -> hai phẩy năm triệu đô la
+        prefix_symbol_patterns.append(prefix_maj_tag + insert_space + integer_part)
+        prefix_word_patterns = [
+            prefix_maj_tag + insert_space + decimal_graph,
+            prefix_maj_tag + insert_space + integer_part + optional_space + insert_space + quantity_tag,
+        ]
+
         # 2. Word-based patterns
         word_patterns = []
 
@@ -152,7 +200,6 @@ class MoneyFst(GraphFst):
         word_patterns.append(decimal_with_currency)
 
         # Quantity + currency: 10tr đồng -> mười triệu đồng
-        quantity_tag = pynutil.insert(' quantity: "') + convert_space(quantity_graph) + pynutil.insert('"')
         quantity_pattern = (
             integer_part
             + optional_space
@@ -182,13 +229,17 @@ class MoneyFst(GraphFst):
         if minor_only_patterns:
             all_patterns.append(pynutil.add_weight(pynini.union(*minor_only_patterns), -0.0001))
 
-        # Symbol patterns get normal priority
+        # Symbol patterns get normal priority (tight suffix preferred over tight prefix on ties)
         if symbol_patterns:
             all_patterns.append(pynini.union(*symbol_patterns))
+        if prefix_symbol_patterns:
+            all_patterns.append(pynutil.add_weight(pynini.union(*prefix_symbol_patterns), 0.001))
 
         # Word patterns get lowest priority
         if word_patterns:
             all_patterns.append(pynutil.add_weight(pynini.union(*word_patterns), 0.1))
+        if prefix_word_patterns:
+            all_patterns.append(pynutil.add_weight(pynini.union(*prefix_word_patterns), 0.15))
 
         # Final graph with optional per-unit support
         final_graph = pynini.union(*all_patterns)

@@ -40,7 +40,15 @@ class WordFst(GraphFst):
 
         alpha_word_graph = pynini.closure(NEMO_ALPHA, 1)
 
-        graph = pynutil.add_weight(alpha_word_graph, -1.0) | default_word_graph
+        # Fallback for non-digit tokens containing excluded symbols (e.g. standalone "$", "$HOME")
+        # so ClassifyFst does not produce an empty lattice when no semiotic class matches.
+        fallback_word_graph = pynini.closure(pynini.difference(NEMO_NOT_SPACE, NEMO_DIGIT), 1)
+
+        graph = (
+            pynutil.add_weight(alpha_word_graph, -1.0)
+            | default_word_graph
+            | pynutil.add_weight(fallback_word_graph, 10.0)
+        )
 
         word = pynutil.insert("name: \"") + graph + pynutil.insert("\"")
         self.fst = word.optimize()
