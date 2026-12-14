@@ -34,7 +34,7 @@ class OrdinalFst(GraphFst):
     def __init__(self, cardinal, deterministic: bool = True):
         super().__init__(name="ordinal", kind="classify", deterministic=deterministic)
 
-        prefix = "thứ "
+        prefix = pynini.union("thứ ", "Thứ ")
         number_pattern = pynini.closure(NEMO_DIGIT, 1)
 
         ordinal_exceptions = {

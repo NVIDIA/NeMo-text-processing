@@ -28,3 +28,7 @@ thứ 1000~thứ một nghìn
 thứ 1234~thứ một nghìn hai trăm ba mươi tư
 hôm nay thứ 2~hôm nay thứ hai
 đứng thứ 15~đứng thứ mười lăm
+Thứ 1~thứ nhất
+Thứ 4~thứ tư
+Thứ 15~thứ mười lăm
+Thứ 2 là ngày đầu tuần~thứ hai là ngày đầu tuần
