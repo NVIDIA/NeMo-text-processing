@@ -107,10 +107,47 @@ class CardinalFst(GraphFst):
             pynini.cross("த்தெ", "த்து எ"),
             pynini.cross("த்தொ", "த்து ஒ"),
             pynini.cross("ற்றா", "ற்று ஆ"),
+            pynini.cross("த்தி", "த்து "),
+            pynini.cross("ற்றி", "ற்று "),
+            pynini.cross("ற்றை", "ற்று ஐ"),
+            pynini.cross("ற்றே", "ற்று ஏ"),
+            pynini.cross("ற்றெ", "ற்று எ"),
+            pynini.cross("ற்றொ", "ற்று ஒ"),
+        )
+
+        two_digit_suffixes = []
+
+        with open(
+            nemo_text_processing.inverse_text_normalization.ta.utils.get_abs_path("data/numbers/digit.tsv"),
+            encoding="utf-8-sig",
+        ) as f:
+            for line in f:
+                line = line.strip().lstrip("\ufeff")
+                if not line:
+                    continue
+
+                _, word = line.split("\t")
+
+                if word.endswith("ரண்டு"):
+                    two_digit_suffixes.append(word[1:])
+
+        two_digit_fusion = pynini.union(
+            *[
+                pynini.cdrewrite(
+                    pynini.union(
+                        pynini.cross("த்தி", "த்து இ"),
+                        pynini.cross("ற்றி", "ற்று இ"),
+                    ),
+                    "",
+                    suffix,
+                    NEMO_SIGMA,
+                )
+                for suffix in two_digit_suffixes
+            ]
         )
 
         fusion_rewrite = pynini.cdrewrite(fusion_rules, "", "", NEMO_SIGMA)
-        graph_two_digit_fused = fusion_rewrite @ graph_two_digit_composed
+        graph_two_digit_fused = two_digit_fusion @ fusion_rewrite @ graph_two_digit_composed
 
         self.graph_two_digit = (graph_teens_and_ties | graph_two_digit_composed | graph_two_digit_fused).optimize()
 
@@ -599,6 +636,7 @@ class CardinalFst(GraphFst):
             | self.graph_crore_with_remainder
         ).optimize()
 
+        self.graph_no_exception = graph
         number_graph = pynutil.insert('integer: "') + graph + pynutil.insert('"')
         final_graph = self.add_tokens(number_graph)
         self.fst = final_graph.optimize()
