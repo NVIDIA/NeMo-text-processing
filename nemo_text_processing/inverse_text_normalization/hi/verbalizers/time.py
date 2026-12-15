@@ -19,6 +19,7 @@ from pynini.lib import pynutil
 from nemo_text_processing.inverse_text_normalization.hi.graph_utils import (
     NEMO_CHAR,
     NEMO_HI_DIGIT,
+    NEMO_SPACE,
     GraphFst,
     delete_space,
     insert_space,
@@ -106,7 +107,7 @@ class TimeFst(GraphFst):
             pynutil.delete("zone:")
             + delete_space
             + pynutil.delete("\"")
-            + pynini.closure(NEMO_CHAR - " ", 1)
+            + pynini.closure(pynini.difference(NEMO_CHAR, NEMO_SPACE), 1)
             + pynutil.delete("\"")
         )
         optional_zone = pynini.closure(delete_space + insert_space + zone, 0, 1)
