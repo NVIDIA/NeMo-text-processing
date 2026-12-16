@@ -493,6 +493,11 @@ pipeline {
             sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/lg/ -m "not pleasefixme" --cpu'
           }
         }
+        stage('L1: Run all SW ITN tests') {
+          steps {
+            sh 'CUDA_VISIBLE_DEVICES="" pytest tests/nemo_text_processing/sw/ -m "not pleasefixme" --cpu'
+          }
+        }
       }
     }
 
