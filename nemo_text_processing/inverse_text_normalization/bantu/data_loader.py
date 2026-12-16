@@ -30,6 +30,9 @@ optional, and a missing file means an empty list:
     money/currency.tsv             phrase, code, class, roles (comma-separated, may be empty)
     money/cues.tsv                 word, kind (stem, word, not)
 
+A currency phrase comes before the amount. When some of its words come after it, {amount}
+marks the place: "shilingi {amount} ya kenya".
+
 A "where" of any puts a unit form both inside compounds (atomic) and at the end of a
 number (final); teen forms are whole teen words such as a contracted 15.
 """
@@ -40,6 +43,7 @@ from dataclasses import replace
 from typing import Dict, List, Tuple
 
 from nemo_text_processing.inverse_text_normalization.bantu.profile import (
+    AMOUNT_SLOT,
     CardinalProfile,
     CurrencyContext,
     MoneyCues,
@@ -127,6 +131,8 @@ def load_profile(data_dir: str, skeleton: CardinalProfile) -> CardinalProfile:
     for location, (phrase, code, class_id, currency_roles) in rows:
         if class_id not in compounding:
             raise ValueError(f"{location}: unknown or non-compounding class {class_id!r}")
+        if phrase.count(AMOUNT_SLOT) > 1 or phrase.startswith(AMOUNT_SLOT):
+            raise ValueError(f"{location}: a currency phrase starts with a word and has at most one {AMOUNT_SLOT}")
         names = tuple(name for name in currency_roles.split(",") if name)
         for name in names:
             if name not in roles:
