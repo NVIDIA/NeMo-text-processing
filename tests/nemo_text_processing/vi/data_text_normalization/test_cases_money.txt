@@ -28,3 +28,29 @@
 1000,50 VND~một nghìn phẩy năm không đồng
 5,99$~năm đô la chín mươi chín xu
 30đ/TB~ba mươi đồng một tê ra bai
+$10~mười đô la
+$ 50~năm mươi đô la
+$1.000~một nghìn đô la
+$10,5~mười đô la năm mươi xu
+$0,5~năm mươi xu
+$0,01~một xu
+$5,99~năm đô la chín mươi chín xu
+$10-$20~mười đô la đến hai mươi đô la
+$10/giờ~mười đô la trên giờ
+$10 triệu~mười triệu đô la
+$2,5 triệu~hai phẩy năm triệu đô la
+$10k~mười nghìn đô la
+€10~mười ơ rô
+€2,50~hai ơ rô năm mươi xu
+£10~mười bảng anh
+¥100~một trăm yên nhật
+₩5000~năm nghìn won
+₫50.000~năm mươi nghìn đồng
+₹100~một trăm rupee
+Giá là $50 hôm nay.~Giá là năm mươi đô la hôm nay.
+Mua 10$ 5 cái~Mua mười đô la năm cái
+$~$
+€~€
+₫~₫
+USD $~USD $
+$HOME~$HOME
