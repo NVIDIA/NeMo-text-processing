@@ -32,7 +32,13 @@ testITNOrdinal() {
 }
 testITNFraction() {
   input=$PROJECT_DIR/te/data_inverse_text_normalization/test_cases_fraction.txt
-  runtest "$input"
+  runtest $input
 }
+testITNMoney() {
+  input=$PROJECT_DIR/te/data_inverse_text_normalization/test_cases_money.txt
+  runtest $input
+}
+
+
 
 . $PROJECT_DIR/../shunit2/shunit2

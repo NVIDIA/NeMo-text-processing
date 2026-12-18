@@ -28,6 +28,7 @@ from pynini.lib import pynutil, utf8
 NEMO_CHAR = utf8.VALID_UTF8_CHAR
 
 NEMO_TE_DIGIT = pynini.union("౦", "౧", "౨", "౩", "౪", "౫", "౬", "౭", "౮", "౯").optimize()
+NEMO_TE_ZERO = pynutil.insert("౦")
 
 NEMO_HEX = pynini.union(*string.hexdigits).optimize()
 NEMO_NON_BREAKING_SPACE = u"\u00a0"
