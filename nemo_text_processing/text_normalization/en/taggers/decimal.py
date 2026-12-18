@@ -84,7 +84,9 @@ class DecimalFst(GraphFst):
             self.graph = self.graph | cardinal_graph
 
         point = pynutil.delete(".")
-        optional_graph_negative = pynini.closure(pynutil.insert("negative: ") + pynini.cross("-", "\"true\" "), 0, 1)
+        optional_graph_negative = pynini.closure(
+            pynutil.insert("negative: ") + pynini.cross(pynini.union("-", "−"), "\"true\" "), 0, 1
+        )
 
         self.graph_fractional = pynutil.insert("fractional_part: \"") + self.graph + pynutil.insert("\"")
         self.graph_integer = pynutil.insert("integer_part: \"") + cardinal_graph + pynutil.insert("\"")

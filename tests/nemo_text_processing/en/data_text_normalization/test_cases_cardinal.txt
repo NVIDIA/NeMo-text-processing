@@ -16,3 +16,4 @@
 978-0~nine hundred and seventy eight - zero
 004~zero zero four
 124,444,234,854,823,834,553~one hundred twenty four quintillion four hundred forty four quadrillion two hundred thirty four trillion eight hundred fifty four billion eight hundred twenty three million eight hundred thirty four thousand five hundred and fifty three
+−5~minus five

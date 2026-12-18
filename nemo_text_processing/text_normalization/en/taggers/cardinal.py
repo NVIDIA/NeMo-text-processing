@@ -79,7 +79,9 @@ class CardinalFst(GraphFst):
                 1,
             )
 
-        optional_minus_graph = pynini.closure(pynutil.insert("negative: ") + pynini.cross("-", "\"true\" "), 0, 1)
+        optional_minus_graph = pynini.closure(
+            pynutil.insert("negative: ") + pynini.cross(pynini.union("-", "−"), "\"true\" "), 0, 1
+        )
 
         graph = (
             pynini.closure(NEMO_DIGIT, 1, 3)
