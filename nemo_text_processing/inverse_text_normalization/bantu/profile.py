@@ -19,6 +19,9 @@ from typing import Dict, FrozenSet, List, Tuple
 
 Forms = Tuple[Tuple[str, str], ...]
 
+# Marks where the amount goes in a currency phrase that has words on both sides of it.
+AMOUNT_SLOT = "{amount}"
+
 
 @dataclass(frozen=True)
 class NounContext:
@@ -40,11 +43,18 @@ class Place:
 
 @dataclass(frozen=True)
 class CurrencyContext:
-    # A spoken currency phrase sets the amount's agreement, like a counted noun.
+    # A spoken currency phrase sets the amount's agreement, like a counted noun. The
+    # amount follows the phrase, or fills its slot when some words come after the amount
+    # (Swahili "shilingi {amount} ya kenya").
     phrase: str
     code: str
     agreement_class: str
     roles: Tuple[str, ...] = ()  # extra readings licensed only after this phrase
+
+    def around_amount(self) -> Tuple[str, str]:
+        """The words before and after the amount; the second is empty without a slot."""
+        before, _, after = self.phrase.partition(AMOUNT_SLOT)
+        return before.strip(), after.strip()
 
 
 @dataclass(frozen=True)
@@ -71,6 +81,10 @@ class CountedScale:
     counting_money_at_start: bool = False  # augmented heads are money at the start of input
     counts_any_word: bool = False  # word + augmented head counts that word, listed or not
     after_counted_nouns: bool = False  # augmented heads count listed nouns, with agreement
+    # Smallest amount that may follow the scale, as a power of ten. The default is 10. A higher
+    # value leaves a smaller amount unread where speakers may mean something else by it: Swahili
+    # laki moja na sitini is said for 160,000, not 100,060.
+    smallest_remainder_power: int = 1
 
 
 @dataclass(frozen=True)
@@ -102,6 +116,10 @@ class CardinalProfile:
     vowels: str = "aeiou"
     # Written separator between digit groups in the output (25,000).
     thousands_separator: str = ","
+    # From the hundreds up, the next group may follow without the join word: Swahili
+    # mia mbili na hamsini or mia mbili hamsini = 250. Only after a scale word with its own
+    # count (mia mbili), and only for a group of 10 or more, so "elfu hamsini" stays 50 x 1,000.
+    optional_group_join: bool = False
 
     def join_words(self) -> FrozenSet[str]:
         """Words that join number parts; they may also be ordinary words (e.g. locative mu)."""

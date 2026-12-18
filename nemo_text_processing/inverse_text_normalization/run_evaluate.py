@@ -51,6 +51,7 @@ def parse_args():
             "pt",
             "ru",
             "sv",
+            "sw",
             "vi",
             "zh",
             'ja',

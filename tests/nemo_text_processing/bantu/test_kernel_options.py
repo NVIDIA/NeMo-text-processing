@@ -23,9 +23,10 @@ import sys
 from dataclasses import replace
 
 import pytest
+from pynini.lib import rewrite
 
 from nemo_text_processing.inverse_text_normalization.bantu.graph_utils import integer_domain
-from nemo_text_processing.inverse_text_normalization.bantu.profile import MoneyCues, Place
+from nemo_text_processing.inverse_text_normalization.bantu.profile import CurrencyContext, MoneyCues, Place
 from nemo_text_processing.inverse_text_normalization.bantu.taggers.cardinal import build_role
 from nemo_text_processing.inverse_text_normalization.bantu.taggers.scale import build_scale_amount
 from nemo_text_processing.inverse_text_normalization.bantu.taggers.tokenize_and_classify import build_classifier
@@ -91,6 +92,60 @@ class TestBantuKernelOptions:
         assert normalizer.inverse_normalize("obumega bapi", verbose=False) == "2,000,000 XTS"
         assert normalizer.inverse_normalize("kasa mina epi", verbose=False) == "kasa 20,000 XTS"
         assert normalizer.inverse_normalize("lipoka emina epi", verbose=False) == "lipoka 20,000"
+
+    # From the hundreds up, a language may leave out the join word [Swahili mia mbili hamsini = 250].
+    # Only after a scale word with its own count, and only for 10 or more; the test language itself needs the join.
+    @pytest.mark.parametrize(
+        "spoken, strict, optional",
+        [
+            ("bakopa hanto pi vo pideka", "bakopa 220", "bakopa 220"),
+            ("bakopa hanto pi pideka", "bakopa hanto pi pideka", "bakopa 220"),
+            ("bakopa hanto pi bapi", "bakopa hanto pi bapi", "bakopa hanto pi bapi"),
+            ("bakopa hanto pideka", "bakopa hanto pideka", "bakopa hanto pideka"),
+            ("bakopa emina pideka hanto pi", "bakopa emina pideka hanto pi", "bakopa 200,200"),
+        ],
+    )
+    @pytest.mark.run_only_on('CPU')
+    @pytest.mark.unit
+    def test_optional_group_join(self, spoken, strict, optional):
+        for profile, expected in ((TOY_PROFILE, strict), (replace(TOY_PROFILE, optional_group_join=True), optional)):
+            normalizer = build_normalizer(profile)
+            assert len(set(rewrite.optimal_rewrites(spoken, normalizer.tagger.fst))) == 1
+            assert normalizer.inverse_normalize(spoken, verbose=False) == expected
+
+    # A scale can leave small remainders unread, where speakers mean something larger by them [Swahili laki
+    # moja na sitini = 160,000]. The join may then also be left out inside its count [milioni mia moja hamsini].
+    @pytest.mark.parametrize(
+        "spoken, default, raised",
+        [
+            ("bakopa obumega bapi vo pideka", "bakopa 2,000,020", "bakopa obumega bapi vo pideka"),
+            ("bakopa obumega bapi vo hanto pi", "bakopa 2,000,200", "bakopa obumega bapi vo hanto pi"),
+            ("bakopa obumega bapi vo milo pi", "bakopa 2,002,000", "bakopa 2,002,000"),
+            ("bakopa obumega hanto pideka", "bakopa obumega hanto pideka", "bakopa 120,000,000"),
+        ],
+    )
+    @pytest.mark.run_only_on('CPU')
+    @pytest.mark.unit
+    def test_smallest_remainder(self, spoken, default, raised):
+        ten_thousands, millions = TOY_PROFILE.counted_scales
+        profile = replace(TOY_PROFILE, optional_group_join=True)
+        changed = replace(profile, counted_scales=(ten_thousands, replace(millions, smallest_remainder_power=3)))
+        for variant, expected in ((profile, default), (changed, raised)):
+            normalizer = build_normalizer(variant)
+            assert len(set(rewrite.optimal_rewrites(spoken, normalizer.tagger.fst))) == 1
+            assert normalizer.inverse_normalize(spoken, verbose=False) == expected
+
+    # Part of a currency phrase may come after the amount [Swahili shilingi elfu tano ya kenya].
+    @pytest.mark.run_only_on('CPU')
+    @pytest.mark.unit
+    def test_currency_words_after_the_amount(self):
+        around = CurrencyContext("rondo {amount} ya kasa", "XTS", "4")
+        assert around.around_amount() == ("rondo", "ya kasa")
+        assert TOY_PROFILE.currencies[0].around_amount() == ("koin", "")
+        normalizer = build_normalizer(replace(TOY_PROFILE, currencies=TOY_PROFILE.currencies + (around,)))
+        assert normalizer.inverse_normalize("rondo zipi ya kasa", verbose=False) == "2 XTS"
+        assert normalizer.inverse_normalize("rondo zipi ya lipo", verbose=False) == "rondo zipi ya lipo"
+        assert normalizer.inverse_normalize("koin zipi", verbose=False) == "2 XTS"
 
     # A scale without counting heads simply has no counting reading.
     @pytest.mark.run_only_on('CPU')

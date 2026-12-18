@@ -39,10 +39,17 @@ from nemo_text_processing.text_normalization.en.graph_utils import (
 NONZERO_DIGITS = string.digits[1:]
 DIGIT = pynini.union(*string.digits).optimize()
 NONZERO = pynini.union(*NONZERO_DIGITS).optimize()
+# Digit strings worth 10 or more, with or without leading zeros.
+TEN_OR_MORE = (pynini.closure(DIGIT) + NONZERO + pynini.closure(DIGIT, 1)).optimize()
 
 
 def mapping(forms: Forms) -> pynini.Fst:
     return pynini.string_map(forms).optimize() if forms else pynini.Fst()
+
+
+def with_own_count(forms: Forms) -> Forms:
+    """Forms that state their count in a second word, e.g. mia mbili (200) but not mia (100)."""
+    return tuple((form, value) for form, value in forms if NEMO_SPACE in form)
 
 
 def integer_domain(max_value: int) -> pynini.Fst:

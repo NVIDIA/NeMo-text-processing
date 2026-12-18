@@ -99,6 +99,14 @@ class TestBantuDataLoader:
         with pytest.raises(ValueError, match=r"units\.tsv:1"):
             load_profile(root, SKELETON)
 
+    @pytest.mark.parametrize("phrase", ["{amount} ya kasa", "koin {amount} ya {amount}"])
+    @pytest.mark.run_only_on('CPU')
+    @pytest.mark.unit
+    def test_bad_amount_slot(self, tmp_path, phrase):
+        root = write(tmp_path, {**BASE, "money/currency.tsv": [(phrase, "XTS", "2", "")]})
+        with pytest.raises(ValueError, match=r"currency\.tsv:1: a currency phrase starts with a word"):
+            load_profile(root, SKELETON)
+
     @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit
     def test_unknown_where(self, tmp_path):

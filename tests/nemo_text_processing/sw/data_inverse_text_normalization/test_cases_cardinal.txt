@@ -1,0 +1,85 @@
+mtu mmoja~mtu 1
+watu wawili~watu 2
+watu watatu~watu 3
+watu wanne~watu 4
+watu watano~watu 5
+watu sita~watu 6
+watu saba~watu 7
+watu wanane~watu 8
+watu tisa~watu 9
+watu kumi~watu 10
+kitabu kimoja~kitabu 1
+vitabu viwili~vitabu 2
+vitabu vitatu~vitabu 3
+vitabu vinne~vitabu 4
+vitabu vitano~vitabu 5
+vitabu sita~vitabu 6
+vitabu vinane~vitabu 8
+mti mmoja~mti 1
+miti miwili~miti 2
+miti mitatu~miti 3
+miti minne~miti 4
+miti mitano~miti 5
+miti sita~miti 6
+miti minane~miti 8
+nyumba moja~nyumba 1
+nyumba mbili~nyumba 2
+nyumba tatu~nyumba 3
+nyumba nne~nyumba 4
+nyumba tano~nyumba 5
+nyumba nane~nyumba 8
+nyumba tisa~nyumba 9
+nyumba ishirini~nyumba 20
+nyumba thelathini~nyumba 30
+nyumba hamsini~nyumba 50
+nyumba tisini~nyumba 90
+nyumba kumi na moja~nyumba 11
+nyumba kumi na tano~nyumba 15
+nyumba thelathini na moja~nyumba 31
+nyumba tisini na tisa~nyumba 99
+watu ishirini na mmoja~watu 21
+watu ishirini na wawili~watu 22
+watu ishirini na watatu~watu 23
+watu kumi na wawili~watu 12
+miti ishirini na mitatu~miti 23
+nyumba mia~nyumba 100
+nyumba mia moja~nyumba 100
+nyumba mia mbili~nyumba 200
+nyumba mia tano~nyumba 500
+nyumba elfu~nyumba 1,000
+nyumba elfu moja~nyumba 1,000
+nyumba elfu mbili~nyumba 2,000
+nyumba elfu tano~nyumba 5,000
+nyumba laki moja~nyumba 100,000
+nyumba laki mbili~nyumba 200,000
+nyumba milioni~nyumba 1,000,000
+nyumba mia mbili na hamsini~nyumba 250
+nyumba mia mbili hamsini~nyumba 250
+nyumba elfu moja na mia tano~nyumba 1,500
+nyumba elfu kumi~nyumba 10,000
+nyumba elfu ishirini na tano~nyumba 25,000
+nyumba elfu kumi na mbili na mia tano~nyumba 12,500
+nyumba laki moja na elfu ishirini~nyumba 120,000
+nyumba elfu mia moja~nyumba 100,000
+nyumba elfu kumi na mbili~nyumba 12,000
+nyumba kumi elfu na mbili~nyumba 10,002
+nyumba elfu moja mia tano~nyumba 1,500
+nyumba mia tatu kumi na saba~nyumba 317
+nyumba elfu hamsini~nyumba 50,000
+nyumba elfu kumi mia tano~nyumba 10,500
+watu elfu tatu na mia mbili na hamsini na wawili~watu 3,252
+vitabu mia moja na vitatu~vitabu 103
+miti ishirini na minane~miti 28
+nyumba elfu mbili na tano~nyumba 2,005
+nyumba elfu mia moja na hamsini~nyumba 150,000
+nyumba laki tisa na elfu tisini na tisa na mia tisa na tisini na tisa~nyumba 999,999
+nyumba milioni moja~nyumba 1,000,000
+nyumba milioni mbili~nyumba 2,000,000
+nyumba milioni moja na laki mbili~nyumba 1,200,000
+nyumba milioni kumi na mbili~nyumba 12,000,000
+shilingi elfu tano~shilingi 5,000
+watu wawili na mama~watu 2 na mama
+watu wawili na vitabu vitatu~watu 2 na vitabu 3
+dola elfu mbili~dola 2,000
+nyumba milioni mia moja na hamsini~nyumba 150,000,000
+nyumba milioni mia moja hamsini na sita~nyumba 156,000,000

@@ -20,11 +20,13 @@ from nemo_text_processing.inverse_text_normalization.bantu.graph_utils import (
     DIGIT,
     NONZERO,
     NONZERO_DIGITS,
+    TEN_OR_MORE,
     integer_domain,
     mapping,
     money_cue_word,
     run,
     token,
+    with_own_count,
     word_token,
 )
 from nemo_text_processing.inverse_text_normalization.bantu.profile import (
@@ -52,6 +54,8 @@ def build_cardinal(profile: CardinalProfile, context: NounContext) -> pynini.Fst
         high = mapping(place.forms) + (
             pynutil.delete(place.remainder_join) + lower | pynutil.insert("0" * place.power)
         )
+        if profile.optional_group_join and place.power > 1:
+            high |= mapping(with_own_count(place.forms)) + pynutil.delete(NEMO_SPACE) + (lower @ TEN_OR_MORE)
         if place.power == 1:
             high |= pynini.cross(profile.ten, "10")
             high |= pynini.cross(profile.ten, "1") + pynutil.delete(profile.teen_join) + units
@@ -125,7 +129,7 @@ class CardinalFst(GraphFst):
         # after_counted_nouns. After a money cue or a currency word the amount is money,
         # handled by MoneyFst.
         excluded = [context.noun for context in profile.contexts]
-        excluded += [currency.phrase.split()[-1] for currency in profile.currencies]
+        excluded += [currency.around_amount()[0].split()[-1] for currency in profile.currencies]
         excluded = pynini.union(*excluded, money_cue_word(profile)).optimize()
         any_noun = pynini.difference(ordinary_word, excluded).optimize()
         for scale in profile.counted_scales:

@@ -41,7 +41,8 @@ class MoneyFst(GraphFst):
     Finite state transducer for classifying money, e.g.
         koin mina epi -> tokens { money { integer_part: "20000" currency: "XTS" } }
 
-    An amount after a spoken currency phrase is always money. A counted scale may
+    An amount after a spoken currency phrase is always money. The phrase may also have
+    words after the amount (Swahili shilingi elfu tano ya kenya, 5,000 KES). A counted scale may
     also imply a currency without one (Luganda mitwalo ebiri, 20,000 UGX):
     - bare scale heads (mitwalo) are money anywhere, or only after a money cue
       when the scale's implied_anywhere is not set;
@@ -64,10 +65,11 @@ class MoneyFst(GraphFst):
 
         graphs = []
         for currency in profile.currencies:
-            graphs.append(
-                pynutil.delete(currency.phrase + NEMO_SPACE)
-                + money_token(build_amount(cardinal, currency), currency.code)
-            )
+            before, after = currency.around_amount()
+            graph = pynutil.delete(before + NEMO_SPACE) + money_token(build_amount(cardinal, currency), currency.code)
+            if after:
+                graph += pynutil.delete(NEMO_SPACE + after)
+            graphs.append(graph)
 
         self.has_implied_currency = False
         for scale in profile.counted_scales:

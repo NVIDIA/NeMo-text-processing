@@ -136,6 +136,11 @@ class InverseNormalizer(Normalizer):
             from nemo_text_processing.inverse_text_normalization.lg.verbalizers.verbalize_final import (
                 VerbalizeFinalFst,
             )
+        elif lang == 'sw':  # Swahili, on the shared Bantu kernel
+            from nemo_text_processing.inverse_text_normalization.sw.taggers.tokenize_and_classify import ClassifyFst
+            from nemo_text_processing.inverse_text_normalization.sw.verbalizers.verbalize_final import (
+                VerbalizeFinalFst,
+            )
         elif lang == 'ja':  # Japanese
             from nemo_text_processing.inverse_text_normalization.ja.taggers.tokenize_and_classify import ClassifyFst
             from nemo_text_processing.inverse_text_normalization.ja.verbalizers.verbalize_final import (
@@ -222,6 +227,7 @@ def parse_args():
             'ja',
             'ko',
             'lg',
+            'sw',
         ],
         default="en",
         type=str,

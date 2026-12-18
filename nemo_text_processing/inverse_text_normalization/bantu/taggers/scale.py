@@ -20,15 +20,22 @@ obukadde bubiri mu mitwalo ataano = 2 x 1,000,000 + 50 x 10,000.
 
 Example (Luganda): mitwalo abiri mu etaano mu nkumi ttaano = 25 x 10,000 + 5,000.
 Unit words in the count agree with the scale noun; the remainder agrees with what
-is counted. A remainder must be at least 10, so a single unit after the join always
-belongs to the count (6-9 have the same form in every class).
+is counted. A remainder must be at least 10 (or more, if the scale says so), so a single unit
+after the join always belongs to the count (6-9 have the same form in every class).
 """
 from typing import Optional, Tuple
 
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.inverse_text_normalization.bantu.graph_utils import DIGIT, NONZERO, integer_domain, mapping
+from nemo_text_processing.inverse_text_normalization.bantu.graph_utils import (
+    DIGIT,
+    NONZERO,
+    TEN_OR_MORE,
+    integer_domain,
+    mapping,
+    with_own_count,
+)
 from nemo_text_processing.inverse_text_normalization.bantu.profile import (
     CardinalProfile,
     CountedScale,
@@ -72,6 +79,10 @@ def build_count(profile: CardinalProfile, scale: CountedScale) -> Tuple[pynini.F
     below_hundred = two_digits | pynutil.insert("0") + units
     hundreds = mapping(scale.count_hundreds)
     count = two_digits | hundreds + pynutil.delete(join) + below_hundred
+    if profile.optional_group_join and scale.smallest_remainder_power > 1:
+        # milioni mia moja hamsini = 150 million. Not for elfu, where a remainder may be below 100:
+        # elfu mia tisa sabini could also be 900,070.
+        count |= hundreds + pynutil.delete(NEMO_SPACE) + (two_digits @ TEN_OR_MORE)
     return count.optimize(), (hundreds + pynutil.insert("00")).optimize()
 
 
@@ -123,10 +134,23 @@ def build_scale_amount(
     for smaller in profile.counted_scales:
         if smaller.power < scale.power:
             remainder |= build_scale_amount(profile, smaller, "all", context)
-    amount = head + (pynutil.insert("0" * width) | pynutil.delete(join) + (remainder @ padded(2)))
+    smallest = scale.smallest_remainder_power + 1  # digits
+    amount = head + (pynutil.insert("0" * width) | pynutil.delete(join) + (remainder @ padded(smallest)))
+    if profile.optional_group_join:
+        # elfu kumi mia tano = 10,500, also without the join word.
+        counted = plural + count
+        counted_ones = with_own_count(tuple((one, "01") for one in ones))
+        if counted_ones:
+            counted |= mapping(counted_ones)
+        amount |= counted + pynutil.delete(NEMO_SPACE) + (remainder @ padded(smallest))
     # After round hundreds, tens/units words continue the count:
     # obukadde lwenda mu kyenda mu mwenda = 999 million, never 900 million + 99.
-    amount |= plural + round_hundreds + (pynutil.insert("0" * width) | pynutil.delete(join) + (remainder @ padded(3)))
+    after_hundreds = pynini.union(join, NEMO_SPACE) if profile.optional_group_join else join
+    amount |= (
+        plural
+        + round_hundreds
+        + (pynutil.insert("0" * width) | pynutil.delete(after_hundreds) + (remainder @ padded(max(smallest, 3))))
+    )
     canonical = pynutil.delete(pynini.closure("0")) + NONZERO + pynini.closure(DIGIT)
     return (amount @ canonical @ integer_domain(profile.max_value)).optimize()
 
