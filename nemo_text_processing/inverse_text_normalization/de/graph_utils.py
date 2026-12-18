@@ -34,6 +34,19 @@ NEMO_LOWER = pynini.union(*string.ascii_lowercase).optimize()
 NEMO_UPPER = pynini.union(*string.ascii_uppercase).optimize()
 NEMO_ALPHA = pynini.union(NEMO_LOWER, NEMO_UPPER).optimize()
 NEMO_ALNUM = pynini.union(NEMO_DIGIT, NEMO_ALPHA).optimize()
+
+_ALPHA_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"
+_ALPHA_LOWER = "abcdefghijklmnopqrstuvwxyzäöü"
+
+TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(_ALPHA_UPPER, _ALPHA_LOWER)])
+TO_UPPER = pynini.invert(TO_LOWER)
+
+# "ß" has no uppercase counterpart, so it is left out of the case-mapping pair
+DE_LOWER = pynini.union(*_ALPHA_LOWER, "ß").optimize()
+DE_UPPER = pynini.union(*_ALPHA_UPPER).optimize()
+DE_ALPHA = pynini.union(DE_LOWER, DE_UPPER).optimize()
+DE_ALNUM = pynini.union(NEMO_DIGIT, DE_ALPHA).optimize()
+
 NEMO_HEX = pynini.union(*string.hexdigits).optimize()
 NEMO_NON_BREAKING_SPACE = "\u00a0"
 NEMO_SPACE = " "
@@ -119,8 +132,6 @@ graph_plural = plurals._priority_union(
 
 SINGULAR_TO_PLURAL = graph_plural
 PLURAL_TO_SINGULAR = pynini.invert(graph_plural)
-TO_LOWER = pynini.union(*[pynini.cross(x, y) for x, y in zip(string.ascii_uppercase, string.ascii_lowercase)])
-TO_UPPER = pynini.invert(TO_LOWER)
 MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
 INPUT_CASED = "cased"
