@@ -32,6 +32,6 @@ eine milliardste~1000000000.
 zum ersten Mal~zum ersten Mal
 die zehnte klasse~die 10. klasse
 zum zwanzigsten geburtstag~zum 20. geburtstag
-der dreißigste januar~der 30. januar
-den zwölften mai~den 12. mai
+der dreißigste januar~der 30. Januar
+den zwölften mai~den 12. Mai
 im neunundvierzigsten stock~im 49. stock
