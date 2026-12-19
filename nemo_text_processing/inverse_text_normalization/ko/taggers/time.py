@@ -85,8 +85,8 @@ class TimeFst(GraphFst):
         ampm_words = pynini.union("오전", "오후", "새벽", "아침")
         ampm_tag = pynutil.insert('suffix: "') + ampm_words + pynutil.insert('"')
 
-        # 전 = before, 후 = after
-        suffix_words = pynini.accep("전") | pynini.accep("후")
+        # 전 = before, 후 = after, 경 = around
+        suffix_words = pynini.union("전", "후", "경")
         suffix_tag = pynutil.insert("suffix: \"") + suffix_words + pynutil.insert("\"")
 
         time_graph = (
