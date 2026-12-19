@@ -13,7 +13,7 @@ Add a one line overview of what this PR aims to accomplish.
 - [ ] Have you added ``__init__.py`` for every folder and subfolder, including `data` folder which has .TSV files?
 - [ ] Have you followed codeQL results and removed unused variables and imports (report is at the bottom of the PR in github review box) ?
 - [ ] Have you added the correct license header `Copyright (c) 2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.` to all newly added Python files?
-- [ ] If you copied [nemo_text_processing/text_normalization/en/graph_utils.py](nemo_text_processing/text_normalization/en/graph_utils.py) your header's second line should be `Copyright 2015 and onwards Google, Inc.`. See an example [here](https://github.com/NVIDIA/NeMo-text-processing/blob/main/nemo_text_processing/text_normalization/en/graph_utils.py#L2).
+- [ ] If you copied [nemo_text_processing/text_normalization/base/graph_utils.py](nemo_text_processing/text_normalization/base/graph_utils.py) your header's second line should be `Copyright 2015 and onwards Google, Inc.`. See an example [here](https://github.com/NVIDIA/NeMo-text-processing/blob/main/nemo_text_processing/text_normalization/base/graph_utils.py#L2).
 - [ ] Remove import guards (`try import: ... except: ...`) if not already done.
 - [ ] If you added a new language or a new feature please update the [NeMo documentation](https://github.com/NVIDIA/NeMo/blob/main/docs/source/nlp/text_normalization/wfst/wfst_text_normalization.rst) (lives in different repo).
 - [ ] Have you added your language support to [tools/text_processing_deployment/pynini_export.py](tools/text_processing_deployment/pynini_export.py).

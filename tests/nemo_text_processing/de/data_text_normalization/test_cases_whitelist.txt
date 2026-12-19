@@ -1,6 +1,6 @@
-doktor dao~Dr. dao
-miss smith~Ms. smith
-misses smith~Mrs. smith
-mister dao~Mr. dao
-ich mag essen zum beispiel eis~ich mag essen z.B. eis
-Chanel nummer fünf~Chanel Nr. 5
+Dr. dao~doktor dao
+Ms. smith~miss smith
+Mrs. smith~misses smith
+Mr. dao~mister dao
+ich mag essen z.B. eis~ich mag essen zum beispiel eis
+Chanel Nr. 5~Chanel nummer fünf

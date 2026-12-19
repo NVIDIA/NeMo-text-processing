@@ -85,7 +85,7 @@ test and style tooling. Run things through it with `uv run`:
 
 ```
 uv run pytest --cpu
-uv run python nemo_text_processing/text_normalization/normalize.py --text="1"
+uv run normalize --lang=en 1
 ```
 
 **_NOTE:_** uv is a convenience, not a requirement — the project is a standard
@@ -104,6 +104,21 @@ uv build
 ```
 
 writes a wheel and an sdist to `dist/`. `python -m build` does the same.
+
+
+### Faster runs with tcmalloc
+
+Building and optimizing the grammars in-process fragments glibc's heap, and every composition afterwards pays for it.
+Running under tcmalloc instead is 1.9-2.4x faster on en, on every normalization path, with no change to the output.
+The allocator has to be in place before Python starts, so preload it:
+
+```
+conda install -c conda-forge gperftools     # or: apt install libgoogle-perftools4
+LD_PRELOAD=$CONDA_PREFIX/lib/libtcmalloc.so python -m nemo_text_processing.text_normalization.cli It cost \$20
+```
+
+With apt the library is `/usr/lib/x86_64-linux-gnu/libtcmalloc.so.4`. The same `LD_PRELOAD` works for any script that
+imports `Normalizer`.
 
 
 Contributing

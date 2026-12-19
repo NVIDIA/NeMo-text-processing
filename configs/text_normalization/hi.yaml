@@ -1,0 +1,287 @@
+lang: hi
+input_case: cased
+deterministic: true
+
+text: null
+
+input_file: null
+output_file: null
+manifest_text_field: text
+output_field: normalized
+
+cache_dir: cache/hi
+overwrite_cache: false
+tagger_far: tn_${deterministic}_${input_case}_tokenize.far
+verbalizer_far: tn_${deterministic}_verbalizer.far
+compress:
+  tokenize: true
+  prune: 0
+fuse: true
+spanner: true
+
+punct_pre_process: false
+punct_post_process: false
+max_number_of_permutations_per_split: 729
+
+n_jobs: -2
+batch_size: 200
+verbose: false
+n_tagged: 30
+manifest_asr_pred_field: pred_text
+cer_threshold: -1
+
+normalizer:
+  taggers:
+    punctuation:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.PunctuationFst
+      weight: 2.1
+      args:
+        deterministic: ${deterministic}
+    cardinal:
+      layout: [[integer], [negative, integer]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.CardinalFst
+      weight: 1.1
+      args:
+        deterministic: ${deterministic}
+    date:
+      layout:
+        - [day, month]
+        - [day, month, year]
+        - [day, month, year, era]
+        - [era]
+        - [era, preserve_order]
+        - [month, year]
+        - [month, year, era]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.DateFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    decimal:
+      layout:
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.DecimalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    electronic:
+      layout: [[domain], [fragment_id], [path], [protocol, domain], [username, domain]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.ElectronicFst
+      weight: 1.1
+      args:
+        deterministic: ${deterministic}
+    fraction:
+      layout:
+        - [integer_part, numerator, denominator]
+        - [morphosyntactic_features]
+        - [negative, integer_part, numerator, denominator]
+        - [negative, numerator, denominator]
+        - [numerator, denominator]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.FractionFst
+      weight: 1.05
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    measure:
+      layout: [[cardinal, units], [decimal, units], [units, cardinal, preserve_order]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.MeasureFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        ordinal: ordinal
+        serial: serial
+        input_case: ${input_case}
+        deterministic: ${deterministic}
+    money:
+      layout:
+        - [currency_maj, integer_part]
+        - [currency_maj, integer_part, fractional_part]
+        - [currency_maj, integer_part, fractional_part, currency_min]
+        - [negative, currency_maj, integer_part]
+        - [negative, currency_maj, integer_part, fractional_part]
+        - [negative, currency_maj, integer_part, fractional_part, currency_min]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.MoneyFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    ordinal:
+      layout: [[integer]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.OrdinalFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    roman:
+      layout:
+        - [preserve_order, integer, default_ordinal]
+        - [preserve_order, integer, default_ordinal, key_cardinal]
+        - [preserve_order, integer, key_cardinal]
+        - [preserve_order, key_cardinal, integer]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.RomanFst
+      weight: 1.1
+      args:
+        deterministic: ${deterministic}
+    serial:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.SerialFst
+      weight: 1.11
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    telephone:
+      layout:
+        - [country_code, number_part]
+        - [country_code, number_part, extension]
+        - [number_part]
+        - [number_part, extension]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.TelephoneFst
+      weight: 1.1
+      args:
+        deterministic: ${deterministic}
+    time:
+      layout: [[hours], [hours, minutes], [hours, minutes, seconds], [morphosyntactic_features]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.TimeFst
+      weight: 1.1
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    whitelist:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.WhiteListFst
+      weight: 1.01
+      args:
+        input_case: ${input_case}
+        input_file: null
+        deterministic: ${deterministic}
+    word:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.WordFst
+      weight: 100
+      args:
+        punctuation: punctuation
+        deterministic: ${deterministic}
+  verbalizers:
+    cardinal:
+      layout: [[integer], [negative, integer]]
+      graph: nemo_text_processing.text_normalization.base.verbalizers.CardinalFst
+      args:
+        minus: minus
+        minus_alternatives: [negative, dash]
+        deterministic: ${deterministic}
+    date:
+      layout:
+        - [day, month]
+        - [day, month, year]
+        - [era]
+        - [era, preserve_order]
+        - [month, day]
+        - [month, day, year]
+        - [month, year]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.DateFst
+      args:
+        deterministic: ${deterministic}
+    decimal:
+      layout:
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
+      graph: nemo_text_processing.text_normalization.base.verbalizers.DecimalFst
+      args:
+        minus: " ऋणात्मक"
+        point: दशमलव
+        deterministic: ${deterministic}
+    electronic:
+      layout:
+        - [domain]
+        - [domain, protocol]
+        - [domain, username]
+        - [fragment_id]
+        - [path]
+        - [protocol, domain]
+        - [username, domain]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.ElectronicFst
+      args:
+        deterministic: ${deterministic}
+    fraction:
+      layout:
+        - [integer_part, numerator, denominator]
+        - [morphosyntactic_features]
+        - [negative, integer_part, numerator, denominator]
+        - [negative, numerator, denominator]
+        - [numerator, denominator]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.FractionFst
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    measure:
+      layout: [[cardinal, units], [decimal, units], [units, cardinal], [units, cardinal, preserve_order]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.MeasureFst
+      args:
+        cardinal: cardinal
+        decimal: decimal
+        deterministic: ${deterministic}
+    money:
+      layout:
+        - [currency_maj, integer_part, fractional_part]
+        - [currency_maj, integer_part, fractional_part, currency_min]
+        - [integer_part, currency_maj]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.MoneyFst
+      args:
+        deterministic: ${deterministic}
+    ordinal:
+      layout: [[integer]]
+      graph: nemo_text_processing.text_normalization.base.verbalizers.OrdinalFst
+      args:
+        deterministic: ${deterministic}
+    roman:
+      layout:
+        - [integer, default_ordinal, key_cardinal, preserve_order]
+        - [integer, default_ordinal, preserve_order]
+        - [integer, key_cardinal, preserve_order]
+        - [key_cardinal, integer, preserve_order]
+        - [preserve_order, integer, default_ordinal]
+        - [preserve_order, integer, default_ordinal, key_cardinal]
+        - [preserve_order, integer, key_cardinal]
+        - [preserve_order, key_cardinal, integer]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.RomanFst
+      args:
+        deterministic: ${deterministic}
+    telephone:
+      layout:
+        - [country_code, number_part]
+        - [country_code, number_part, extension]
+        - [number_part]
+        - [number_part, extension]
+      graph: nemo_text_processing.text_normalization.base.verbalizers.TelephoneFst
+      args:
+        deterministic: ${deterministic}
+    time:
+      layout: [[hours], [hours, minutes], [hours, minutes, seconds], [morphosyntactic_features]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.TimeFst
+      args:
+        cardinal: cardinal
+        deterministic: ${deterministic}
+    whitelist:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
+      args:
+        deterministic: ${deterministic}
+    word:
+      layout: [[name]]
+      graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.WordFst
+      args:
+        deterministic: ${deterministic}
+final:
+  graph: nemo_text_processing.text_normalization.lang.hi.normalizer.verbalizers.PostProcessingFst
