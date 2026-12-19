@@ -15,9 +15,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, TokenFst
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Finite state transducer for classifying word.
         e.g. sleep -> tokens { name: "sleep" }
@@ -27,6 +28,8 @@ class WordFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="word", deterministic=deterministic, weight=weight)

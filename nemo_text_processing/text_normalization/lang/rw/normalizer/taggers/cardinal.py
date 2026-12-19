@@ -28,9 +28,13 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.rw.graph_utils import NEMO_CONSONANTS, NEMO_VOWELS
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
+
+    layout = [["integer"]]
+
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)
         vowels_or_space = NEMO_VOWELS | " "

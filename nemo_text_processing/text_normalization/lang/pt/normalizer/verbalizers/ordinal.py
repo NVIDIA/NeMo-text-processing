@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for verbalizing Portuguese ordinals, e.g.
         ordinal { integer: "primeiro" morphosyntactic_features: "gender_masc" } -> primeiro
@@ -36,6 +37,8 @@ class OrdinalFst(TokenFst):
             for False multiple options (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

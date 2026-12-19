@@ -17,6 +17,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
 def get_counter(ordinal):
@@ -42,7 +43,7 @@ def get_counter(ordinal):
     )
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         Expressing integers in ordinal way for 1-39 and cardinal for 40+ due to Korean grammar.
@@ -50,6 +51,8 @@ class OrdinalFst(TokenFst):
         e.g. 사십오번째 -> ordinal but the integer part is written in cardinal(due to korean grammar)
         { integer: "45", 45번쨰}
     """
+
+    layout = [["integer"], ["integer", "counter"], ["integer", "counter", "suffix"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

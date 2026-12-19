@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     '''
     tokens { name: "一" } -> 一
     '''

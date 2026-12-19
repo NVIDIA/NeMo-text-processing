@@ -16,14 +16,17 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying a generic 3-4-4 telephone number.
         e.g. 공일공에 일이삼사에 오육칠팔 -> telephone { number: "010-1234-5678" }
 
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

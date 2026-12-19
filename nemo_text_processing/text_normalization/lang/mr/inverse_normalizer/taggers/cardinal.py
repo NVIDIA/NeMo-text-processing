@@ -24,13 +24,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.mr.graph_utils import MINUS
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. तेहतीस -> cardinal { integer: "३३" }
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

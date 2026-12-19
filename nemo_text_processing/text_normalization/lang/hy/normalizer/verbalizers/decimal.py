@@ -23,14 +23,24 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal, e.g.
         decimal { integer_part: "հինգ" quantity: "միլիոն" } -> 5 միլիոն
 
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["integer_part", "quantity"],
+        ["integer_part", "quantity", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

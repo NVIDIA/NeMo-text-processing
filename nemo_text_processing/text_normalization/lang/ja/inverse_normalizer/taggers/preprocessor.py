@@ -30,6 +30,8 @@ class PreProcessorFst(TokenFst):
     ；   -> ;
     '''
 
+    fields = set()
+
     def __init__(
         self,
         remove_interjections: bool = True,

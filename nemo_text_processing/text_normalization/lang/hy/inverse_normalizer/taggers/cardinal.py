@@ -22,13 +22,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. իննսունյոթ -> cardinal { integer: "97" } }
     """
+
+    layout = [["integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

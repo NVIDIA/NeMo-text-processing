@@ -18,6 +18,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base import Time
 
 QUARTERS = {15: "kvart över", 30: "halv", 45: "kvart i"}
 
@@ -51,7 +52,7 @@ def get_all_to_or_from_fst(cardinal: TokenFst):
     return output
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. klockan åtta e s t -> time { hours: "kl. 8" zone: "e s t" }
@@ -64,6 +65,20 @@ class TimeFst(TokenFst):
         tn_cardinal_tagger: TN cardinal verbalizer
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "seconds", "suffix", "zone"],
+        ["hours", "minutes", "seconds", "zone"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "minutes", "suffix", "zone"],
+        ["hours", "minutes", "zone"],
+        ["hours", "suffix"],
+        ["hours", "suffix", "zone"],
+        ["hours", "zone"],
+        ["minutes", "hours"],
+    ]
 
     def __init__(self, tn_cardinal_tagger: TokenFst, weight: float = 0):
         super().__init__(name="time", weight=weight)

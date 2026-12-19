@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, get_abs_path
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal in Hebrew
         e.g. ראשון -> ordinal { integer: "1" }

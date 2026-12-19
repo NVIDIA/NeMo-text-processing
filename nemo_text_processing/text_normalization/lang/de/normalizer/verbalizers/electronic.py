@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. electronic { username: "abc" domain: "hotmail.com" } -> "a b c at hotmail punkt com"
@@ -40,6 +41,29 @@ class ElectronicFst(TokenFst):
         for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["domain"],
+        ["domain", "field_order"],
+        ["domain", "field_order", "preserve_order"],
+        ["domain", "preserve_order"],
+        ["domain", "preserve_order", "field_order"],
+        ["protocol", "domain"],
+        ["protocol", "domain", "field_order"],
+        ["protocol", "domain", "field_order", "preserve_order"],
+        ["protocol", "domain", "preserve_order"],
+        ["protocol", "domain", "preserve_order", "field_order"],
+        ["username"],
+        ["username", "domain"],
+        ["username", "domain", "field_order"],
+        ["username", "domain", "field_order", "preserve_order"],
+        ["username", "domain", "preserve_order"],
+        ["username", "domain", "preserve_order", "field_order"],
+        ["username", "field_order"],
+        ["username", "field_order", "preserve_order"],
+        ["username", "preserve_order"],
+        ["username", "preserve_order", "field_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

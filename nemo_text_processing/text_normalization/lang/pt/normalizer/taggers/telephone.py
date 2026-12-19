@@ -22,15 +22,23 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying pt-BR telephone and IP formats, e.g.
         (11) 99999-8888 -> telephone { number_part: "um um nove nove nove nove nove oito oito oito oito" }
         +55 11 3333-4444 -> telephone { country_code: "mais cinco cinco" number_part: "um um três três três três quatro quatro quatro quatro" }
         192.168.1.1 -> telephone { number_part: "um nove dois ponto um seis oito ponto um ponto um" }
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["number_part"],
+        ["number_part", "extension"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

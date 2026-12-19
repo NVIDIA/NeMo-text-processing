@@ -23,6 +23,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ones
+from nemo_text_processing.text_normalization.base import Telephone
 
 graph_digit = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/digit.tsv")
@@ -38,7 +39,7 @@ graph_twenties = pynini.string_file(
 )
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
         123-123-5678 -> { number_part: "uno dos tres uno dos tres cinco seis siete ocho" }.
@@ -55,6 +56,13 @@ class TelephoneFst(TokenFst):
                         for False multiple transduction are generated (used for audio-based normalization)
                 weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["number_part"],
+        ["number_part", "extension"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

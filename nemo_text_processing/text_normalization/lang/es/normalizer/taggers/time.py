@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 time_zones = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/time/time_zone.tsv")
@@ -31,7 +32,7 @@ suffix = pynini.string_file(
 )
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time, e.g.
         "02:15 est" -> time { hours: "dos" minutes: "quince" zone: "e s t"}
@@ -45,6 +46,25 @@ class TimeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours", "minutes", "preserve_order"],
+        ["hours", "minutes", "seconds", "preserve_order"],
+        ["hours", "minutes", "seconds", "suffix", "preserve_order"],
+        ["hours", "minutes", "seconds", "suffix", "zone", "preserve_order"],
+        ["hours", "minutes", "seconds", "zone", "preserve_order"],
+        ["hours", "minutes", "suffix", "preserve_order"],
+        ["hours", "minutes", "suffix", "zone", "preserve_order"],
+        ["hours", "minutes", "zone", "preserve_order"],
+        ["hours", "preserve_order"],
+        ["hours", "seconds", "preserve_order"],
+        ["hours", "seconds", "suffix", "preserve_order"],
+        ["hours", "seconds", "suffix", "zone", "preserve_order"],
+        ["hours", "seconds", "zone", "preserve_order"],
+        ["hours", "suffix", "preserve_order"],
+        ["hours", "suffix", "zone", "preserve_order"],
+        ["hours", "zone", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

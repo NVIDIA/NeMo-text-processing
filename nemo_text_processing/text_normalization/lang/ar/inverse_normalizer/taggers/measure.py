@@ -17,9 +17,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, delete_extra_space
 from nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.measure import unit_singular
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure. Allows for plural form for unit.
         e.g. "عشرون  في المائة" -> measure { cardinal { integer: "20" } units: "%" }
@@ -32,6 +33,8 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"]]
 
     def __init__(
         self,

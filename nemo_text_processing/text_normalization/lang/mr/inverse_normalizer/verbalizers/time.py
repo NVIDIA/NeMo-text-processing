@@ -22,15 +22,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing time, e.g.
         e.g. time { hours: "४" minutes: "३०" } -> ०४:३०
         e.g. time { hours: "११" minutes: "३०" } -> ११:३०
         e.g. time { hours: "८" minutes: "१५" } -> ०८:१५
     """
+
+    layout = [["hours", "minutes"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

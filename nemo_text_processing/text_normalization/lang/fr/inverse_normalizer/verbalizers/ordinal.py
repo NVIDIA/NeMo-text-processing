@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for verbalizing ordinal, e.g.
         ordinal { integer: "13" morphosyntactic_features: "e" } -> 13ᵉ
@@ -35,6 +36,8 @@ class OrdinalFst(TokenFst):
 
         ordinal { integer: "13" morphosyntactic_features: "e/siècle" } -> XIIIᵉ
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

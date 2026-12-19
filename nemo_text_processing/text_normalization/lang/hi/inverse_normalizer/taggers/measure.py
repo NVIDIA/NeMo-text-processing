@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure
         e.g. ऋण बारह किलोग्राम -> measure { decimal { negative: "true"  integer_part: "१२"  fractional_part: "५०"} units: "kg" }

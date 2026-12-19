@@ -31,6 +31,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import MINUS
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(
@@ -79,7 +80,7 @@ def get_quantity(
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         e.g. minus twelve point five o o six billion -> decimal { negative: "true" integer_part: "12"  fractional_part: "5006" quantity: "billion" }
@@ -89,6 +90,19 @@ class DecimalFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "quantity"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["negative", "fractional_part"],
+        ["negative", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

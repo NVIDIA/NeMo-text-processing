@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying Korean money.
 
@@ -42,6 +43,13 @@ class MoneyFst(TokenFst):
             if False, allow multiple transductions.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "minor_part"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "minor_part", "currency_maj"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

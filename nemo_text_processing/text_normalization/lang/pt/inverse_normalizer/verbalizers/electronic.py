@@ -21,14 +21,17 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. tokens { electronic { username: "cdf1" domain: "abc.edu" } } -> cdf1@abc.edu
         e.g. tokens { electronic { protocol: "www.abc.edu" } } -> www.abc.edu
     """
+
+    layout = [["protocol"], ["username", "domain"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

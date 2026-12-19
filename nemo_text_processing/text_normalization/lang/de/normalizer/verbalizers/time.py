@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.cardinal import CardinalFst as CardinalTagger
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing electronic, e.g.
         time { hours: "2" minutes: "15"} -> "zwei uhr fünfzehn"
@@ -44,6 +45,49 @@ class TimeFst(TokenFst):
         for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "field_order"],
+        ["hours", "field_order", "preserve_order"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "field_order"],
+        ["hours", "minutes", "field_order", "preserve_order"],
+        ["hours", "minutes", "preserve_order"],
+        ["hours", "minutes", "preserve_order", "field_order"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "field_order"],
+        ["hours", "minutes", "seconds", "field_order", "preserve_order"],
+        ["hours", "minutes", "seconds", "preserve_order"],
+        ["hours", "minutes", "seconds", "preserve_order", "field_order"],
+        ["hours", "minutes", "seconds", "zone"],
+        ["hours", "minutes", "seconds", "zone", "field_order"],
+        ["hours", "minutes", "seconds", "zone", "field_order", "preserve_order"],
+        ["hours", "minutes", "seconds", "zone", "preserve_order"],
+        ["hours", "minutes", "seconds", "zone", "preserve_order", "field_order"],
+        ["hours", "minutes", "zone"],
+        ["hours", "minutes", "zone", "field_order"],
+        ["hours", "minutes", "zone", "field_order", "preserve_order"],
+        ["hours", "minutes", "zone", "preserve_order"],
+        ["hours", "minutes", "zone", "preserve_order", "field_order"],
+        ["hours", "preserve_order"],
+        ["hours", "preserve_order", "field_order"],
+        ["hours", "zone"],
+        ["hours", "zone", "field_order"],
+        ["hours", "zone", "field_order", "preserve_order"],
+        ["hours", "zone", "preserve_order"],
+        ["hours", "zone", "preserve_order", "field_order"],
+        ["minutes", "hours"],
+        ["minutes", "hours", "field_order"],
+        ["minutes", "hours", "field_order", "preserve_order"],
+        ["minutes", "hours", "preserve_order"],
+        ["minutes", "hours", "preserve_order", "field_order"],
+        ["minutes", "hours", "zone"],
+        ["minutes", "hours", "zone", "field_order"],
+        ["minutes", "hours", "zone", "field_order", "preserve_order"],
+        ["minutes", "hours", "zone", "preserve_order"],
+        ["minutes", "hours", "zone", "preserve_order", "field_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

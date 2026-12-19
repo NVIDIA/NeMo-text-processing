@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals. Numbers below ten are not converted.
     Allows both compound numeral strings or separated by whitespace.
@@ -30,6 +31,8 @@ class CardinalFst(TokenFst):
         tn_cardinal_tagger: TN cardinal tagger
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, tn_cardinal_tagger: TokenFst, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

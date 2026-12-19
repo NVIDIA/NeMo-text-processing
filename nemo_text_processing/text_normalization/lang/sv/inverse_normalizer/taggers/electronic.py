@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic: email addresses, etc.
         e.g. c d f ett at a b c punkt e d u -> tokens { name: "cdf1.abc.edu" }
@@ -28,6 +29,8 @@ class ElectronicFst(TokenFst):
         tn_electronic_verbalizer: TN eletronic verbalizer
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, tn_electronic_tagger: TokenFst, tn_electronic_verbalizer: TokenFst, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

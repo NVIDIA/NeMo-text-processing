@@ -28,6 +28,7 @@ from nemo_text_processing.text_normalization.lang.es.graph_utils import (
     decimal_separator,
     strip_cardinal_apocope,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/quantities.tsv")
@@ -70,7 +71,7 @@ def get_quantity(decimal_graph: "pynini.FstLike", cardinal_graph: "pynini.FstLik
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal, e.g.
         -11,4006 billones -> decimal { negative: "true" integer_part: "once"  fractional_part: "cuatro cero cero seis" quantity: "billones" preserve_order: true }
@@ -81,6 +82,15 @@ class DecimalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["integer_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "quantity", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

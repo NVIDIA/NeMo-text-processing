@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         e.g. hundraandra -> tokens { name: "102." }
@@ -27,6 +28,8 @@ class OrdinalFst(TokenFst):
         tn_ordinal: TN ordinal tagger
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, tn_ordinal: TokenFst, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 # ===== whitespace & token helpers =====
 sp = pynini.closure(delete_space)  # absorb 0+ spaces
@@ -70,7 +71,7 @@ def drop_key_exact(key: str, val: str):
     return (sp + pynutil.delete(f'{key}: "{val}"')).optimize()
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Verbalize Korean money.
 
@@ -83,6 +84,13 @@ class MoneyFst(TokenFst):
       integer_part: "삼십억" currency_maj: "원"     -> "삼십억원"
       integer_part: "이백" currency_maj: "달러"     -> "이백 달러"
     """
+
+    layout = [
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "minor_part"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "minor_part"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

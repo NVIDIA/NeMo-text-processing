@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying Portuguese (Brazilian) dates, e.g.
         15/03/2024 -> date { day: "quinze" month: "março" year: "dois mil e vinte e quatro" preserve_order: true }
@@ -34,6 +35,8 @@ class DateFst(TokenFst):
         2024-03-15 -> date { day: "quinze" month: "março" year: "dois mil e vinte e quatro" preserve_order: true }
         03/15/2024 -> date { day: "quinze" month: "março" year: "dois mil e vinte e quatro" preserve_order: true }
     """
+
+    layout = [["day", "month", "year"], ["day", "month", "year", "preserve_order"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
         um dois um dois três quatro cinco seis sete oito nove -> { number_part: "(12) 12345-6789" }.
@@ -30,6 +31,8 @@ class TelephoneFst(TokenFst):
         eg. "trinta e quatro oitenta e dois" = "3482",
             "meia sete vinte" = "6720".
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

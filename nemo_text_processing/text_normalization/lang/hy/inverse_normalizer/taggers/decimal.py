@@ -27,6 +27,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(
@@ -66,7 +67,7 @@ def get_quantity(
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         e.g. հիսուն ու կես տրիլիոն -> decimal { integer_part: "50"  fractional_part: "5" quantity: "տրիլիոն" }
@@ -77,6 +78,14 @@ class DecimalFst(TokenFst):
         TODO add cased input support
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "quantity"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

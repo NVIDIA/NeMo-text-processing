@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import decimal_separator
+from nemo_text_processing.text_normalization.base import Money
 
 maj_singular_labels = load_labels(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/money/currency_major.tsv")
@@ -44,7 +45,7 @@ masc_plural = pynini.string_file(
 )
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money, e.g.
         "€1" -> money { currency_maj: "euro" integer_part: "un"}
@@ -63,6 +64,19 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "fractional_part"],
+        ["currency_maj", "integer_part", "fractional_part", "quantity"],
+        ["currency_maj", "integer_part", "quantity"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+    ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

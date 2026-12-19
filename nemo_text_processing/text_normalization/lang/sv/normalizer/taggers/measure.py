@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_ALPHA, SV_TO_LOWER
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure, suppletive aware, e.g.
         -12kg -> measure { negative: "true" cardinal { integer: "tolv" } units: "kilogram" }
@@ -44,6 +45,15 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal", "preserve_order"],
+    ]
 
     def __init__(
         self,

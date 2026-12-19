@@ -30,9 +30,10 @@ from nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.cardinal
     filter_punctuation,
     make_million,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
                 "21:a" -> ordinal { integer: "tjugoförsta" }
@@ -42,6 +43,8 @@ class OrdinalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

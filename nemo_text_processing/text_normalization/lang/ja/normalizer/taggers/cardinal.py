@@ -23,13 +23,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. 23 -> cardinal { integer: "二十三" }
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

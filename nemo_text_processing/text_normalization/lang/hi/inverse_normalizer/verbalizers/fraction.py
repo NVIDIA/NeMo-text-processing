@@ -23,13 +23,21 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for verbalizing fractions
         e.g. fraction { numerator: "८" denominator: "३" } -> "८/३"
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "numerator", "denominator"],
+        ["numerator", "denominator"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="fraction", weight=weight)

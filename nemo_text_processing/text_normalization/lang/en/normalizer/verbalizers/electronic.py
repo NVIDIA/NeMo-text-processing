@@ -32,9 +32,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. tokens { electronic { username: "cdf1" domain: "abc.edu" } } -> c d f one at a b c dot e d u
@@ -44,6 +45,8 @@ class ElectronicFst(TokenFst):
         for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["domain"], ["protocol", "domain"], ["protocol", "username", "domain"], ["username", "domain"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

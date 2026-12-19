@@ -17,9 +17,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. electronic { username: "эй би собака эн ди точка ру" } -> "эй би собака эн ди точка ру"
@@ -29,6 +30,8 @@ class ElectronicFst(TokenFst):
         for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["username"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

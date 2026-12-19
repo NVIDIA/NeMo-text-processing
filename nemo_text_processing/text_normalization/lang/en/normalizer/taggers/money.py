@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import SINGULAR_TO_PLURAL
+from nemo_text_processing.text_normalization.base import Money
 
 min_singular = pynini.string_file(
     get_abs_path(
@@ -43,7 +44,7 @@ per_units = pynini.string_file(
 )
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money, suppletive aware, e.g.
         $12.05 -> money { integer_part: "twelve" currency_maj: "dollars" fractional_part: "five" currency_min: "cents" preserve_order: true }
@@ -62,6 +63,25 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency_maj", "fractional_part"],
+        ["currency_maj", "fractional_part", "morphosyntactic_features"],
+        ["currency_maj", "fractional_part", "quantity"],
+        ["currency_maj", "fractional_part", "quantity", "morphosyntactic_features"],
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "fractional_part"],
+        ["currency_maj", "integer_part", "fractional_part", "morphosyntactic_features"],
+        ["currency_maj", "integer_part", "fractional_part", "quantity"],
+        ["currency_maj", "integer_part", "fractional_part", "quantity", "morphosyntactic_features"],
+        ["currency_maj", "integer_part", "morphosyntactic_features"],
+        ["currency_maj", "integer_part", "quantity"],
+        ["currency_maj", "integer_part", "quantity", "morphosyntactic_features"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+    ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

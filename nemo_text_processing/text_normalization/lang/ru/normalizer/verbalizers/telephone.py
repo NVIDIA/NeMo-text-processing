@@ -17,9 +17,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing telephone, e.g.
         telephone { number_part: "восемь девятьсот тринадцать девятьсот восемьдесят три пятьдесят шесть ноль один" } -> "восемь девятьсот тринадцать девятьсот восемьдесят три пятьдесят шесть ноль один"
@@ -29,6 +30,8 @@ class TelephoneFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

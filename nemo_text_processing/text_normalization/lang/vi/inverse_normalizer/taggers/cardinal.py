@@ -24,15 +24,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. trừ hai mươi ba -> cardinal { integer: "23" negative: "-" } }
         e.g. hai nghìn lẻ chín -> cardinal { integer: "2009"} }
     Numbers below ten are not converted.
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

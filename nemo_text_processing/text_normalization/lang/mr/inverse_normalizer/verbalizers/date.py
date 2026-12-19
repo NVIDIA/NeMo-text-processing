@@ -23,15 +23,37 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         e.g. date { month: "जानेवारी" year: "२०००" preserve_order: true } -> जानेवारी २०००
         e.g. date { day: "१५" month: "फेब्रुवारी" year: "२०२३" } -> १५ फेब्रुवारी २०२३
         e.g. date { text: "इ.स.पू." year: "१९८५" preserve_order: true } -> इ.स.पू. १९८५
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "preserve_order"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "year"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "preserve_order"],
+        ["text"],
+        ["text", "preserve_order"],
+        ["text", "year"],
+        ["text", "year", "preserve_order"],
+        ["year"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="date", weight=weight)

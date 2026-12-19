@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space, load_labels
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time, e.g.
         1時30分 -> time { hours: "一" minutes: "三十" }
@@ -31,6 +32,21 @@ class TimeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["minutes"],
+        ["minutes", "seconds"],
+        ["seconds"],
+        ["suffix", "hours"],
+        ["suffix", "hours", "minutes"],
+        ["suffix", "hours", "minutes", "seconds"],
+        ["suffix", "minutes"],
+        ["suffix", "minutes", "seconds"],
+        ["suffix", "seconds"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

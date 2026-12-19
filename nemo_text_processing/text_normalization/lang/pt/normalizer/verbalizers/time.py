@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing Portuguese time, e.g.
         time { hours: "catorze" minutes: "trinta" preserve_order: true } -> catorze horas e trinta
@@ -40,6 +41,21 @@ class TimeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "preserve_order"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "preserve_order"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "seconds", "suffix", "preserve_order"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "minutes", "suffix", "preserve_order"],
+        ["hours", "preserve_order"],
+        ["hours", "suffix"],
+        ["hours", "suffix", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

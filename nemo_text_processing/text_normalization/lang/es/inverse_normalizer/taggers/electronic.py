@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import get_various_formats
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying 'electronic' semiotic classes, i.e.
     email address (which get converted to "username" and "domain" fields),

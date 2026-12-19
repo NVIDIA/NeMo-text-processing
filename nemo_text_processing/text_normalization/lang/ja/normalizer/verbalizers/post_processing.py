@@ -211,6 +211,8 @@ class PostProcessor(TokenFst):
     character inventory and is intentionally not implemented here.
     """
 
+    fields = set()
+
     def __init__(
         self,
         remove_puncts: bool = False,

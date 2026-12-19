@@ -24,9 +24,22 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["integer_part", "numerator", "denominator", "suffix"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "integer_part", "numerator", "denominator", "suffix"],
+        ["negative", "numerator", "denominator"],
+        ["negative", "numerator", "denominator", "suffix"],
+        ["numerator", "denominator"],
+        ["numerator", "denominator", "suffix"],
+    ]
+
     def __init__(self, weight: float = 0):
         """
         Fitite state transducer for classifying fractions

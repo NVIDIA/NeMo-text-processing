@@ -23,13 +23,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for verbalizing ordinal, e.g.
        tokens { ordinal { integer: "3" } } -> 3-րդ
     """
+
+    layout = [["integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

@@ -23,12 +23,15 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     '''
     tokens { measure { cardinal: "一" } units: "千克" } } ->  一千克
     '''
+
+    layout = [["cardinal"], ["cardinal", "units"], ["decimal", "units"], ["fraction", "units"]]
 
     def __init__(
         self,

@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path, load_labels
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import naive_inflector
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
 def load_inflected(filename, input_case, singular_only=False, skip_spaces=True):
@@ -34,7 +35,7 @@ def load_inflected(filename, input_case, singular_only=False, skip_spaces=True):
     return graph
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelist, e.g.
         "stb." -> tokens { name: "s a többi" }
@@ -47,6 +48,8 @@ class WhiteListFst(TokenFst):
         input_file: path to a file with whitelist replacements
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str, deterministic: bool = True, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

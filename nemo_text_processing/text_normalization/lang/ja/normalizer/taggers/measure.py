@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying Japanese measure expressions.
 
@@ -37,6 +38,12 @@ class MeasureFst(TokenFst):
         deterministic: if True provides a single transduction option
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units", "preserve_order"],
+        ["fraction", "units", "preserve_order"],
+    ]
 
     def __init__(
         self,

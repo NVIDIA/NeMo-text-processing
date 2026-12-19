@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA, TO_CYRILLIC
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelist, e.g.
         misses -> tokens { name: "mrs" }
@@ -43,6 +44,8 @@ class WhiteListFst(TokenFst):
         input_file: path to a file with whitelist replacements
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str, deterministic: bool = True, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

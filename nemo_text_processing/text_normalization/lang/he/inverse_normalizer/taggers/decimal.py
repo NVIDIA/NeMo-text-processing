@@ -25,6 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import MINUS, delete_and
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(decimal: "pynini.FstLike", cardinal_up_to_hundred: "pynini.FstLike") -> "pynini.FstLike":
@@ -57,7 +58,7 @@ def get_quantity(decimal: "pynini.FstLike", cardinal_up_to_hundred: "pynini.FstL
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal in Hebrew
         e.g. עשרים ושלוש וחצי -> decimal { integer_part: "23" fractional_part: "5" }
@@ -69,6 +70,29 @@ class DecimalFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "quantity"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["morphosyntactic_features", "fractional_part"],
+        ["morphosyntactic_features", "fractional_part", "quantity"],
+        ["morphosyntactic_features", "integer_part", "fractional_part"],
+        ["morphosyntactic_features", "integer_part", "fractional_part", "quantity"],
+        ["morphosyntactic_features", "integer_part", "quantity"],
+        ["morphosyntactic_features", "negative", "fractional_part"],
+        ["morphosyntactic_features", "negative", "fractional_part", "quantity"],
+        ["morphosyntactic_features", "negative", "integer_part", "fractional_part"],
+        ["morphosyntactic_features", "negative", "integer_part", "fractional_part", "quantity"],
+        ["morphosyntactic_features", "negative", "integer_part", "quantity"],
+        ["negative", "fractional_part"],
+        ["negative", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

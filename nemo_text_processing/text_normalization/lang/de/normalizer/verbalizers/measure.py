@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_field,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for verbalizing measure, e.g.
         measure { cardinal { integer: "zwei" units: "unzen" } } -> "zwei unzen"

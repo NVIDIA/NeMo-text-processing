@@ -19,9 +19,10 @@ from pynini.lib import pynutil
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, insert_space
 from nemo_text_processing.text_normalization.base.taggers.electronic import period
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_UPPER
+from nemo_text_processing.text_normalization.base import Abbreviation
 
 
-class AbbreviationFst(TokenFst):
+class AbbreviationFst(Abbreviation):
     """
     Finite state transducer for classifying electronic: as URLs, email addresses, etc.
         e.g. "ABC" -> tokens { abbreviation { value: "A B C" } }

@@ -25,9 +25,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import NEMO_COMMA_VI
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing money, e.g.
         money { integer_part: "mười" currency_maj: "đồng" } -> "mười đồng"
@@ -35,6 +36,35 @@ class MoneyFst(TokenFst):
         money { integer_part: "mười" currency_maj: "đô la" fractional_part: "năm mươi" currency_min: "xu" preserve_order: true } -> "mười đô la năm mươi xu"
         money { fractional_part: "năm mươi" currency_min: "xu" preserve_order: true } -> "năm mươi xu"
     """
+
+    layout = [
+        ["fractional_part", "currency_min"],
+        ["fractional_part", "currency_min", "morphosyntactic_features"],
+        ["fractional_part", "currency_min", "morphosyntactic_features", "preserve_order"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "morphosyntactic_features", "preserve_order"],
+        ["integer_part", "currency_maj", "preserve_order"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "currency_maj", "morphosyntactic_features", "preserve_order"],
+        ["integer_part", "fractional_part", "currency_maj", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "preserve_order"],
+        ["integer_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "quantity", "currency_maj", "morphosyntactic_features", "preserve_order"],
+        ["integer_part", "quantity", "currency_maj", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

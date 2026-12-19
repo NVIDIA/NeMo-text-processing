@@ -17,13 +17,14 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import HI_DEDH, HI_DHAI, HI_PAUNE, HI_SADHE, HI_SAVVA
+from nemo_text_processing.text_normalization.base import Fraction
 
 HI_ONE_HALF = "१/२"
 HI_ONE_QUARTER = "१/४"
 HI_THREE_QUARTERS = "३/४"
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction
     "२३ ४/६" ->
@@ -38,6 +39,14 @@ class FractionFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["morphosyntactic_features"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "numerator", "denominator"],
+        ["numerator", "denominator"],
+    ]
 
     def __init__(self, cardinal, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

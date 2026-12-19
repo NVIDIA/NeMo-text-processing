@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.vi.normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying Vietnamese fraction numbers, e.g.
         23 1/5 -> fraction { integer_part: "hai mươi ba" numerator: "một" denominator: "năm" }
@@ -38,6 +39,13 @@ class FractionFst(TokenFst):
             for False multiple options (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "numerator", "denominator"],
+        ["numerator", "denominator"],
+    ]
 
     def __init__(self, cardinal: CardinalFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

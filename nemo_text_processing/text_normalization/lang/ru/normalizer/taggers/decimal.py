@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def prepare_labels_for_insertion(file_path: str):
@@ -52,7 +53,7 @@ def prepare_labels_for_insertion(file_path: str):
     return mapping
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal, e.g.
         "1,08" -> tokens { decimal { integer_part: "одно целая" fractional_part: "восемь сотых} }
@@ -63,6 +64,13 @@ class DecimalFst(TokenFst):
                 for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = False, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.measure 
     singular_to_plural,
     unit_singular,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure. Allows for plural form for unit.
         e.g. minus elf kilogramm -> measure { cardinal { negative: "true" integer: "11" } units: "kg" }
@@ -44,6 +45,8 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"]]
 
     def __init__(
         self,

@@ -36,9 +36,10 @@ from nemo_text_processing.text_normalization.lang.ja.normalizer.verbalizers.meas
 )
 from nemo_text_processing.text_normalization.lang.ja.normalizer.verbalizers.money import MoneyFst as MoneyVerbalizer
 from nemo_text_processing.text_normalization.lang.ja.normalizer.verbalizers.time import TimeFst as TimeVerbalizer
+from nemo_text_processing.text_normalization.base import Range
 
 
-class RangeFst(TokenFst):
+class RangeFst(Range):
     """
     Finite state transducer for classifying Japanese ranges.
 
@@ -57,6 +58,8 @@ class RangeFst(TokenFst):
             for False multiple transductions are generated
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,

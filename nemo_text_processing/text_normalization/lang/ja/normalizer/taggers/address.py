@@ -21,9 +21,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     TokenFst,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Address
 
 
-class AddressFst(TokenFst):
+class AddressFst(Address):
     """
     Finite state transducer for classifying Japanese address-like expressions.
 
@@ -32,6 +33,8 @@ class AddressFst(TokenFst):
         503号室 -> name: "五〇三号室"
         〒100-0001 -> name: "郵便番号一ゼロゼロのゼロゼロゼロ一"
     """
+
+    layout = [["name"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="address", deterministic=deterministic, weight=weight)

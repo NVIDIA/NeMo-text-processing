@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for classifying roman numbers:
         e.g. "IV" -> tokens { roman { integer: "four" } }

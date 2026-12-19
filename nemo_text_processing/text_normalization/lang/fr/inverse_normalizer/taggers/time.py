@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. huit heures -> time { hours: "8" minutes: "00" }
@@ -33,6 +34,8 @@ class TimeFst(TokenFst):
         e.g. douze heures moins medi -> time { hours: "11" minutes: "30" }
         e.g. douze heures moins trois -> time { hours: "11" minutes: "57" }
     """
+
+    layout = [["hours"], ["hours", "minutes"], ["hours", "minutes", "suffix"], ["hours", "suffix"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

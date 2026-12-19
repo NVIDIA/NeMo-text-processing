@@ -29,9 +29,10 @@ from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.money im
     min_plural,
     min_singular,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money
         e.g. elf euro und vier cent -> money { integer_part: "11" fractional_part: 04 currency: "€" }
@@ -43,6 +44,15 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency", "integer_part", "fractional_part"],
+        ["integer_part", "currency"],
+        ["integer_part", "currency", "fractional_part"],
+        ["integer_part", "fractional_part", "currency"],
+        ["integer_part", "fractional_part", "quantity", "currency"],
+        ["integer_part", "quantity", "currency"],
+    ]
 
     def __init__(
         self,

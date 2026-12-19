@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing Vietnamese dates, e.g.
         date { day: "mười lăm" month: "một" year: "hai nghìn hai mươi tư" }
@@ -39,6 +40,15 @@ class DateFst(TokenFst):
         date { ordinal: "mười" era: "trước công nguyên" }
         -> năm thứ mười trước công nguyên
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "year"],
+        ["month", "year"],
+        ["ordinal", "era"],
+        ["year"],
+        ["year", "era"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

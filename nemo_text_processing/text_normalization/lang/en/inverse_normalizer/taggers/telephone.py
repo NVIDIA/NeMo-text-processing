@@ -31,6 +31,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import NEMO_LOWER_NOT_A
+from nemo_text_processing.text_normalization.base import Telephone
 
 
 def get_serial_number(cardinal):
@@ -60,7 +61,7 @@ def get_serial_number(cardinal):
     return sequence.optimize()
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
         one two three one two three five six seven eight -> { number_part: "123-123-5678" }
@@ -76,6 +77,8 @@ class TelephoneFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["country_code", "number_part"], ["number_part"]]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

@@ -16,14 +16,17 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing telephone, e.g.
         telephone { number_part: "02 33 43 53 22" }
         -> 02 33 43 53 22
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

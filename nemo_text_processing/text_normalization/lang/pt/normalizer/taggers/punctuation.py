@@ -27,13 +27,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Punctuation
 
 
-class PunctuationFst(TokenFst):
+class PunctuationFst(Punctuation):
     """
     Finite state transducer for classifying punctuation (pt-BR pipeline).
     Mirrors the English punctuation tagger; whitelist symbols are excluded via data/whitelist/symbol.tsv.
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="punctuation", deterministic=deterministic, weight=weight)

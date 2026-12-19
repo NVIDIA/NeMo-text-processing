@@ -22,14 +22,50 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { month: "जनवरी" day: "५" year: "२०१२" preserve_order: true } -> जनवरी ५ २०१२
         date { day: "५" month: "जनवरी" year: "२०१२" preserve_order: true } -> ५ जनवरी २०१२
     """
+
+    layout = [
+        ["day"],
+        ["day", "month"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "text", "year"],
+        ["day", "month", "text", "year", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "preserve_order"],
+        ["day", "month", "year", "text"],
+        ["day", "month", "year", "text", "preserve_order"],
+        ["day", "preserve_order"],
+        ["era", "morphosyntactic_features", "text"],
+        ["era", "morphosyntactic_features", "text", "preserve_order"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "text", "year"],
+        ["month", "day", "text", "year", "preserve_order"],
+        ["month", "day", "year"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "preserve_order"],
+        ["month", "text", "year"],
+        ["month", "text", "year", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "preserve_order"],
+        ["month", "year", "text"],
+        ["month", "year", "text", "preserve_order"],
+        ["text", "year"],
+        ["text", "year", "preserve_order"],
+        ["year"],
+        ["year", "preserve_order"],
+        ["year", "text"],
+        ["year", "text", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, weight: float = 0):
         super().__init__(name="date", weight=weight)

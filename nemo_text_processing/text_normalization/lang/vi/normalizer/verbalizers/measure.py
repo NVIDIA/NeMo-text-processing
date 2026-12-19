@@ -16,9 +16,10 @@ import pynini
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_field, delete_space, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import extract_field, extract_wrapper_content
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for verbalizing measure for Vietnamese, e.g.
         measure { negative: "true" cardinal { integer: "mười hai" } units: "ki lô gam" } -> âm mười hai ki lô gam
@@ -33,6 +34,27 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["negative", "cardinal", "units"],
+        ["negative", "decimal", "units"],
+        ["negative", "fraction", "units"],
+        ["negative", "units", "cardinal"],
+        ["negative", "units", "cardinal", "preserve_order"],
+        ["negative", "units", "decimal"],
+        ["negative", "units", "decimal", "preserve_order"],
+        ["negative", "units", "fraction"],
+        ["negative", "units", "fraction", "preserve_order"],
+        ["units", "cardinal"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal"],
+        ["units", "decimal", "preserve_order"],
+        ["units", "fraction"],
+        ["units", "fraction", "preserve_order"],
+    ]
 
     def __init__(
         self, decimal: TokenFst, cardinal: TokenFst, fraction: TokenFst, deterministic: bool = True, weight: float = 0

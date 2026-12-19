@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     convert_space,
     delete_double_quote,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, in the form of (day) month (year) or year
         e.g. vierundzwanzigster juli zwei tausend dreizehn -> tokens { name: "24. Jul. 2013" }
@@ -43,6 +44,8 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,

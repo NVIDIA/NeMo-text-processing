@@ -18,9 +18,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_UPPER, TokenFst, insert_space
 from nemo_text_processing.text_normalization.base.taggers.electronic import period
+from nemo_text_processing.text_normalization.base import Abbreviation
 
 
-class AbbreviationFst(TokenFst):
+class AbbreviationFst(Abbreviation):
     """
     Finite state transducer for classifying electronic: as URLs, email addresses, etc.
         e.g. "ABC" -> tokens { abbreviation { value: "A B C" } }
@@ -31,6 +32,8 @@ class AbbreviationFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["value"]]
 
     def __init__(self, whitelist: 'pynini.FstLike', deterministic: bool = True, weight: float = 0):
         super().__init__(

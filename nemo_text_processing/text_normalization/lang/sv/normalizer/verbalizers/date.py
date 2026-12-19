@@ -22,13 +22,14 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_field,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 era_words = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.sv.normalizer", "data/dates/era_words.tsv")
 )
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { day: "trettioförsta" month: "mars" year: "tjugotjugotvå" } -> "trettioförsta mars tjugotjugotvå"
@@ -38,6 +39,19 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "era"],
+        ["day", "month", "year", "era", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "year"],
+        ["year"],
+        ["year", "era"],
+        ["year", "era", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

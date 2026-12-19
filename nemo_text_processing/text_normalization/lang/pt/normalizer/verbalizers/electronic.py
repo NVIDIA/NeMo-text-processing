@@ -25,6 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 digit_no_zero = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.pt.normalizer", "data/numbers/digit.tsv")
@@ -48,10 +49,21 @@ spoken_unit = pynini.string_file(
 )
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic.
     """
+
+    layout = [
+        ["domain"],
+        ["domain", "preserve_order"],
+        ["protocol", "domain"],
+        ["protocol", "domain", "preserve_order"],
+        ["username"],
+        ["username", "domain"],
+        ["username", "domain", "preserve_order"],
+        ["username", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

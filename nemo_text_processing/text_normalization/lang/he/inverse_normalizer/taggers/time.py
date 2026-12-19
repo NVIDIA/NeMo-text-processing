@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import delete_and, integer_to_text
 from nemo_text_processing.text_normalization.lang.he.inverse_normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time in Hebrew.
     Conversion is made only when am / pm time is not ambiguous!
@@ -40,6 +41,17 @@ class TimeFst(TokenFst):
         e.g. רבע לשש בערב -> time { minutes: "45" hours: "5" suffix: "ערב" }
 
     """
+
+    layout = [
+        ["hours", "minutes"],
+        ["hours", "minutes", "suffix"],
+        ["minutes", "hours"],
+        ["minutes", "hours", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes"],
+        ["morphosyntactic_features", "hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "minutes", "hours"],
+        ["morphosyntactic_features", "minutes", "hours", "suffix"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

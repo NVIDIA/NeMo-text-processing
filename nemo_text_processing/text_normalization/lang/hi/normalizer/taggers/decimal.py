@@ -16,6 +16,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/numbers/thousands.tsv")
@@ -47,7 +48,7 @@ def get_quantity(decimal: 'pynini.FstLike', cardinal_up_to_hundred: 'pynini.FstL
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal, e.g.
         -१२.५००६ अरब -> decimal { negative: "true" integer_part: "बारह"  fractional_part: "पाँच शून्य शून्य छह" quantity: "अरब" }
@@ -55,6 +56,15 @@ class DecimalFst(TokenFst):
 
     cardinal: CardinalFst
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

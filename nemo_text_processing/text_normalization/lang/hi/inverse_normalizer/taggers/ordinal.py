@@ -18,9 +18,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import NEMO_DIGIT_DEVANAGARI
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         e.g. तेरहवां -> ordinal { integer: "१३" }
@@ -29,6 +30,8 @@ class OrdinalFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

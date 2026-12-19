@@ -25,6 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import naive_inflector
+from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = load_labels(
     get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/number/quantities.tsv")
@@ -75,7 +76,7 @@ def get_quantity(decimal: 'pynini.FstLike', cardinal_up_to_hundred: 'pynini.FstL
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal, e.g.
         -11,4006 milliárd -> decimal { negative: "true" integer_part: "tizenegy"  fractional_part: "négyezer-hat tízezred" quantity: "milliárd" preserve_order: true }
@@ -86,6 +87,15 @@ class DecimalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["integer_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "quantity", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

@@ -17,9 +17,22 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, insert_space
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
+
+    layout = [
+        ["denominator", "numerator"],
+        ["denominator", "numerator", "suffix"],
+        ["integer_part", "denominator", "numerator"],
+        ["integer_part", "denominator", "numerator", "suffix"],
+        ["negative", "denominator", "numerator"],
+        ["negative", "denominator", "numerator", "suffix"],
+        ["negative", "integer_part", "denominator", "numerator"],
+        ["negative", "integer_part", "denominator", "numerator", "suffix"],
+    ]
+
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, weight: float = 0):
         """
         Fitite state transducer for classifying fractions

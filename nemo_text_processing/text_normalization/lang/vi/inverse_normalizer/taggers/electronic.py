@@ -18,13 +18,16 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_ALPHA, TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_single_space
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic: as URLs, email addresses, etc.
         e.g. c d f một a còng a b c dot e d u -> tokens { electronic { username: "cdf1" domain: "abc.edu" } }
     """
+
+    layout = [["protocol"], ["username", "domain"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

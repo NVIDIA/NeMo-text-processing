@@ -17,13 +17,16 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst
 from nemo_text_processing.text_normalization.base.verbalizers.decimal import integer
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for verbalizing cardinal
         e.g. cardinal { integer: "23" negative: "-" } -> -23
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

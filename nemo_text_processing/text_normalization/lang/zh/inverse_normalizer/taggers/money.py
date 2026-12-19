@@ -21,9 +21,27 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
+
+    layout = [
+        ["fractional_part", "currency"],
+        ["fractional_part", "currency_minor", "fraction_part", "currency_min"],
+        ["integer_part", "currency"],
+        ["integer_part", "currency", "fractional_part"],
+        ["integer_part", "currency_major"],
+        ["integer_part", "currency_major", "fractional_part", "currency_minor"],
+        ["integer_part", "currency_major", "fractional_part", "currency_minor", "fraction_part", "currency_min"],
+        ["integer_part", "currency_minor"],
+        ["integer_part", "fractional_part", "currency"],
+        ["integer_part", "fractional_part", "quantity", "currency"],
+        ["integer_part", "quantity", "currency"],
+        ["negative", "integer_part", "fractional_part", "currency"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency"],
+        ["negative", "integer_part", "quantity", "currency"],
+    ]
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, weight: float = 0):
         super().__init__(name="money", weight=weight)
 

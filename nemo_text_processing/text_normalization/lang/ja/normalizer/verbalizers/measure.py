@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_field,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for verbalizing Japanese measure tokens.
 
@@ -33,6 +34,15 @@ class MeasureFst(TokenFst):
         measure { cardinal { integer: "時速六十" } units: "キロ" preserve_order: true } -> 時速六十キロ
         measure { cardinal { integer: "秒速五十" } units: "メートル" preserve_order: true } -> 秒速五十メートル
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units"],
+        ["decimal", "units", "preserve_order"],
+        ["fraction", "units"],
+        ["fraction", "units", "preserve_order"],
+    ]
 
     def __init__(
         self,

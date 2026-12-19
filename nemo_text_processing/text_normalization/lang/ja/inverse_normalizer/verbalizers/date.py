@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.,
     date { day: "1" } -> 1日
@@ -35,6 +36,40 @@ class DateFst(TokenFst):
     date { month: "7" day: "5~9" weekday: "月~金" } -> 月5〜9日(月〜金)
     date { { year: "今年は令和6" } } -> 今年は令和6年
     """
+
+    layout = [
+        ["day"],
+        ["day", "weekday"],
+        ["era"],
+        ["era", "day"],
+        ["era", "day", "weekday"],
+        ["era", "month"],
+        ["era", "month", "day"],
+        ["era", "month", "day", "weekday"],
+        ["era", "month", "weekday"],
+        ["era", "weekday"],
+        ["era", "year"],
+        ["era", "year", "day"],
+        ["era", "year", "day", "weekday"],
+        ["era", "year", "month"],
+        ["era", "year", "month", "day"],
+        ["era", "year", "month", "day", "weekday"],
+        ["era", "year", "month", "weekday"],
+        ["era", "year", "weekday"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "weekday"],
+        ["month", "weekday"],
+        ["weekday"],
+        ["year"],
+        ["year", "day"],
+        ["year", "day", "weekday"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "month", "day", "weekday"],
+        ["year", "month", "weekday"],
+        ["year", "weekday"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="date", weight=weight)

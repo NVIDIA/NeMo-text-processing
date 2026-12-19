@@ -14,9 +14,10 @@
 # limitations under the License.
 
 from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction
 

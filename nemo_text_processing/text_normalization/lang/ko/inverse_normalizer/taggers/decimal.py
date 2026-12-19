@@ -17,6 +17,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(decimal):
@@ -27,12 +28,19 @@ def get_quantity(decimal):
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         e.g. 일점오 -> decimnl { integer_part: "1" fractional_part: "5" }
         e.g. 일점오만 -> decimal { integer_part: "1" fractional_part: "5" quantity: "만" }
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

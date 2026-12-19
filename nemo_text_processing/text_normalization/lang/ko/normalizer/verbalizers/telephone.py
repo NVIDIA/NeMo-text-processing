@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing Korean telephone numbers.
 
@@ -44,6 +45,13 @@ class TelephoneFst(TokenFst):
         deterministic: if True provides a single transduction; if False allows multiple.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["number_part"],
+        ["number_part", "extension"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

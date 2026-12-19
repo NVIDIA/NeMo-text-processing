@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
 def _get_year_graph(graph_two_digits, graph_thousands):
@@ -37,7 +38,7 @@ def _get_year_graph(graph_two_digits, graph_thousands):
     return year_graph
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date in Hebrew,
         e.g. אחד במאי אלף תשע מאות שמונים ושלוש -> date { day: "1" morphosyntactic_features: "ב" month: "5" year: "1983" }
@@ -49,6 +50,16 @@ class DateFst(TokenFst):
         ordinal: OrdinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "year"],
+        ["month", "year"],
+        ["morphosyntactic_features", "day", "month"],
+        ["morphosyntactic_features", "day", "month", "year"],
+        ["morphosyntactic_features", "month", "year"],
+        ["morphosyntactic_features", "year"],
+    ]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, weight: float = 0):
         super().__init__(name="date", weight=weight)

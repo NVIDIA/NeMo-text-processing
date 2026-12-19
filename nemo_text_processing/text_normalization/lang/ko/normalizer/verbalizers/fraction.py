@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for verbalizing Korean fractions, e.g.
     tokens { fraction { numerator: "3" denominator: "5" } } → 5분의3
@@ -34,6 +35,21 @@ class FractionFst(TokenFst):
     tokens { fraction { denominator: "2.75" numerator: "125" } } → 2.75분의125
     tokens { fraction { negative: "마이너스" numerator: "10" denominator: "11" } } → 마이너스11분의10
     """
+
+    layout = [
+        ["denominator", "morphosyntactic_features", "numerator"],
+        ["denominator", "numerator"],
+        ["denominator", "numerator", "morphosyntactic_features"],
+        ["integer_part", "denominator", "morphosyntactic_features", "numerator"],
+        ["integer_part", "denominator", "numerator"],
+        ["integer_part", "denominator", "numerator", "morphosyntactic_features"],
+        ["negative", "denominator", "morphosyntactic_features", "numerator"],
+        ["negative", "denominator", "numerator"],
+        ["negative", "denominator", "numerator", "morphosyntactic_features"],
+        ["negative", "integer_part", "denominator", "morphosyntactic_features", "numerator"],
+        ["negative", "integer_part", "denominator", "numerator"],
+        ["negative", "integer_part", "denominator", "numerator", "morphosyntactic_features"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

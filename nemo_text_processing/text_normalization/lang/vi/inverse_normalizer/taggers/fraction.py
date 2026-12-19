@@ -18,9 +18,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_extra_space, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction
         e.g. 2 phần 3 -> tokens { fraction { numerator: "2" denominator: "3" } }
@@ -31,6 +32,8 @@ class FractionFst(TokenFst):
         cardinal: OrdinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["negative", "numerator", "denominator"], ["numerator", "denominator"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="fraction", weight=weight)

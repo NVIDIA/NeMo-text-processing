@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(decimal: 'pynini.FstLike', cardinal_up_to_million: 'pynini.FstLike') -> 'pynini.FstLike':
@@ -67,7 +68,7 @@ def get_quantity(decimal: 'pynini.FstLike', cardinal_up_to_million: 'pynini.FstL
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         Decimal point is either "." or ",", determined by whether "ponto" or "vírgula" is spoken.
@@ -86,6 +87,19 @@ class DecimalFst(TokenFst):
         weight: the grammar's weight in a UnionFst's union
 
     """
+
+    layout = [
+        ["integer_part", "morphosyntactic_features", "fractional_part"],
+        ["integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["morphosyntactic_features", "fractional_part"],
+        ["morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "morphosyntactic_features", "fractional_part"],
+        ["negative", "morphosyntactic_features", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

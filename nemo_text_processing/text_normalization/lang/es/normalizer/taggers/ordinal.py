@@ -23,6 +23,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import roman_to_int, strip_accent
+from nemo_text_processing.text_normalization.base import Ordinal
 
 digit = pynini.invert(
     pynini.string_file(
@@ -68,7 +69,7 @@ def get_one_to_one_thousand(cardinal: 'pynini.FstLike') -> 'pynini.FstLike':
     return pynini.project(numbers, "output").optimize()
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
                 "21.º" -> ordinal { integer: "vigésimo primero" morphosyntactic_features: "gender_masc" }
@@ -83,6 +84,8 @@ class OrdinalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

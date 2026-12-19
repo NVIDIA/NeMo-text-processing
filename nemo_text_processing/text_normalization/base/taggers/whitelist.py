@@ -18,9 +18,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelist, e.g.
         "Mr." -> tokens { name: "mister" }
@@ -39,6 +40,8 @@ class WhiteListFst(TokenFst):
             added to it
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,

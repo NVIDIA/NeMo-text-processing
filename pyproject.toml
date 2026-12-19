@@ -13,7 +13,7 @@
 # limitations under the License.
 
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77", "Cython>=3", "pynini==2.1.7"]
 build-backend = "setuptools.build_meta"
 
 [project]

@@ -15,11 +15,14 @@ cache_dir: cache/zh_itn
 overwrite_cache: false
 tagger_far: itn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: itn_${deterministic}_verbalizer.far
-final_far: itn_final.far
+compress:
+  tokenize: true
+  prune: 0
+fuse: true
+spanner: true
 
 punct_pre_process: false
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 
 n_jobs: -2
@@ -36,64 +39,232 @@ normalizer:
       args:
         deterministic: ${deterministic}
     punctuation:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.PunctuationFst
       weight: 1.1
     cardinal:
+      layout:
+        - [integer]
+        - [negative, integer]
+        - [negative, negative, integer]
+        - [negative, negative, negative, integer]
+        - [negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.CardinalFst
       weight: 1.09
     ordinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.OrdinalFst
       weight: 1.1
       args:
         cardinal: cardinal
     decimal:
+      layout:
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, quantity]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.DecimalFst
       weight: 1.2
       args:
         cardinal: cardinal
     date:
+      layout:
+        - [day]
+        - [day, era]
+        - [month]
+        - [month, day]
+        - [month, day, era]
+        - [month, era]
+        - [year]
+        - [year, era]
+        - [year, month]
+        - [year, month, day]
+        - [year, month, day, era]
+        - [year, month, era]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.DateFst
       weight: 1.09
     time:
+      layout: [[hours], [hours, minutes], [hours, minutes, seconds], [minutes], [seconds]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.TimeFst
       weight: 1.1
     money:
+      layout:
+        - [fractional_part, currency]
+        - [fractional_part, currency_minor, fraction_part, currency_min]
+        - [integer_part, currency]
+        - [integer_part, currency, fractional_part]
+        - [integer_part, currency_major]
+        - [integer_part, currency_major, fractional_part, currency_minor]
+        - [integer_part, currency_major, fractional_part, currency_minor, fraction_part, currency_min]
+        - [integer_part, currency_minor]
+        - [integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [integer_part, fractional_part, quantity, currency]
+        - [integer_part, quantity, currency]
+        - [negative, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, fractional_part, quantity, currency]
+        - [negative, integer_part, quantity, currency]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.MoneyFst
       weight: 1.1
       args:
         cardinal: cardinal
         decimal: decimal
     fraction:
+      layout: [[denominator, numerator], [integer_part, denominator, numerator]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.FractionFst
       weight: 1.1
       args:
         cardinal: cardinal
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.WhiteListFst
       weight: 1.01
       args:
         input_case: ${input_case}
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.taggers.WordFst
       weight: 100
   verbalizers:
     cardinal:
+      layout:
+        - [integer]
+        - [negative, integer]
+        - [negative, negative, integer]
+        - [negative, negative, negative, integer]
+        - [negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
+        - [negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, negative, integer]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.CardinalFst
     ordinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.OrdinalFst
     decimal:
+      layout:
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.DecimalFst
     fraction:
+      layout: [[integer_part, numerator, denominator], [numerator, denominator]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.FractionFst
     money:
+      layout:
+        - [currency, fractional_part]
+        - [currency, integer_part]
+        - [currency, integer_part, fractional_part]
+        - [currency, integer_part, fractional_part, quantity]
+        - [fractional_part, currency_minor, fraction_part, currency_min]
+        - [integer_part, currency_major]
+        - [integer_part, currency_major, fractional_part, currency_minor]
+        - [integer_part, currency_major, fractional_part, currency_minor, fraction_part, currency_min]
+        - [integer_part, currency_minor]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.MoneyFst
     time:
+      layout: [[hours], [hours, minutes], [hours, minutes, seconds], [minutes], [seconds]]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.TimeFst
     date:
+      layout:
+        - [day]
+        - [era, day]
+        - [era, month]
+        - [era, month, day]
+        - [era, year]
+        - [era, year, month]
+        - [era, year, month, day]
+        - [month]
+        - [month, day]
+        - [year]
+        - [year, month]
+        - [year, month, day]
       graph: nemo_text_processing.text_normalization.lang.zh.inverse_normalizer.verbalizers.DateFst
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
 final:
   graph: nemo_text_processing.text_normalization.lang.zh.normalizer.verbalizers.PostProcessingFst

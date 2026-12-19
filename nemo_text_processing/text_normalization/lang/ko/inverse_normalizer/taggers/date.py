@@ -17,15 +17,18 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date,
         e.g. 이천십이년 일월 오일 -> date { year: "2012" month: "1" day: "5"  }
         e.g. 오월 -> date { month: "5" }
         e.g. 칠일 -> date { day: "7" }
     """
+
+    layout = [["month"], ["month", "day"], ["year"], ["year", "month"], ["year", "month", "day"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="date", weight=weight)

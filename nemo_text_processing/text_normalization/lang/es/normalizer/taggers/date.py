@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import roman_to_int, strip_cardinal_apocope
+from nemo_text_processing.text_normalization.base import Date
 
 articles = pynini.union("de", "del", "el", "del año", "año")
 delete_leading_zero = (pynutil.delete("0") | (NEMO_DIGIT_ARABIC - "0")) + NEMO_DIGIT_ARABIC
@@ -39,7 +40,7 @@ year_suffix = pynini.string_file(
 )
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, e.g.
         "01.04.2010" -> date { day: "un" month: "enero" year: "dos mil diez" preserve_order: true }
@@ -52,6 +53,17 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "day"],
+        ["month", "day", "year"],
+        ["year"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

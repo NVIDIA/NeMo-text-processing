@@ -22,15 +22,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for verbalizing cardinal, e.g.
         cardinal { negative: "负" integer: "23" } -> 负二十三
         cardinal { integer: "23" } -> 二十三
         cardinal { positive: "正" integer: "23" } -> 正二十三
     """
+
+    layout = [["integer"], ["integer", "quantity"], ["negative", "integer"], ["negative", "integer", "quantity"]]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

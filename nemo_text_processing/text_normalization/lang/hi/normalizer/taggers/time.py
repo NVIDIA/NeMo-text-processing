@@ -17,6 +17,7 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import HI_DEDH, HI_DHAI, HI_PAUNE, HI_SADHE, HI_SAVVA
+from nemo_text_processing.text_normalization.base import Time
 
 # Time patterns specific to time tagger - support both Devanagari and Arabic digits
 HI_DOUBLE_ZERO = pynini.union("००", "00")
@@ -35,7 +36,7 @@ seconds_graph = pynini.string_file(
 )
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time, e.g.
         १२:३०:३०  -> time { hours: "बारह" minutes: "तीस" seconds: "तीस" }
@@ -48,6 +49,8 @@ class TimeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["hours"], ["hours", "minutes"], ["hours", "minutes", "seconds"], ["morphosyntactic_features"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

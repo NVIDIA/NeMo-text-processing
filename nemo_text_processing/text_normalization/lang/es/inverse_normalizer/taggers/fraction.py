@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_MINUS
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fractions
         e.g. dos quintos -> fraction { numerator: "2" denominator: "5" }
@@ -47,6 +48,13 @@ class FractionFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "numerator", "denominator"],
+        ["numerator", "denominator"],
+    ]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="fraction", weight=weight)

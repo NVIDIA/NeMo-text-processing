@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for classifying roman numbers in Vietnamese context:
         e.g. "thế kỉ XV" -> tokens { roman { key_cardinal: "thế kỉ" integer: "mười lăm" } }
@@ -33,6 +34,8 @@ class RomanFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["key_cardinal", "integer"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="roman", deterministic=deterministic, weight=weight)

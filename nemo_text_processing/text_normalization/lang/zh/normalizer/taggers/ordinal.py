@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal, e.g.
     第100 -> ordinal { integer: "第一百" }
@@ -31,6 +32,8 @@ class OrdinalFst(TokenFst):
         lm: whether to use for hybrid LM
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

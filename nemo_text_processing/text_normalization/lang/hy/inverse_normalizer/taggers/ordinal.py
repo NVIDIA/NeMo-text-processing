@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     capitalized_input_graph,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         e.g. հիսունյոթերորդ -> tokens { ordinal { integer: "57" } }
@@ -38,6 +39,8 @@ class OrdinalFst(TokenFst):
         TODO add cased input support
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"]]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

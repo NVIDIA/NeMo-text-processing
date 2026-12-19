@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers. Assumes conventional grouping for Metropolitan France (and overseas departments)
     (two number sequences are grouped as individual cardinals) or digit by digit (chiffre-par-chiffre) e.g.
@@ -34,6 +35,8 @@ class TelephoneFst(TokenFst):
     In cases where only one digit of the first pairing is admitted, assumes that the 0 was skipped.
     "une vingt-trois quatre-vingt zero six dix-sept" -> { number_part: "01 23 40 06 17" }
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

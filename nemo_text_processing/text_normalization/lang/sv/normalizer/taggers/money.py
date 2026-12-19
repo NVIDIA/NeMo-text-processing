@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_ALPHA, ensure_space
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money, suppletive aware, e.g.
         $12,05 -> money { integer_part: "tolv" currency_maj: "dollar" fractional_part: "fem" currency_min: "cent" preserve_order: true }
@@ -48,6 +49,23 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency_maj", "fractional_part"],
+        ["currency_maj", "fractional_part", "quantity"],
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "fractional_part"],
+        ["currency_maj", "integer_part", "fractional_part", "quantity"],
+        ["currency_maj", "integer_part", "quantity"],
+        ["fractional_part", "currency_maj"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj"],
+    ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

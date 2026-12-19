@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. سالب تسعة وتسعون  -> cardinal { integer: "99" negative: "-" } }
@@ -27,6 +28,8 @@ class CardinalFst(TokenFst):
         tn_cardinal: cardinal FST for TN
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, tn_cardinal, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

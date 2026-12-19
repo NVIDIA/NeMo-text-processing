@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.ja.graph_utils import NEMO_NARROW_NON_BREAK_SPACE
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing Japanese telephone numbers.
 
@@ -34,6 +35,17 @@ class TelephoneFst(TokenFst):
         telephone { number_part: "ゼロ九ゼロ 一二三四 五六七八" preserve_order: true }
         -> ゼロ九ゼロ、 一二三四、 五六七八
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["country_code", "number_part", "extension", "preserve_order"],
+        ["country_code", "number_part", "preserve_order"],
+        ["number_part"],
+        ["number_part", "extension"],
+        ["number_part", "extension", "preserve_order"],
+        ["number_part", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

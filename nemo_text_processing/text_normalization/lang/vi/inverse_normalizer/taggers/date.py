@@ -18,9 +18,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_extra_space, get_abs_path
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date,
         e.g. mười lăm tháng một năm hai nghìn mười hai -> date { day: "15" month: "1" year: "2012" preserve_order: true }
@@ -31,6 +32,14 @@ class DateFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "preserve_order"],
+        ["month", "year", "preserve_order"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="date", weight=weight)

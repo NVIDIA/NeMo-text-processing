@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import HU_ALPHA
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
 def make_million(word: str, hundreds: 'pynini.FstLike', deterministic=False):
@@ -80,7 +81,7 @@ def filter_punctuation(fst: 'pynini.FstLike') -> 'pynini.FstLike':
     return cardinal_string @ fst
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals, e.g.
         "1000" ->  cardinal { integer: "ezer" }
@@ -92,6 +93,8 @@ class CardinalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

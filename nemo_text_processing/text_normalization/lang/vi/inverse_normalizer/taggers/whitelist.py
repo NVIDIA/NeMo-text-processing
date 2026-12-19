@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelisted tokens
         e.g. misses -> tokens { name: "mrs." }

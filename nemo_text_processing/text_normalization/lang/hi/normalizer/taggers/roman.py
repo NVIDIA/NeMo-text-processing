@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for classifying Roman numerals in Hindi text.
         e.g. भास्कर-II    -> tokens { roman { key_cardinal: "भास्कर" integer: "II" } }
@@ -37,6 +38,13 @@ class RomanFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["preserve_order", "integer", "default_ordinal"],
+        ["preserve_order", "integer", "default_ordinal", "key_cardinal"],
+        ["preserve_order", "integer", "key_cardinal"],
+        ["preserve_order", "key_cardinal", "integer"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="roman", deterministic=deterministic, weight=weight)

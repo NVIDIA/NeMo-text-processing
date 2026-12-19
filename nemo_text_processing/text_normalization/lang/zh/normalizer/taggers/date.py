@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classfying dates, e.g.
         2002年       -> tokens { date { year: "二零零二" } }
@@ -33,6 +34,47 @@ class DateFst(TokenFst):
         According to national standard, only when the year, month, and day are all exist, it is allowed to use symbols to separate them
 
     """
+
+    layout = [
+        ["day"],
+        ["day", "range", "era", "year"],
+        ["day", "range", "era", "year", "month"],
+        ["day", "range", "month"],
+        ["day", "range", "year"],
+        ["day", "range", "year", "era"],
+        ["day", "range", "year", "month"],
+        ["day", "range", "year", "month", "era"],
+        ["era", "year"],
+        ["era", "year", "month"],
+        ["era", "year", "month", "day"],
+        ["era", "year", "month", "range", "day"],
+        ["era", "year", "range", "day"],
+        ["era", "year", "range", "month"],
+        ["era", "year", "range", "month", "day"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "range", "era", "year"],
+        ["month", "day", "range", "year"],
+        ["month", "day", "range", "year", "era"],
+        ["month", "range", "day"],
+        ["month", "range", "era", "year"],
+        ["month", "range", "year"],
+        ["month", "range", "year", "era"],
+        ["year"],
+        ["year", "era"],
+        ["year", "era", "range", "day"],
+        ["year", "era", "range", "month"],
+        ["year", "era", "range", "month", "day"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "month", "day", "era"],
+        ["year", "month", "era"],
+        ["year", "month", "era", "range", "day"],
+        ["year", "month", "range", "day"],
+        ["year", "range", "day"],
+        ["year", "range", "month"],
+        ["year", "range", "month", "day"],
+    ]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

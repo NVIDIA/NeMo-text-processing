@@ -16,13 +16,16 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. electronic { username: "ab@nd.ru" } -> "ab@nd.ru"
     """
+
+    layout = [["username"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

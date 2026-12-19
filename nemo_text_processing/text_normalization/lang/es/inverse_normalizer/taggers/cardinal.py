@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_MINUS
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. menos veintitrés -> cardinal { negative: "-" integer: "23"}
@@ -49,6 +50,8 @@ class CardinalFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

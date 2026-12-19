@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers and IP addresses.
 
@@ -55,6 +56,8 @@ class TelephoneFst(TokenFst):
         cardinal: CardinalFst - required for parsing multi-digit numbers like "tám mươi bốn"
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["country_code", "number_part"], ["number_part"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

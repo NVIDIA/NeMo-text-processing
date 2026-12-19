@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         vigésimo primero -> ordinal { integer: "21" morphosyntactic_features: "o" }
@@ -44,6 +45,8 @@ class OrdinalFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying Japanese money expressions.
 
@@ -44,6 +45,12 @@ class MoneyFst(TokenFst):
         deterministic: if True will provide a single transduction option
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "preserve_order"],
+        ["integer_part", "quantity", "currency_maj", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

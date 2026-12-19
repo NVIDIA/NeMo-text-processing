@@ -18,9 +18,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. साडे चार -> time { hours: "४" minutes: "३०" }
@@ -30,6 +31,8 @@ class TimeFst(TokenFst):
         e.g. अकरा वाजून दोन मिनिटे -> time { hours: "११" minutes: "२" }
         e.g. अडीच -> time { hours: "२" minutes: "३०" }
     """
+
+    layout = [["hours", "minutes"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

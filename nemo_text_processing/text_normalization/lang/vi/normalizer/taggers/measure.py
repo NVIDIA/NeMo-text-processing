@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import NEMO_COMMA
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure for Vietnamese, e.g.
         12kg -> measure { cardinal { integer: "mười hai" } units: "ki lô gam" }
@@ -42,6 +43,15 @@ class MeasureFst(TokenFst):
             for False multiple options (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["negative", "cardinal", "units"],
+        ["negative", "decimal", "units"],
+        ["negative", "fraction", "units"],
+    ]
 
     def _create_measure_subgraph(self, measure_type: str, number_graph, optional_negative, graph_unit):
         """Helper to create measure subgraph pattern - reduces duplication"""

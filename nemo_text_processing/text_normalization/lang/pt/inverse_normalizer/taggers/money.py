@@ -25,9 +25,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money
         e.g. doze dólares e cinco centavos -> money { integer_part: "12" fractional_part: "05" currency: "$" }
@@ -37,6 +38,17 @@ class MoneyFst(TokenFst):
         decimal: DecimalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency", "integer_part", "morphosyntactic_features", "fractional_part"],
+        ["integer_part", "currency"],
+        ["integer_part", "currency", "morphosyntactic_features", "fractional_part"],
+        ["integer_part", "morphosyntactic_features", "fractional_part", "currency"],
+        ["integer_part", "morphosyntactic_features", "fractional_part", "quantity", "currency"],
+        ["integer_part", "quantity", "currency"],
+        ["morphosyntactic_features", "fractional_part", "currency"],
+        ["morphosyntactic_features", "fractional_part", "quantity", "currency"],
+    ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, weight: float = 0):
         super().__init__(name="money", weight=weight)

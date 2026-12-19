@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hu.normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     tel: + (36) 1 441-4000
     Finite state transducer for classifying telephone numbers, e.g.
@@ -45,6 +46,13 @@ class TelephoneFst(TokenFst):
                         for False multiple transduction are generated (used for audio-based normalization)
                 weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["number_part"],
+        ["number_part", "extension"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

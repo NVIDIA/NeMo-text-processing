@@ -21,8 +21,3 @@ skip = true
 
 [itn_cased data_inverse_text_normalization/test_cases_whitelist.txt]
 skip = true
-
-[sparrowhawk]
-pleasefixme = data_text_normalization/test_cases_decimal.txt:24
-    data_text_normalization/test_cases_ordinal.txt:117 data_text_normalization/test_cases_ordinal.txt:120
-    data_inverse_text_normalization/test_cases_measure.txt:20

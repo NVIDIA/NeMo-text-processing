@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for verbalizing whitelist for Vietnamese
         e.g. tokens { name: "giờ" } -> giờ
@@ -35,6 +36,8 @@ class WhiteListFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer classifiying dates, e.g.
     { date { year: "二零零二" } } -> 二零零二年
@@ -32,6 +33,46 @@ class DateFst(TokenFst):
     { date { year: "二零零二" month: "二" } } -> 二零零二年二月
     { date { month: "二" day: "十一" } } -> 二月十一日
     """
+
+    layout = [
+        ["day"],
+        ["day", "range"],
+        ["day", "range", "month"],
+        ["day", "range", "year"],
+        ["day", "range", "year", "month"],
+        ["era", "year"],
+        ["era", "year", "month"],
+        ["era", "year", "month", "day"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "range"],
+        ["month", "day", "range", "year"],
+        ["month", "range"],
+        ["month", "range", "day"],
+        ["month", "range", "year"],
+        ["month", "range", "year", "day"],
+        ["range"],
+        ["range", "day"],
+        ["range", "month"],
+        ["range", "month", "day"],
+        ["range", "year"],
+        ["range", "year", "day"],
+        ["range", "year", "month"],
+        ["range", "year", "month", "day"],
+        ["year"],
+        ["year", "day"],
+        ["year", "day", "range"],
+        ["year", "day", "range", "month"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "month", "day", "range"],
+        ["year", "month", "range"],
+        ["year", "month", "range", "day"],
+        ["year", "range"],
+        ["year", "range", "day"],
+        ["year", "range", "month"],
+        ["year", "range", "month", "day"],
+    ]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

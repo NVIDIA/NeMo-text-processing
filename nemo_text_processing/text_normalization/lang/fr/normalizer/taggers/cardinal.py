@@ -24,15 +24,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_hyphen,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals, e.g.
         "1000" ->  cardinal { integer: "mille" }
         "2,000,000" -> cardinal { integer: "deux millions" }
     This grammar covers from single digits to hundreds of billions ("milliards" in French).
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

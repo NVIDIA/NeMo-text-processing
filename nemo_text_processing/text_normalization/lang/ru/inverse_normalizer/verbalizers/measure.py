@@ -21,13 +21,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for verbalizing measure
         e.g. measure { cardinal { integer: "2 кг" } } -> "2 кг"
     """
+
+    layout = [["cardinal"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="measure", weight=weight)

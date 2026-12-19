@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing a telephone number whose tagger already wrote the spoken parts, e.g.
         telephone { country_code: "one" number_part: "one two three, one two three, five six seven eight" extension: "one" }
@@ -37,6 +38,29 @@ class TelephoneFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["country_code", "number_part"],
+        ["country_code", "number_part", "extension"],
+        ["country_code", "number_part", "extension", "field_order"],
+        ["country_code", "number_part", "extension", "field_order", "preserve_order"],
+        ["country_code", "number_part", "extension", "preserve_order"],
+        ["country_code", "number_part", "extension", "preserve_order", "field_order"],
+        ["country_code", "number_part", "field_order"],
+        ["country_code", "number_part", "field_order", "preserve_order"],
+        ["country_code", "number_part", "preserve_order"],
+        ["country_code", "number_part", "preserve_order", "field_order"],
+        ["number_part"],
+        ["number_part", "extension"],
+        ["number_part", "extension", "field_order"],
+        ["number_part", "extension", "field_order", "preserve_order"],
+        ["number_part", "extension", "preserve_order"],
+        ["number_part", "extension", "preserve_order", "field_order"],
+        ["number_part", "field_order"],
+        ["number_part", "field_order", "preserve_order"],
+        ["number_part", "preserve_order"],
+        ["number_part", "preserve_order", "field_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

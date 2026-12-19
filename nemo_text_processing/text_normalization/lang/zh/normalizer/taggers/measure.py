@@ -17,12 +17,15 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     '''
     1kg  -> tokens { measure { cardinal { integer: "一" } units: "千克" } }
     '''
+
+    layout = [["cardinal", "units"], ["decimal", "units"]]
 
     def __init__(
         self,

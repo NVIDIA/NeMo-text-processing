@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.punctuation import PunctuationFst
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Finite state transducer for classifying word. Considers sentence boundary exceptions.
         e.g. sleep -> tokens { name: "sleep" }
@@ -40,6 +41,8 @@ class WordFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, punctuation: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="word", deterministic=deterministic, weight=weight)

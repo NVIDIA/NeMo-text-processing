@@ -28,9 +28,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import get_various_formats
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic: as URLs, email addresses, etc.
         e.g. c d f one at a b c dot e d u -> tokens { electronic { username: "cdf1" domain: "abc.edu" } }
@@ -39,6 +40,8 @@ class ElectronicFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["protocol"], ["username", "domain"]]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

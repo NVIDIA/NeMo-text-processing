@@ -23,6 +23,8 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SIGMA,
     NEMO_SPACE,
     NEMO_WHITE_SPACE,
+    TOKEN_CLOSE,
+    TOKEN_OPEN,
 )
 from nemo_text_processing.text_normalization.base.graph_utils import VerbalizeFst as BaseVerbalizeFst
 from nemo_text_processing.text_normalization.base.graph_utils import delete_space
@@ -49,10 +51,10 @@ class VerbalizeFst(BaseVerbalizeFst):
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
         token = (
-            pynutil.delete("tokens {")
+            pynutil.delete(TOKEN_OPEN)
             + pynini.closure(delete_space)
             + types
             + pynini.closure(delete_space)
-            + pynutil.delete(" }")
+            + pynutil.delete(TOKEN_CLOSE)
         )
         return pynini.closure(pynini.closure(delete_space) + token + pynini.closure(delete_space)).optimize()

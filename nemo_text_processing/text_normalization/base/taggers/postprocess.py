@@ -28,6 +28,8 @@ class PostProcessFst(TokenFst):
         weight: the grammar's weight in a UnionFst's union
     """
 
+    fields = set()
+
     def __init__(self, lang: str, deterministic: bool = True, weight: float = 0):
         super().__init__(name="postprocess", deterministic=deterministic, weight=weight)
         self.fst = pynini.cdrewrite("", "", "", NEMO_SIGMA)

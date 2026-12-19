@@ -16,12 +16,15 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
+from nemo_text_processing.text_normalization.base import Punctuation
 
 
-class PunctuationFst(TokenFst):
+class PunctuationFst(Punctuation):
     """
     Finite state transducer for classifying punctuation for Vietnamese
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="punctuation", deterministic=deterministic, weight=weight)

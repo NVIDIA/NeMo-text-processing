@@ -24,14 +24,17 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal, e.g.
         decimal { integer_part: "零" fractional_part: "五" } -> 零点五
         decimal { positive: "-" integer_part: "零" fractional_part: "五" } -> マイナス零点五
     """
+
+    layout = [["integer_part", "fractional_part"], ["negative", "integer_part", "fractional_part"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

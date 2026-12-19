@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import NUMBER_NAMES
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA_OR_SPACE
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone, which includes country code, number part and extension
 
@@ -38,6 +39,8 @@ class TelephoneFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

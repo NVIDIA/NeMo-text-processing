@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_hyphen,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure
         e.g. իննսունյոթ հերց -> measure { cardinal { integer: "97" } units: "Հց" }
@@ -41,6 +42,8 @@ class MeasureFst(TokenFst):
         TODO add cased input support
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"]]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="measure", weight=weight)

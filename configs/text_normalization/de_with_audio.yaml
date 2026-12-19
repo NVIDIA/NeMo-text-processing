@@ -16,13 +16,12 @@ cache_dir: cache/de_with_audio
 overwrite_cache: false
 tagger_far: tn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: tn_${deterministic}_verbalizer.far
-final_far: tn_final.far
 audio_tagger_far: tn_${input_case}_tokenize_with_audio.far
 audio_verbalizer_far: tn_verbalizer_with_audio.far
+fuse: true
 
 punct_pre_process: true
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 
 n_jobs: -2
@@ -32,7 +31,6 @@ n_tagged: 30
 manifest_asr_pred_field: pred_text
 cer_threshold: -1
 
-normalizer: de.yaml
 audio:
   taggers:
     punctuation:

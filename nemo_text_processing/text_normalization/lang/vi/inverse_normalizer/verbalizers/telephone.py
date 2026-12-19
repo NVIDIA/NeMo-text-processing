@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing telephone, e.g.
         telephone { number_part: "123-123-5678" } -> 123-123-5678
@@ -34,6 +35,8 @@ class TelephoneFst(TokenFst):
         telephone { number_part: "1234 5678 9101 2345" } -> 1234 5678 9101 2345
         telephone { number_part: "x86" } -> x86
     """
+
+    layout = [["country_code", "number_part"], ["number_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

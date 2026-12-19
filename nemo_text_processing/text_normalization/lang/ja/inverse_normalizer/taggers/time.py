@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifing time, e.g.,
     一時三十分 -> time { hours: "1" minutes: "0" }
@@ -29,6 +30,40 @@ class TimeFst(TokenFst):
     正午一分前 -> time { hours: "正午" minutes: "1" suffix: "前" }
     正午十分過ぎ -> time { hours: "正午" minutes: "10" suffix: "過ぎ" }
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "seconds"],
+        ["hours", "seconds", "minutes"],
+        ["hours", "seconds", "minutes", "suffix"],
+        ["hours", "seconds", "suffix"],
+        ["hours", "suffix"],
+        ["minutes"],
+        ["minutes", "hours"],
+        ["minutes", "hours", "seconds"],
+        ["minutes", "hours", "seconds", "suffix"],
+        ["minutes", "hours", "suffix"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "hours"],
+        ["minutes", "seconds", "hours", "suffix"],
+        ["minutes", "seconds", "suffix"],
+        ["minutes", "suffix"],
+        ["seconds"],
+        ["seconds", "hours"],
+        ["seconds", "hours", "minutes"],
+        ["seconds", "hours", "minutes", "suffix"],
+        ["seconds", "hours", "suffix"],
+        ["seconds", "minutes"],
+        ["seconds", "minutes", "hours"],
+        ["seconds", "minutes", "hours", "suffix"],
+        ["seconds", "minutes", "suffix"],
+        ["seconds", "suffix"],
+        ["suffix"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

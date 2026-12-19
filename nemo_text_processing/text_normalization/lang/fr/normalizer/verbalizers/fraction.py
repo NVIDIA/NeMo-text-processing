@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for verbalizing fraction
             e.g. tokens { fraction { integer: "treinta y tres" numerator: "cuatro" denominator: "quinto" } } ->
@@ -36,6 +37,13 @@ class FractionFst(TokenFst):
             ordinal: OrdinalFst
             weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator", "morphosyntactic_features"],
+        ["negative", "integer_part", "numerator", "denominator", "morphosyntactic_features"],
+        ["negative", "numerator", "denominator", "morphosyntactic_features"],
+        ["numerator", "denominator", "morphosyntactic_features"],
+    ]
 
     def __init__(self, ordinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

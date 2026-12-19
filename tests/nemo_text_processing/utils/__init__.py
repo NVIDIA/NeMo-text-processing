@@ -17,6 +17,8 @@ import os
 from hydra import compose, initialize_config_dir
 from omegaconf import OmegaConf
 
+from nemo_text_processing.configs.text_normalization.schema import Config
+
 CACHE_DIR = None
 RUN_AUDIO_BASED_TESTS = False
 CONFIG_DIR = os.path.join(
@@ -38,12 +40,13 @@ def set_cache_dir(path: str = None):
 def load_config(name: str, inverse: bool = False, **overrides):
     """
     The TN config configs/text_normalization/<name>.yaml, or with inverse the ITN config
-    configs/inverse_text_normalization/<name>.yaml, with overrides merged over it, e.g. cache_dir=CACHE_DIR.
+    configs/inverse_text_normalization/<name>.yaml, over the schema and with overrides merged over it, e.g.
+    cache_dir=CACHE_DIR. The schema carries the graph classes, so cli.py merges it the same way.
     """
     with initialize_config_dir(
         config_dir=os.path.abspath(ITN_CONFIG_DIR if inverse else CONFIG_DIR), version_base="1.3"
     ):
-        return OmegaConf.merge(compose(config_name=name), overrides)
+        return OmegaConf.merge(OmegaConf.structured(Config), compose(config_name=name), overrides)
 
 
 def set_audio_based_tests(run_audio_based: bool = False):

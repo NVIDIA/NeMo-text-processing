@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, delete_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         vigésimo primeiro -> ordinal { integer: "21" morphosyntactic_features: "o" }
@@ -34,6 +35,8 @@ class OrdinalFst(TokenFst):
     Args:
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

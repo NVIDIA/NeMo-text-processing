@@ -35,7 +35,6 @@ A glob starting with ../ names another language's files, run here under this lan
 A file runs once per label with a section matching it; that label's matching sections merge in order, later ones
 overriding earlier ones, and the label names the tests (::12[itn_cased]) when a file runs under more than one:
     input_case          required; cased or lower_cased
-    post_process        the TN config's post_process, default true
     punct_post_process  normalize(punct_post_process=...), default false
     strip               compare after stripping both sides, default false
     audio               pass if the expected text is among NormalizerWithAudio's candidates, default false
@@ -145,7 +144,6 @@ class CaseFile(pytest.File):
                 lang,
                 KINDS[kind],
                 rule["input_case"],
-                rule.getboolean("post_process", True),
                 rule.getboolean("punct_post_process", False),
                 rule.getboolean("strip", False),
                 rule.getboolean("audio", False) or multiple,
@@ -172,18 +170,15 @@ class CaseItem(pytest.Item):
         self.expected = expected
 
     def runtest(self):
-        lang, inverse, input_case, post_process, punct_post_process, strip, audio, n_tagged, multiple = (
-            self.case_config
-        )
+        lang, inverse, input_case, punct_post_process, strip, audio, n_tagged, multiple = self.case_config
         expected = [self.expected] if isinstance(self.expected, str) else self.expected
         expected = [e.strip() for e in expected] if strip else expected
         if not audio:
-            key = (lang, inverse, input_case, post_process)
+            key = (lang, inverse, input_case)
             if key not in NORMALIZERS:
                 overrides = dict(cache_dir=utils.CACHE_DIR, input_case=input_case)
-                overrides.update({} if inverse else dict(post_process=post_process))
                 NORMALIZERS[key] = Normalizer(utils.load_config(lang, inverse=inverse, **overrides))
-            pred = NORMALIZERS[key].normalize(self.test_input, verbose=False, punct_post_process=punct_post_process)
+            pred = NORMALIZERS[key].normalize(self.test_input, punct_post_process=punct_post_process)
             assert (pred.strip() if strip else pred) in expected
         with_audio = os.path.exists(os.path.join(utils.CONFIG_DIR, f"{lang}_with_audio.yaml"))
         if not inverse and (audio or (utils.RUN_AUDIO_BASED_TESTS and with_audio)):

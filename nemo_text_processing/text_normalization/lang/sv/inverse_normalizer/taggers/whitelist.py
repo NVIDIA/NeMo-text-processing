@@ -25,9 +25,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     string_map_cased,
 )
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelisted tokens
         e.g. sankt -> tokens { name: "s:t" }
@@ -40,6 +41,8 @@ class WhiteListFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", weight=weight)

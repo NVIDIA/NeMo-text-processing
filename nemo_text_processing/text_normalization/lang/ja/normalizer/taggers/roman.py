@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space, load_labels
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for classifying Roman numerals in supported contexts.
 
@@ -27,6 +28,8 @@ class RomanFst(TokenFst):
         Chapter IV -> tokens { name: "Chapter 四" }
         Century XXI -> tokens { name: "Century 二十一" }
     """
+
+    layout = [["name"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="roman", deterministic=deterministic, weight=weight)

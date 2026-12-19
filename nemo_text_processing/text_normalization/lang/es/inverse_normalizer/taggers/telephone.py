@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_PLUS
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
         uno dos tres uno dos tres cinco seis siete ocho -> { number_part: "123-123-5678" }.
@@ -43,6 +44,8 @@ class TelephoneFst(TokenFst):
             input_case: accepting either "lower_cased" or "cased" input.
             weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["number_part"]]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

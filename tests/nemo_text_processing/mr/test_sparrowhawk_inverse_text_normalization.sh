@@ -1,1 +1,0 @@
-../utils/test_sparrowhawk.sh

@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { month: "february" day: "five" year: "twenty twelve" preserve_order: true } -> february fifth twenty twelve
@@ -39,6 +40,27 @@ class DateFst(TokenFst):
         lm: whether to use for hybrid LM
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "preserve_order"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "year"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "preserve_order"],
+        ["text"],
+        ["text", "preserve_order"],
+        ["text", "year"],
+        ["text", "year", "preserve_order"],
+        ["year"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, ordinal: TokenFst, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

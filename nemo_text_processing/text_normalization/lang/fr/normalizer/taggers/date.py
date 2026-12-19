@@ -7,6 +7,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Dates
 
 # TODO: add articles? 'le...'
 
@@ -21,10 +22,12 @@ delete_leading_zero = (
 ) + NEMO_DIGIT_ARABIC  # reminder, NEMO_DIGIT_ARABIC = filter on digits
 
 
-class DateFst(TokenFst):
+class DateFst(Dates):
     '''Finite state transducer for classyfing dates, e.g.:
     '02.03.2003' -> date {day: 'deux' month: 'mai' year: 'deux mille trois' preserve order: true}
     '''
+
+    layout = [["date"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="dates", deterministic=deterministic, weight=weight)

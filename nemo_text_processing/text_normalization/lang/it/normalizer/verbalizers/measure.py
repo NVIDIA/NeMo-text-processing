@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     delete_field,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for verbalizing measure, e.g.
         measure { cardinal { integer: "due" units: "grammi" } } -> "due grammi"
@@ -36,6 +37,17 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units"],
+        ["decimal", "units", "preserve_order"],
+        ["units", "cardinal"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal"],
+        ["units", "decimal", "preserve_order"],
+    ]
 
     def __init__(self, decimal: TokenFst, cardinal: TokenFst, deterministic: bool, weight: float = 0):
         super().__init__(name="measure", deterministic=deterministic, weight=weight)

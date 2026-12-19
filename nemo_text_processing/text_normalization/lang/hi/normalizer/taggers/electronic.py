@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import NEMO_DIGIT_DEVANAGARI
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic: as URLs, email addresses, file paths,
     IP addresses, domains, and chemical formulas.
@@ -34,6 +35,8 @@ class ElectronicFst(TokenFst):
         e.g. 192.168.1.1 -> tokens { electronic { domain: "192.168.1.1" } }
 
     """
+
+    layout = [["domain"], ["fragment_id"], ["path"], ["protocol", "domain"], ["username", "domain"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

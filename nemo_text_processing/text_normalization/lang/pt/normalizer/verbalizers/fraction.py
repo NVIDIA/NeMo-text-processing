@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for verbalizing Portuguese fraction numbers, e.g.
         fraction { numerator: "um" denominator: "meio" morphosyntactic_features: "ordinal" } -> um meio
@@ -45,6 +46,13 @@ class FractionFst(TokenFst):
             for False multiple options (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator", "morphosyntactic_features"],
+        ["negative", "integer_part", "numerator", "denominator", "morphosyntactic_features"],
+        ["negative", "numerator", "denominator", "morphosyntactic_features"],
+        ["numerator", "denominator", "morphosyntactic_features"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

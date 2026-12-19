@@ -34,14 +34,22 @@ from nemo_text_processing.text_normalization.base.taggers.electronic import (
     username_string,
     www,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic strings in pt-BR:
         abc@hotmail.com -> electronic { username: "abc" domain: "hotmail.com" preserve_order: true }
         https://www.abc.com -> electronic { protocol: "https://www." domain: "abc.com" preserve_order: true }
     """
+
+    layout = [
+        ["domain", "preserve_order"],
+        ["protocol", "domain", "preserve_order"],
+        ["username", "domain", "preserve_order"],
+        ["username", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

@@ -13,11 +13,14 @@ cache_dir: cache/rw
 overwrite_cache: false
 tagger_far: tn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: tn_${deterministic}_verbalizer.far
-final_far: tn_final.far
+compress:
+  tokenize: true
+  prune: 0
+fuse: true
+spanner: true
 
 punct_pre_process: false
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 
 n_jobs: -2
@@ -30,26 +33,31 @@ cer_threshold: -1
 normalizer:
   taggers:
     punctuation:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     cardinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     time:
+      layout: [[hours, minutes]]
       graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.TimeFst
       weight: 1.05
       args:
         deterministic: ${deterministic}
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.rw.normalizer.taggers.WhiteListFst
       weight: 1.01
       args:
         deterministic: ${deterministic}
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.WordFst
       weight: 1.5
       args:
@@ -57,14 +65,17 @@ normalizer:
         deterministic: ${deterministic}
   verbalizers:
     cardinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.rw.normalizer.verbalizers.CardinalFst
       args:
         deterministic: ${deterministic}
     time:
+      layout: [[hours, minutes]]
       graph: nemo_text_processing.text_normalization.lang.rw.normalizer.verbalizers.VerbalizeTimeFst
       args:
         deterministic: ${deterministic}
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
       args:
         deterministic: ${deterministic}

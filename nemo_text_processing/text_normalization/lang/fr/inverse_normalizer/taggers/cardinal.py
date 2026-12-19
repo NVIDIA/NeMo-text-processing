@@ -25,6 +25,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.fr.graph_utils import NEMO_SIGMA
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
 def rewrite(cardinal: 'pynini.FstLike') -> 'pynini.FstLike':
@@ -87,7 +88,7 @@ def rewrite(cardinal: 'pynini.FstLike') -> 'pynini.FstLike':
     return graph @ cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. mois vingt-trois -> cardinal { negative: "-" integer: "23"}
@@ -102,6 +103,8 @@ class CardinalFst(TokenFst):
     This is done through a context dependent rewrite that attempts to map old spelling to new.
     e.g. cent cinquante et un -> cent-cinquante-et-un
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

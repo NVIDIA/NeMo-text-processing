@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path, load_labels
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelist, e.g.
         մ.թ.ա. -> tokens { name: "մեր թվարկությունից առաջ" }
@@ -31,6 +32,8 @@ class WhiteListFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str, deterministic: bool = True, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

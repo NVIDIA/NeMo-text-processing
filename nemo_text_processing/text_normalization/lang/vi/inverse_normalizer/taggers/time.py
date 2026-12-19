@@ -25,9 +25,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. hai rưỡi -> time { hours: "2" minutes: "30" }
@@ -35,6 +36,17 @@ class TimeFst(TokenFst):
         e.g. ba phút hai giây -> time { minutes: "3" seconds: "2" }
         e.g. mười giờ chín phút bốn mươi lăm giây -> time { hours: "10" minutes: "9" seconds: "45" }
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "zone"],
+        ["hours", "minutes", "zone"],
+        ["hours", "zone"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "zone"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

@@ -16,9 +16,10 @@
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure, e.g.
         "два килограма" -> measure { cardinal { integer: "2 кг" } }
@@ -29,6 +30,8 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal"]]
 
     def __init__(self, tn_measure, deterministic: bool = True, weight: float = 0):
         super().__init__(name="measure", deterministic=deterministic, weight=weight)

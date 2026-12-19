@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure
         e.g. 십이 킬로그램 -> measure { cardinal { integer: "12" } units: "kg" }
@@ -34,6 +35,8 @@ class MeasureFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"], ["fraction", "units"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="measure", weight=weight)

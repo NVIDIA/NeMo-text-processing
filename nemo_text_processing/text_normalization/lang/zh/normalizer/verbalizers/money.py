@@ -22,15 +22,27 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing fraction e.g.
         tokens { money { integer: "二" currency: "$"} } -> 二美元
         tokens { money { integer: "三" major_unit: "块"} } -> 三块
         tokens { money { currency: "$" integer: "二" } } -> 二美元
     """
+
+    layout = [
+        ["integer_part", "currency"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_min"],
+        ["integer_part", "fractional_part", "currency"],
+        ["integer_part", "fractional_part", "quantity", "currency"],
+        ["integer_part", "quantity", "currency"],
+        ["negative", "integer_part", "fractional_part", "currency"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency"],
+    ]
 
     def __init__(self, decimal: TokenFst, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

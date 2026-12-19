@@ -27,5 +27,5 @@ class TestFullSentences:
     @pytest.mark.run_only_on('CPU')
     @pytest.mark.unit
     def test_denorm(self, test_input, expected):
-        pred = self.inverse_normalizer_he.normalize(test_input, verbose=False)
+        pred = self.inverse_normalizer_he.normalize(test_input)
         assert pred == expected

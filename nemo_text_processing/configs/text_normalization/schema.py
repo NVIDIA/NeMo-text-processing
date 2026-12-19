@@ -27,10 +27,34 @@ class Entry:
     rules: Optional[List[Any]] = None
     weight: float = 0.0
     args: Dict[str, Any] = field(default_factory=dict)
+    layout: Optional[List[List[str]]] = None
+
+
+@dataclass
+class Compress:
+    """
+    How a graph is represented for decoding. tokenize folds its output labels onto single arcs
+    (utils/far_compress.py), which the Normalizer's decoder maps back after the shortest path. prune is how many
+    input bytes ahead an arc's target must be able to read before it is followed, 0 for no lookahead.
+    """
+
+    tokenize: bool = False
+    prune: int = 0
 
 
 @dataclass
 class Graph:
+    """
+    The Normalizer's graphs: tagger, verbalizer, post_processor and spanner, each the class and args it is built
+    with, and the taggers and verbalizers entries the first two are built from (the post-processor's are final). The
+    spanner is built from taggers as well, and only when the top-level spanner flag is set. Each one's args.name is
+    both its constructor name and the key it is stored under in its .far.
+    """
+
+    tagger: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst", args={"name": "tokenize_and_classify"}))
+    verbalizer: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.VerbalizeFst", args={"name": "verbalize"}))
+    post_processor: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.PostProcessFst", args={"name": "post_process"}))
+    spanner: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.SpannerFst", args={"name": "spanner"}))
     taggers: Dict[str, Entry] = field(default_factory=dict)
     verbalizers: Dict[str, Entry] = field(default_factory=dict)
 
@@ -39,9 +63,9 @@ class Graph:
 class Config:
     """
     The defaults of a language's TN config (configs/text_normalization/<lang>.yaml): its run keys (cli.py's command
-    line); normalizer, the Normalizer's taggers and verbalizers or the path of a config holding them; audio, the same
-    for NormalizerWithAudio, whose presence selects it; and final, the sentence-level post-processor. normalizer and
-    audio are Any because OmegaConf cannot type a Union of a str and a dataclass.
+    line); normalizer, the Normalizer's taggers and verbalizers (cli.py reads <lang>.yaml's when empty); audio, the same for NormalizerWithAudio, whose
+    presence selects it; and final, the sentence-level post-processor. audio is Any because OmegaConf cannot type a
+    Union of a str and a dataclass.
     """
 
     deterministic: bool = True
@@ -55,16 +79,24 @@ class Config:
     output_field: str = "normalized"
     cache_dir: Optional[str] = None
     overwrite_cache: bool = False
+    tagger_far: Optional[str] = None
+    verbalizer_far: Optional[str] = None
+    audio_tagger_far: Optional[str] = None
+    audio_verbalizer_far: Optional[str] = None
+    compress: Compress = field(default_factory=Compress)
+    fuse: bool = False
+    spanner: bool = False
+    runtime: str = "pynini"
+    stream: bool = False
     n_jobs: int = -2
     batch_size: int = 200
     punct_pre_process: bool = False
     punct_post_process: bool = False
-    post_process: bool = True
     max_number_of_permutations_per_split: int = 729
     verbose: bool = False
     n_tagged: int = 30
     manifest_asr_pred_field: str = "pred_text"
     cer_threshold: float = -1
-    normalizer: Any = None
+    normalizer: Graph = field(default_factory=Graph)
     audio: Any = None
     final: Optional[Entry] = None

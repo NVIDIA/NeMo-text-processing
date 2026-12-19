@@ -22,15 +22,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying cardinals
         e.g. 스물세번째 -> ordinal {integer: "23", 23번째}
         e.g. 사십오번째 -> ordinal but the integer part is written in cardinal(due to korean grammar)
         { integer: "45", 45번쨰}
     """
+
+    layout = [["integer"], ["integer", "counter"], ["integer", "counter", "suffix"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

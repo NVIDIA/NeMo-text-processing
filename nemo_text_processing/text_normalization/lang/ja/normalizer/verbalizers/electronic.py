@@ -28,10 +28,22 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.ja.graph_utils import NEMO_NARROW_NON_BREAK_SPACE
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """Verbalizes structured Japanese electronic tokens."""
+
+    layout = [
+        ["domain"],
+        ["domain", "preserve_order"],
+        ["protocol", "domain"],
+        ["protocol", "domain", "path"],
+        ["protocol", "domain", "path", "preserve_order"],
+        ["protocol", "domain", "preserve_order"],
+        ["username", "domain"],
+        ["username", "domain", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

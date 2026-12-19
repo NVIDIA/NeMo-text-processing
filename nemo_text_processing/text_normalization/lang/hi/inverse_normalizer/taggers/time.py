@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import DEVANAGARI_DIGIT, integer_to_devanagari
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
         Finite state transducer for classifying time,
         e.g. एक बजके सात मिनट -> time { hours: "१" minutes: "७" }
@@ -34,6 +35,14 @@ class TimeFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "seconds"],
+        ["minutes", "seconds"],
+    ]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="time", weight=weight)

@@ -15,15 +15,10 @@
 
 import csv
 import importlib
-import json
 import os
 import string
-import time
-from typing import Dict
 
 import pynini
-from omegaconf import DictConfig, ListConfig, OmegaConf
-from pynini.export import export
 from pynini.lib import byte, pynutil, utf8
 
 from nemo_text_processing import logger
@@ -47,9 +42,24 @@ NEMO_PUNCT = pynini.union(*map(pynini.escape, string.punctuation)).optimize()
 NEMO_GRAPH = pynini.union(NEMO_ALNUM, NEMO_PUNCT).optimize()
 
 NEMO_SIGMA = pynini.closure(NEMO_CHAR)
+# \x01 opens a span and \x03 closes it; the class's own byte follows the opener, taken from the rest of the band,
+# so a span says what it is in two bytes and nothing in the band can appear in text. The band skips \t \n \r, which
+# text does carry: a class byte on one of those reads as whitespace and the span is lost
+SPAN_OPEN, SPAN_CLOSE = "\x01", "\x03"
+# a token group in the tagger's output; it never meets a span, which the tagger reads off its input
+TOKEN_OPEN, TOKEN_CLOSE = "\x01", "\x02"
+SPAN_CLASS_BYTES = tuple(c for c in range(4, 32) if chr(c) not in "\t\n\r")
+SPAN_MARKS = pynini.union(*(chr(c) for c in range(1, 32) if chr(c) not in "\t\n\r"))
+NEMO_UNMARKED = pynini.closure(pynini.difference(NEMO_CHAR, SPAN_MARKS))
+# unmarked text never competes with a class reading -- a routed class needs its marks and a bare word cannot hold
+# one -- so the passthrough costs nothing; at 100 a word, a line's cost reached the thousands, where float32 cannot
+# resolve the grammars' 1e-4 preferences ("one hundred and eighteen" lost to "one hundred eighteen")
+UNMARKED_WEIGHT = 0.0
 
 MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
+MAX_NEG_WEIGHT = -1000.0
+MAX_POS_WEIGHT = 1000.0
 
 delete_space = pynutil.delete(NEMO_WHITE_SPACE)
 delete_zero_or_one_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 0, 1))
@@ -67,37 +77,29 @@ INPUT_CASED = "cased"
 INPUT_LOWER_CASED = "lower_cased"
 
 
-class PostInit(type):
-    """Calls __post_init__ once __init__, the whole subclass chain of it, has returned."""
-
-    def __call__(cls, *args, **kwargs):
-        self = super().__call__(*args, **kwargs)
-        self.__post_init__()
-        return self
-
-
-class GraphFst(metaclass=PostInit):
+class GraphFst:
     """
-    A grammar whose fst is restored from a .far cache in which it is stored under name (see load_cache), else None
-    for the subclass to build in its __init__; once __init__ returns, a built fst is written to far_file, if given,
-    with config beside it under __config__.
+    A grammar built by the subclass in its __init__, or restored from a .far cache without running __init__ (the
+    load_cache classmethod). The cache itself -- reading and writing the .far, and the config each grammar is checked
+    against -- belongs to the owner (utils/normalize_utils.py).
 
     Args:
         name: the grammar's name, under which it is stored in the .far cache
-        far_file: path of the .far cache. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
-        config: what the fst is built from, as plain JSON-serializable values; a cache built from a different config
-            is rebuilt
     """
 
-    def __init__(self, name: str, far_file: str = None, overwrite_cache: bool = False, config=None):
+    def __init__(self, name: str):
         self.name = name
-        self.config = json.dumps(config, sort_keys=True, default=str)
-        self.fst = self.load_cache(far_file, overwrite_cache)
-        self.far_file = None if self.fst is not None else far_file
+        self.fst = None
 
-    def __post_init__(self):
-        self.write_cache(self.far_file)
+    def __call__(self, text: "pynini.FstLike", nshortest: int = 1) -> "pynini.Fst":
+        """
+        The output lattice of text through fst: its nshortest paths, projected to the output side. Empty if fst
+        rejects text. text is a string, escaped here, or a lattice another grammar produced: a folded grammar outputs
+        merged labels, which are not a string until the owner's decoder -- itself a GraphFst -- has mapped them back.
+        """
+        lattice = pynini.escape(text) if isinstance(text, str) else text
+        lattice = pynini.shortestpath(lattice @ self.fst, nshortest=nshortest, unique=True)
+        return lattice.project("output").rmepsilon()
 
     @property
     def fst(self) -> "pynini.FstLike":
@@ -107,46 +109,20 @@ class GraphFst(metaclass=PostInit):
     def fst(self, fst):
         self._fst = fst
 
-    @staticmethod
-    def generator_main(file_name: str, graphs: Dict[str, "pynini.FstLike"]):
+    @classmethod
+    def load_cache(cls, name: str, fst: "pynini.FstLike", **attrs) -> "GraphFst":
         """
-        Exports graph as OpenFst finite state archive (FAR) file with given file name and rule name.
+        An instance of cls holding fst under name, made without running __init__, with attrs set on it. The caller
+        has read fst from the .far cache and checked its config there (utils/normalize_utils.restore).
 
         Args:
-            file_name: exported file name
-            graphs: Mapping of a rule name and Pynini WFST graph to be exported
+            name: the grammar's name in the .far cache
+            fst: the grammar read from the cache
         """
-        exporter = export.Exporter(file_name)
-        for rule, graph in graphs.items():
-            exporter[rule] = graph.optimize()
-        exporter.close()
-        logger.info(f"Created {file_name}")
-
-    def load_cache(self, far_file: str = None, overwrite_cache: bool = False) -> "pynini.FstLike":
-        """
-        The grammar stored under name in far_file, or None if there is no far_file, it does not exist, it was built
-        from a different config, or overwrite_cache.
-
-        Args:
-            far_file: path of the .far cache. None for no cache.
-            overwrite_cache: ignore far_file even if it exists
-        """
-        fst = None
-        if not overwrite_cache and far_file and os.path.exists(far_file):
-            far = pynini.Far(far_file, mode="r")
-            if far.find("__config__") and far.get_fst().string() == self.config:
-                fst = far[self.name]
-                logger.info(f"{type(self).__name__}.fst was restored from {far_file}.")
-            else:
-                logger.info(f"{far_file} was built from a different config, rebuilding {type(self).__name__}.")
-        return fst
-
-    def write_cache(self, far_file: str = None):
-        if far_file:
-            os.makedirs(os.path.dirname(os.path.abspath(far_file)), exist_ok=True)
-            self.generator_main(
-                far_file, {self.name: self.fst, "__config__": pynini.accep(pynini.escape(self.config))}
-            )
+        self = cls.__new__(cls)
+        self.name, self.fst = name, fst
+        [setattr(self, k, v) for k, v in attrs.items()]
+        return self
 
 
 class TokenFst(GraphFst):
@@ -154,26 +130,46 @@ class TokenFst(GraphFst):
     The grammar of one semiotic class, built by the subclass in its __init__: a tagger, which wraps its output in
     name { } (add_tokens), or a verbalizer, which strips it (delete_tokens). A UnionFst unions it at weight.
 
+    A subclass declares the shape of its tag with two class attributes, which a config entry may override:
+
+        fields: every field the tag may carry, e.g. {"hours", "minutes", "seconds", "suffix", "zone"}. Required:
+            a class that declares none cannot be instantiated.
+        layout: the field sequences the grammar accepts, each a list of field names in order, e.g.
+            [["hours"], ["hours", "minutes"], ["hours", "minutes", "seconds"]]; a name may carry a ``name:class``
+            annotation naming the semiotic class its value comes from. It limits the field orders the permutation
+            generator tries for the class, and a tagger layout equal to its verbalizer's marks the class fusable --
+            so the sequences are kept sorted, or two grammars accepting the same orders will not compare equal.
+            None, the default, means the grammar accepts every order, and the generator permutes lazily over the
+            fields a token carries rather than walking a trie.
+
     Args:
         name: the class's name, its token name and the rule name in the .far cache
         deterministic: if True will provide a single transduction option,
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
-        far_file: path of the .far cache. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
+        fields: overrides the class attribute of the same name
+        layout: overrides the class attribute of the same name
     """
+
+    layout = None
 
     def __init__(
         self,
         name: str,
         deterministic: bool = True,
         weight: float = None,
-        far_file: str = None,
-        overwrite_cache: bool = False,
+        fields: set = None,
+        layout: list = None,
     ):
         self.deterministic = deterministic
         self.weight = weight
-        super().__init__(name, far_file, overwrite_cache)
+        if fields is not None:
+            self.fields = set(fields)
+        if layout is not None:
+            self.layout = [list(sequence) for sequence in layout]
+        if self.fields is None:
+            raise ValueError(f"{type(self).__name__} declares no fields: every semiotic class must declare its own.")
+        super().__init__(name)
 
     def add_tokens(self, fst) -> "pynini.FstLike":
         """
@@ -209,102 +205,62 @@ class TokenFst(GraphFst):
         return res @ pynini.cdrewrite(pynini.cross("\u00a0", " "), "", "", NEMO_SIGMA)
 
 
+    def add_router(self, byte: int):
+        """
+        Makes this class read the span the spanner marked for it: the opener and its byte come off the input and the
+        class tags what is inside as it always did. The marks are required, not optional -- reading bare text would
+        let the class take a span another class opened, and the text between spans is not its to read.
+
+        Args:
+            byte: the class's own byte, SPAN_CLASS_BYTES at its position in the tagger's grammars
+        """
+        strip = pynutil.delete(SPAN_OPEN + chr(byte)) + NEMO_UNMARKED + pynutil.delete(SPAN_CLOSE)
+        self.fst = (strip @ self.fst).optimize()
+
+
 class UnionFst(GraphFst):
     """
-    A GraphFst built from the entries of fst_dict (a config section's entries). Each entry {graph | rules, weight,
-    args} is either a class (graph, a full Python import path) built with args and weight, where a string arg naming
-    another entry is that entry's built grammar, or a list of cdrewrite rules (see grammar). The entries, all but those
-    in RESERVED, are unioned at their weights into types, which join(types) makes into a sentence; the preprocess
-    entry's graph, if present, is applied to the input first and the postprocess entry's to the output last. A
-    subclass sets RESERVED and defines join.
+    A GraphFst built from fst_dict, the built grammars of a config section by name (utils/normalize_utils.
+    build_grammars). All but those in RESERVED are unioned at their weights into types, which join(types) makes into a
+    sentence; the preprocess grammar, if present, is applied to the input first and the postprocess grammar to the
+    output last. A subclass sets RESERVED and defines join.
 
     Args:
         name: the rule name in the .far cache
-        fst_dict: the entries the grammar is built from, by name
-        far_file: path of the .far cache. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
-        config: what the cache is checked against (see GraphFst); fst_dict if None
+        fst_dict: the grammars the union is built from, by name
     """
 
     RESERVED = ("preprocess", "postprocess")
 
-    def __init__(
-        self, name: str, fst_dict: dict = {}, far_file: str = None, overwrite_cache: bool = False, config=None
-    ):
+    def __init__(self, name: str, fst_dict: dict = {}):
         self.fst_dict = fst_dict
-        if config is None:
-            config = OmegaConf.to_container(fst_dict, resolve=True) if isinstance(fst_dict, DictConfig) else fst_dict
-        super().__init__(name, far_file, overwrite_cache, config)
-        if self.fst is None:
-            logger.info(f"Creating {type(self).__name__} grammars.")
-            self.fst = self.build()
+        super().__init__(name)
+        logger.info(f"Creating {type(self).__name__} grammars.")
+        self.fst = self.build()
 
-    def grammar(self, name: str, entry: dict = None):
-        """
-        The grammar of entry <name>, built on first use: its graph class built with its args, or, for an entry with
-        rules instead of graph, the (input, output, left, right[, mode]) rules compiled as cdrewrite(cross(input,
-        output), left, right, mode=mode) and composed in order, mode "obl" unless given; each element is a string or a
-        list of strings (unioned), with "" for no context. Either way the grammar is given the entry's weight, which
-        build applies.
-
-        An arg naming another entry gets that entry's grammar, shared. An arg that is itself an entry ({graph | rules,
-        weight, args}) gets a new grammar built from it, not shared: entry is that inline entry, built fresh under name.
-        """
-        shared = entry is None
-        if shared:
-            if name in self.grammars:
-                return self.grammars[name]
-            entry = self.fst_dict[name]
-        start_time = time.time()
-        if entry.get("rules") is not None:
-            token = TokenFst(name=name, weight=entry.get("weight", 0.0))
-            graph = pynini.cdrewrite("", "", "", NEMO_SIGMA)
-            for rule in entry["rules"]:
-                tau_in, tau_out, left, right, *mode = [
-                    pynini.union(*x) if isinstance(x, (list, ListConfig)) else x for x in rule
-                ]
-                graph = (
-                    graph
-                    @ pynini.cdrewrite(
-                        pynini.cross(tau_in, tau_out), left, right, NEMO_SIGMA, mode=mode[0] if mode else "obl"
-                    )
-                ).optimize()
-            token.fst = graph
-        else:
-            package, cls = entry["graph"].rsplit(".", 1)
-            cls = getattr(importlib.import_module(package), cls)
-            kwargs = {
-                arg: (
-                    self.grammar(arg, value)
-                    if isinstance(value, (dict, DictConfig)) and ("graph" in value or "rules" in value)
-                    else self.grammar(value) if isinstance(value, str) and value in self.fst_dict else value
-                )
-                for arg, value in entry.get("args", {}).items()
-            }
-            token = cls(**kwargs, weight=entry.get("weight", 0.0))
-        if shared:
-            self.grammars[name] = token
-        logger.debug(f"{name}: {time.time() - start_time: .2f}s -- {token.fst.num_states()} nodes")
-        return token
+    @classmethod
+    def load_cache(cls, name: str, fst: "pynini.FstLike", **attrs) -> "UnionFst":
+        """The restored grammar (see GraphFst.load_cache), with an empty fst_dict: build never runs on it."""
+        return super().load_cache(name, fst, fst_dict={}, **attrs)
 
     def build(self) -> "pynini.FstLike":
         """
-        Every entry but those in RESERVED, unioned at its weight into types and joined into a sentence by join, between
-        the preprocess and postprocess entries' graphs.
+        Every grammar but those in RESERVED, unioned at its weight into types and joined into a sentence by join,
+        between the preprocess and postprocess grammars.
         """
-        self.grammars = {}
         types = pynini.union(
             *[
                 pynutil.add_weight(grammar.fst, grammar.weight)
-                for grammar in [self.grammar(name) for name in self.fst_dict if name not in self.RESERVED]
+                for name, grammar in self.fst_dict.items()
+                if name not in self.RESERVED
             ]
         ).optimize()
         graph = self.join(types)
 
         if "preprocess" in self.fst_dict:
-            graph = self.grammar("preprocess").fst @ graph
+            graph = self.fst_dict["preprocess"].fst @ graph
         if "postprocess" in self.fst_dict:
-            graph = graph @ self.grammar("postprocess").fst
+            graph = graph @ self.fst_dict["postprocess"].fst
         return graph.optimize()
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
@@ -314,48 +270,112 @@ class UnionFst(GraphFst):
 class ClassifyFst(UnionFst):
     """
     The tagger of a language, built from fst_dict as a UnionFst. punctuation, if present, is not
-    unioned but is the punctuation token of join, at its weight, wrapped in tokens { }; without it there are no
-    punctuation tokens. A subclass overrides join for a different sentence join (ko, ru).
+    unioned but is the punctuation token of join, at its weight, between TOKEN_OPEN and TOKEN_CLOSE; without it there
+    are no punctuation tokens. A subclass overrides join for a different sentence join (ko, ru).
 
     fst_no_digits is the tagger restricted to outputs without digits (normalize_with_audio).
 
+    With a verbalizer, a class whose tagger layout is contained in its verbalizer's (fused) is composed with that
+    verbalizer and emits its spoken form as plain text, outside any token group. Any other class stays a group for the
+    permutation path.
+
     Args:
         name: the rule name in the .far cache
-        fst_dict: the entries the tagger is built from (a language config's graph.taggers)
-        far_file: path of the .far cache: restored from if it exists, else written after building. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
+        fst_dict: the grammars the tagger is built from (a language config's graph.taggers, built)
+        verbalizer: the VerbalizeFst to fuse classes with; None for no fusion
+        router: the classes read spans a spanner marked (TokenFst.add_router), so the text between those spans is
+            passed through as it stands rather than tagged, which is why a routed tagger builds no word grammar
     """
 
     RESERVED = UnionFst.RESERVED + ("punctuation",)
+    verbalizer = None
+    router = False
 
     def __init__(
         self,
         name: str = "tokenize_and_classify",
         fst_dict: dict = {},
-        far_file: str = None,
-        overwrite_cache: bool = False,
+        verbalizer: "VerbalizeFst" = None,
+        router: bool = False,
     ):
-        whitelist = fst_dict.get("whitelist", {}).get("args", {}).get("input_file")
-        super().__init__(name, fst_dict, None if whitelist else far_file, overwrite_cache)
+        self.verbalizer, self.router = verbalizer, router
+        super().__init__(name, fst_dict)
         no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT_ARABIC))
         self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
 
-    def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
+    @classmethod
+    def load_cache(cls, name: str, fst: "pynini.FstLike", **attrs) -> "ClassifyFst":
+        """The restored tagger (see GraphFst.load_cache), with fst_no_digits taken off the restored fst."""
+        self = super().load_cache(name, fst, **attrs)
+        no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT_ARABIC))
+        self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
+        return self
+
+    def build(self) -> "pynini.FstLike":
+        if self.verbalizer is None:
+            return super().build()
+        layout = lambda grammar: getattr(grammar, "layout", None)
+        fused_names = {
+            name
+            for name, grammar in self.fst_dict.items()
+            if name not in self.RESERVED
+            and name in self.verbalizer.fst_dict
+            # every order the tagger emits must be one the verbalizer reads, or composing would drop that reading;
+            # a verbalizer with no layout reads every order
+            and (
+                layout(self.verbalizer.fst_dict[name]) is None
+                or layout(grammar) is not None
+                and {tuple(o) for o in layout(grammar)} <= {tuple(o) for o in layout(self.verbalizer.fst_dict[name])}
+            )
+        }
+        types, fused = [], []
+        for name, grammar in self.fst_dict.items():
+            if name in self.RESERVED:
+                continue
+            fst = grammar.fst
+            if name in fused_names:
+                composed = fst @ self.verbalizer.fst_dict[name].fst
+                # a tagger can emit what its own verbalizer cannot read alone (hi measure splits "200x10" into a measure
+                # group and a cardinal one), and composing drops those inputs; such a class is left unfused
+                tagged = pynini.arcmap(fst.copy().project("input"), map_type="rmweight").rmepsilon()
+                kept = pynini.arcmap(composed.copy().project("input"), map_type="rmweight").rmepsilon()
+                if pynini.difference(tagged, pynini.determinize(kept)).connect().num_states() == 0:
+                    fst = composed
+                else:
+                    fused_names.discard(name)
+            fst = fst.optimize()
+            (fused if name in fused_names else types).append(pynutil.add_weight(fst, grammar.weight))
+        # every class may be fused (fr, once routing drops word), leaving no token groups at all
+        graph = self.join(
+            pynini.union(*types).optimize() if types else None, pynini.union(*fused).optimize() if fused else None
+        )
+        if "preprocess" in self.fst_dict:
+            graph = self.fst_dict["preprocess"].fst @ graph
+        if "postprocess" in self.fst_dict:
+            graph = graph @ self.fst_dict["postprocess"].fst
+        return graph.optimize()
+
+    def join(self, types: "pynini.FstLike", fused: "pynini.FstLike" = None) -> "pynini.FstLike":
         """
         Punctuation is its own token, attached to a neighbouring token or standing alone; tokens are joined by a run of
-        whitespace and punctuation.
+        whitespace and punctuation. fused, the fused classes' plain-text output, stands as a token without the group marks.
         """
         punct = pynini.Fst()
         if "punctuation" in self.fst_dict:
-            punctuation = self.grammar("punctuation")
+            punctuation = self.fst_dict["punctuation"]
             punct = (
-                pynutil.insert("tokens { ")
+                pynutil.insert(TOKEN_OPEN + " ")
                 + pynutil.add_weight(punctuation.fst, punctuation.weight)
-                + pynutil.insert(" }")
+                + pynutil.insert(" " + TOKEN_CLOSE)
             )
         # whitespace inside a punctuation run, so punctuation attached to a token may be spaced ("word .", "( word )")
         punct = pynini.closure(delete_extra_space | (insert_space + punct), 1)
-        token = pynutil.insert("tokens { ") + types + pynutil.insert(" }")
+        token = pynutil.insert(TOKEN_OPEN + " ") + types + pynutil.insert(" " + TOKEN_CLOSE) if types else pynini.Fst()
+        if fused is not None:
+            token = token | fused
+        if self.router:
+            unmarked = pynini.closure(pynini.difference(NEMO_NOT_SPACE, SPAN_MARKS), 1)
+            token = token | pynutil.add_weight(unmarked, UNMARKED_WEIGHT)
         token_plus_punct = pynini.closure(punct + insert_space) + token + pynini.closure(insert_space + punct)
 
         gap = insert_space + punct + insert_space
@@ -364,40 +384,85 @@ class ClassifyFst(UnionFst):
         return graph.optimize()
 
 
+class SpannerFst(UnionFst):
+    """
+    The span acceptor of a tagger: every class (punctuation included) as its input acceptor between \x01 and its own
+    byte, and \x03, at the class's weight, joined into a sentence as ClassifyFst.join joins but without the group marks
+    and without its delete_extra_space / insert_space, which only rewrite the tagger's output -- the input's
+    whitespace is copied, so a span's marks sit where the span does. Its best path is the input with each token's
+    span marked by its class, except word, which is left unmarked as it needs no second pass. Built from the tagger's
+    own grammars, so it compiles no class of its own, and kept in the tagger's .far cache under name.
+
+    Args:
+        name: the rule name in the .far cache
+        fst_dict: the grammars the tagger is built from (a language config's graph.taggers, built)
+    """
+
+    def __init__(self, name: str = "spanner", fst_dict: dict = {}):
+        super().__init__(name, fst_dict)
+
+    def build(self) -> "pynini.FstLike":
+        """
+        Every class but those in RESERVED, its input acceptor marked with its name at its weight: punctuation joins
+        the whitespace between tokens as the separator punct, the rest are unioned into types. Unlike the tagger,
+        punctuation is not RESERVED here -- the spanner marks it like any other class.
+
+        Two spans may not abut: a punct run between them is what keeps a word from being read as two spans of its
+        own ("paid" as whitelist "pa" + whitelist "id").
+        """
+        types, punct = [], pynini.closure(NEMO_WHITE_SPACE, 1)
+        order = {n: i for i, n in enumerate(self.fst_dict)}
+        for name, grammar in self.fst_dict.items():
+            if name in self.RESERVED:
+                continue
+            fst = grammar.fst.copy().project("input")
+            if name != "word":
+                fst = pynutil.insert(SPAN_OPEN + chr(SPAN_CLASS_BYTES[order[name]])) + fst + pynutil.insert(SPAN_CLOSE)
+            fst = pynutil.add_weight(fst, grammar.weight)
+            if name == "punctuation":
+                punct = punct | fst
+            else:
+                types.append(fst)
+        types, punct = pynini.union(*types).optimize(), pynini.closure(punct, 1)
+        token_plus_punct = pynini.closure(punct) + types + pynini.closure(punct)
+        graph = (token_plus_punct + pynini.closure(punct + token_plus_punct)) | punct
+        if "preprocess" in self.fst_dict:
+            graph = self.fst_dict["preprocess"].fst @ graph
+        return graph.optimize()
+
+
 class VerbalizeFst(UnionFst):
     """
     The verbalizer of a language, built from fst_dict as a UnionFst, e.g.
-    tokens { name: "its" } tokens { time { hours: "twelve" minutes: "thirty" } } -> its twelve thirty
+    its \x01 time { hours: "twelve" minutes: "thirty" } \x02 -> its twelve thirty
 
     types is the verbalizer of a single token. A subclass may override join.
 
     Args:
         name: the rule name in the .far cache
-        fst_dict: the entries the verbalizer is built from (a language config's graph.verbalizers)
-        far_file: path of the .far cache: restored from if it exists, else written after building. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
+        fst_dict: the grammars the verbalizer is built from (a language config's graph.verbalizers, built)
     """
 
     def __init__(
         self,
         name: str = "verbalize",
         fst_dict: dict = {},
-        far_file: str = None,
-        overwrite_cache: bool = False,
     ):
-        super().__init__(name, fst_dict, far_file, overwrite_cache)
+        super().__init__(name, fst_dict)
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
-        """Strips each tokens { } and joins the tokens with a single space."""
+        """Strips each token group's marks and joins the groups with a single space; a bare word passes as it is."""
         graph = (
-            pynutil.delete("tokens")
-            + pynini.closure(delete_space)
-            + pynutil.delete("{")
+            pynutil.delete(TOKEN_OPEN)
             + pynini.closure(delete_space)
             + types
             + pynini.closure(delete_space)
-            + pynutil.delete("}")
+            + pynutil.delete(TOKEN_CLOSE)
         )
+        # a bare word a routed tagger passed through; it can hold no mark, so a permutation the verbalizer rejects can
+        # never be read as a run of bare words instead
+        word = pynini.closure(pynini.difference(NEMO_NOT_SPACE, SPAN_MARKS), 1)
+        graph |= pynutil.add_weight(word, UNMARKED_WEIGHT)
         return (
             pynini.closure(delete_space)
             + pynini.closure(graph + delete_extra_space)
@@ -408,25 +473,40 @@ class VerbalizeFst(UnionFst):
 
 class PostProcessFst(UnionFst):
     """
-    The post-processor of a language, built from fst_dict as a UnionFst and applied to the whole verbalized sentence.
+    The post-processor of a language, built from fst_dict as a UnionFst and applied to the whole verbalized sentence,
+    then every run of spaces made one space. With an empty fst_dict it only collapses spaces.
 
     types is the union of its entries' grammars, used as is.
 
     Args:
         name: the rule name in the .far cache
-        fst_dict: the entries the post-processor is built from (a language config's final.verbalizers)
-        far_file: path of the .far cache: restored from if it exists, else written after building. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
+        fst_dict: the grammars the post-processor is built from (a language config's final.verbalizers, built)
     """
 
     def __init__(
         self,
         name: str = "post_process",
         fst_dict: dict = {},
-        far_file: str = None,
-        overwrite_cache: bool = False,
     ):
-        super().__init__(name, fst_dict, far_file, overwrite_cache)
+        super().__init__(name, fst_dict)
+
+    def build(self) -> "pynini.FstLike":
+        graph = super().build() if self.fst_dict else NEMO_SIGMA
+        # the whole run, between non-spaces or the string's ends, so a run has a single rewrite
+        edge = lambda end: pynini.union(end, NEMO_NOT_SPACE)
+        spaces = pynini.cdrewrite(
+            pynini.cross(pynini.closure(NEMO_SPACE, 2), NEMO_SPACE), edge("[BOS]"), edge("[EOS]"), NEMO_SIGMA
+        )
+        return (graph @ spaces).optimize()
+
+    def __call__(self, text: str, nshortest: int = 1) -> "pynini.Fst":
+        """
+        As GraphFst.__call__, but the lattice is projected to the output side before the shortest path: a shortest
+        path over the transducer breaks the grammars' quote-space ties the other way.
+        """
+        lattice = (pynini.escape(text) @ self.fst).project("output").rmepsilon()
+        lattice = pynini.shortestpath(lattice, nshortest=nshortest, unique=True)
+        return lattice.project("output").rmepsilon()
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
         return types
@@ -443,11 +523,9 @@ class ClassifyWithAudioFst(UnionFst):
 
     Args:
         name: the rule name in the .far cache
-        fst_dict: the tagger entries (a language config's graph.taggers)
-        verbalizers: the verbalizer entries (a language config's graph.verbalizers)
+        fst_dict: the tagger grammars (a language config's graph.taggers, built)
+        verbalizers: the verbalizer grammars (a language config's graph.verbalizers, built)
         lm: wrap every class but word in < >
-        far_file: path of the .far cache: restored from if it exists, else written after building. None for no cache.
-        overwrite_cache: rebuild and rewrite far_file even if it exists
     """
 
     RESERVED = ClassifyFst.RESERVED
@@ -458,39 +536,23 @@ class ClassifyWithAudioFst(UnionFst):
         fst_dict: dict = {},
         verbalizers: dict = {},
         lm: bool = False,
-        far_file: str = None,
-        overwrite_cache: bool = False,
     ):
         self.verbalizers = verbalizers
         self.lm = lm
-        config = {
-            "taggers": (
-                OmegaConf.to_container(fst_dict, resolve=True) if isinstance(fst_dict, DictConfig) else fst_dict
-            ),
-            "verbalizers": (
-                OmegaConf.to_container(verbalizers, resolve=True)
-                if isinstance(verbalizers, DictConfig)
-                else verbalizers
-            ),
-            "lm": lm,
-        }
-        super().__init__(name, fst_dict, far_file, overwrite_cache, config)
+        super().__init__(name, fst_dict)
         no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT_ARABIC))
         self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
 
     def build(self) -> "pynini.FstLike":
         """
-        Every entry but those in RESERVED, composed with its verbalizer, unioned at its weight into types and joined
-        into a sentence by join, between the preprocess and postprocess entries' graphs.
+        Every grammar but those in RESERVED, composed with its verbalizer, unioned at its weight into types and
+        joined into a sentence by join, between the preprocess and postprocess grammars.
         """
-        self.grammars = {}
-        verbalizers = VerbalizeFst(fst_dict=self.verbalizers).grammars
         classify = {}
-        for name in self.fst_dict:
+        for name, grammar in self.fst_dict.items():
             if name in self.RESERVED:
                 continue
-            grammar = self.grammar(name)
-            verbalizer = verbalizers.get(name, verbalizers["word"])
+            verbalizer = self.verbalizers.get(name, self.verbalizers["word"])
             classify[name] = pynutil.add_weight(pynini.compose(grammar.fst, verbalizer.fst), grammar.weight)
         if self.lm:
             word = classify.pop("word")
@@ -500,9 +562,9 @@ class ClassifyWithAudioFst(UnionFst):
         graph = self.join(types)
 
         if "preprocess" in self.fst_dict:
-            graph = self.grammar("preprocess").fst @ graph
+            graph = self.fst_dict["preprocess"].fst @ graph
         if "postprocess" in self.fst_dict:
-            graph = graph @ self.grammar("postprocess").fst
+            graph = graph @ self.fst_dict["postprocess"].fst
         return graph.optimize()
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
@@ -512,7 +574,7 @@ class ClassifyWithAudioFst(UnionFst):
         """
         punct = pynini.Fst()
         if "punctuation" in self.fst_dict:
-            punctuation = self.grammar("punctuation")
+            punctuation = self.fst_dict["punctuation"]
             punct = pynutil.add_weight(punctuation.graph, punctuation.weight)
         punct_run = pynini.closure(delete_extra_space | (insert_space + punct), 1)
         token_plus_punct = pynini.closure(punct_run + insert_space) + types + pynini.closure(insert_space + punct_run)

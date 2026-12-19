@@ -26,13 +26,21 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE, delete_and, delete_optional_and
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals in Hebrew
         e.g. מינוס עשרים ושלוש ("minus twenty three" in Hebrew)-> cardinal { negative: "-" integer: "23" } }
     """
+
+    layout = [
+        ["integer"],
+        ["morphosyntactic_features", "integer"],
+        ["morphosyntactic_features", "negative", "integer"],
+        ["negative", "integer"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

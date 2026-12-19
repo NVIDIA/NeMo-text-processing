@@ -16,13 +16,16 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing electronic
         e.g. money { integer_part: "2 руб." } -> "2 руб."
     """
+
+    layout = [["integer_part"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="money", weight=weight)

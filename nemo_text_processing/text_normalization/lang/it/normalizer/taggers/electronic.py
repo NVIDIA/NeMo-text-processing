@@ -37,11 +37,12 @@ from nemo_text_processing.text_normalization.base.taggers.electronic import (
     username_string,
     www,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 # common_domains = [x[0] for x in load_labels(get_abs_path("nemo_text_processing.text_normalization.lang.it.normalizer", "data/electronic/domain.tsv"))]
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying electronic: email addresses
         e.g. "abc.def@studente.università.it" -> electronic { username: "abc.def" domain: "studente.università.it" preserve_order: true }
@@ -52,6 +53,13 @@ class ElectronicFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["domain", "preserve_order"],
+        ["protocol", "domain", "preserve_order"],
+        ["username", "domain", "preserve_order"],
+        ["username", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

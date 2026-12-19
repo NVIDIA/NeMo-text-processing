@@ -29,6 +29,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 graph_teen = pynini.invert(
     pynini.string_file(
@@ -175,7 +176,7 @@ def _get_financial_period_graph():
     return period_graph
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, e.g.
         jan. 5, 2012 -> date { month: "january" day: "five" year: "twenty twelve" preserve_order: true }
@@ -193,6 +194,17 @@ class DateFst(TokenFst):
         lm: whether to use for hybrid LM
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "year", "preserve_order"],
+        ["text", "year"],
+        ["year"],
+        ["year", "month", "day"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool, lm: bool = False, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

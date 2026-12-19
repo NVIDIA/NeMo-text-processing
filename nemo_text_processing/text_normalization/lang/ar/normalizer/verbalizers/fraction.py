@@ -21,9 +21,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for verbalizing fraction
         e.g. tokens { 'fraction { integer_part: "مئة وخمسة" numerator: "ثلاثون" denominator: "سبعة وستون" }' } ->
@@ -34,6 +35,13 @@ class FractionFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "numerator", "denominator"],
+        ["negative", "integer_part", "numerator", "denominator"],
+        ["negative", "numerator", "denominator"],
+        ["numerator", "denominator"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="fraction", deterministic=deterministic, weight=weight)

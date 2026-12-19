@@ -17,14 +17,28 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { month: "1" year: "2012"} -> tháng 1 năm 2012
         date { day: "5" month: "10" year: "2021" preserve_order: true } -> 5 tháng 10 năm 2021
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "preserve_order"],
+        ["month"],
+        ["month", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "preserve_order"],
+        ["year"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="date", weight=weight)

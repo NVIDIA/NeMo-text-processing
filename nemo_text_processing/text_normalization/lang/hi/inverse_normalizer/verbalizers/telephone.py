@@ -22,14 +22,17 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for verbalizing telephone, e.g.
         telephone { number_part: "123-123-5678" }
         -> 123-123-5678
     """
+
+    layout = [["country_code", "number_part"], ["extension", "number_part"], ["number_part"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

@@ -21,9 +21,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_field,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing money, e.g.
         money { currency_maj: "euró" integer_part: "egy"} -> "egy euró"
@@ -39,6 +40,51 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part", "currency_maj"],
+        ["fractional_part", "currency_maj", "preserve_order"],
+        ["fractional_part", "currency_min"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "preserve_order", "currency_maj"],
+        ["fractional_part", "quantity", "currency_maj"],
+        ["fractional_part", "quantity", "currency_maj", "preserve_order"],
+        ["fractional_part", "quantity", "preserve_order", "currency_maj"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "preserve_order"],
+        ["integer_part", "currency_maj", "preserve_order"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "currency_maj", "preserve_order"],
+        ["integer_part", "fractional_part", "preserve_order", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order", "currency_maj"],
+        ["integer_part", "preserve_order", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj", "preserve_order"],
+        ["integer_part", "quantity", "preserve_order", "currency_maj"],
+        ["negative", "fractional_part", "currency_maj"],
+        ["negative", "fractional_part", "currency_maj", "preserve_order"],
+        ["negative", "fractional_part", "preserve_order", "currency_maj"],
+        ["negative", "fractional_part", "quantity", "currency_maj"],
+        ["negative", "fractional_part", "quantity", "currency_maj", "preserve_order"],
+        ["negative", "fractional_part", "quantity", "preserve_order", "currency_maj"],
+        ["negative", "integer_part", "currency_maj"],
+        ["negative", "integer_part", "currency_maj", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "currency_maj"],
+        ["negative", "integer_part", "fractional_part", "currency_maj", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "preserve_order", "currency_maj"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency_maj", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "quantity", "preserve_order", "currency_maj"],
+        ["negative", "integer_part", "preserve_order", "currency_maj"],
+        ["negative", "integer_part", "quantity", "currency_maj"],
+        ["negative", "integer_part", "quantity", "currency_maj", "preserve_order"],
+        ["negative", "integer_part", "quantity", "preserve_order", "currency_maj"],
+    ]
 
     def __init__(self, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

@@ -24,13 +24,14 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 unit_singular = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.ar.normalizer", "data/measure/measurements.tsv")
 )
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure,  e.g.
         "20%" -> measure { cardinal { integer: "20" } units: "%" }
@@ -43,6 +44,15 @@ class MeasureFst(TokenFst):
         fraction: FractionFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["units", "cardinal"],
+        ["units", "decimal"],
+        ["units", "fraction"],
+    ]
 
     def __init__(
         self,

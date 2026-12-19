@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying Korean telephone numbers.
 
@@ -34,6 +35,8 @@ class TelephoneFst(TokenFst):
             if False, allow multiple transductions.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["country_code", "number_part"], ["number_part"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="telephone", deterministic=deterministic, weight=weight)

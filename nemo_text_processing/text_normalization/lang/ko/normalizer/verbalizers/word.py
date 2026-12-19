@@ -16,13 +16,16 @@
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Korean verbalizer for word.
     tokens { name: "이름" } -> 이름
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="word", deterministic=deterministic, weight=weight)

@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. quinze pro meio dia -> time { hours: "11" minutes: "45" }
@@ -35,6 +36,15 @@ class TimeFst(TokenFst):
         e.g. às onze e trinta -> time { hours: "11" minutes: "30" morphosyntactic_features: "às" }
         e.g. às três horas e trinta minutos -> time { hours: "3" minutes: "30" morphosyntactic_features: "às" }
     """
+
+    layout = [
+        ["hours", "minutes"],
+        ["hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes"],
+        ["morphosyntactic_features", "hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "minutes", "hours"],
+        ["morphosyntactic_features", "minutes", "hours", "suffix"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

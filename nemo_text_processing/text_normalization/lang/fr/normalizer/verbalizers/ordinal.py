@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for verbalizing ordinals
         e.g. ordinal { integer: "deux" morphosyntactic_features: "ième" } -> "deuxième"
@@ -35,6 +36,8 @@ class OrdinalFst(TokenFst):
         strip_dashes: if True, also outputs the ordinal with its dashes replaced by spaces
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer", "morphosyntactic_features"]]
 
     def __init__(self, deterministic: bool = True, strip_dashes: bool = False, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

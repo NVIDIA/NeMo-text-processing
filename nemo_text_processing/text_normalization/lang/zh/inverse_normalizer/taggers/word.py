@@ -16,13 +16,16 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, TokenFst
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Finite state transducer for classifying plain tokens, that do not belong to any special class. This can be considered as the default class.
         e.g. sleep -> tokens { name: "sleep" }
     """
+
+    layout = [["name"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="word", weight=weight)

@@ -16,9 +16,25 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
+
+    layout = [
+        ["day"],
+        ["day", "era"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "era"],
+        ["month", "era"],
+        ["year"],
+        ["year", "era"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "month", "day", "era"],
+        ["year", "month", "era"],
+    ]
     def __init__(self, weight: float = 0):
         """
         Finite state transducer for classifying date

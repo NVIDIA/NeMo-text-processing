@@ -17,15 +17,18 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelisted tokens
         e.g. մեր թվարկությունից առաջ -> tokens { name: "մ.թ.ա" }
     This class has highest priority among all classifier grammars.
     Whitelisted tokens are defined and loaded from "data/whitelist.tsv" (unless input_file specified).
     """
+
+    layout = [["name"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="whitelist", weight=weight)

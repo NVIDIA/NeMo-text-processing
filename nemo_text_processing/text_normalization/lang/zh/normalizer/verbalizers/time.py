@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing time e.g.
         tokens { time { hour: "五点" } } -> 五点
@@ -35,6 +36,35 @@ class TimeFst(TokenFst):
         tokens { time { affix: "am" hour: "五点" verb: "差" minute: "三分" }' } -> 早上五点差三分
         tokens { time { affix: "am" hour: "一点" minute: "三分" } } -> 深夜一点三分
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "morphosyntactic_features", "minutes"],
+        ["hours", "morphosyntactic_features", "minutes", "seconds"],
+        ["hours", "morphosyntactic_features", "minutes", "seconds", "suffix"],
+        ["hours", "morphosyntactic_features", "minutes", "suffix"],
+        ["hours", "morphosyntactic_features", "seconds"],
+        ["hours", "morphosyntactic_features", "seconds", "suffix"],
+        ["hours", "seconds"],
+        ["hours", "seconds", "suffix"],
+        ["hours", "suffix"],
+        ["minutes"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "suffix"],
+        ["minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes"],
+        ["morphosyntactic_features", "hours", "minutes", "seconds"],
+        ["morphosyntactic_features", "hours", "minutes", "seconds", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "seconds"],
+        ["morphosyntactic_features", "hours", "seconds", "suffix"],
+        ["seconds"],
+        ["seconds", "suffix"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

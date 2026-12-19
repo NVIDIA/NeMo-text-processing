@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     convert_space,
 )
 from nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.punctuation import PunctuationFst
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Finite state transducer for classifying Hindi words.
         e.g. सोना -> tokens { name: "सोना" }

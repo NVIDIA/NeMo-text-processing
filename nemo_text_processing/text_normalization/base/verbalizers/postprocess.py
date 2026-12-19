@@ -33,6 +33,8 @@ class PostProcessingFst(TokenFst):
         weight: weight of the grammar in the post-processor's union
     """
 
+    fields = set()
+
     def __init__(
         self,
         rules: List[

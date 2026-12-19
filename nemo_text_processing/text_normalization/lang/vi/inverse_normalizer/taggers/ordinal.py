@@ -18,13 +18,16 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying ordinal
         e.g. thứ nhất -> ordinal { integer: "1" }
     """
+
+    layout = [["integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

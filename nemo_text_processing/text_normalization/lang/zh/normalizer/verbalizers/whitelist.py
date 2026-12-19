@@ -17,12 +17,15 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class Whitelist(TokenFst):
+class Whitelist(Whitelist):
     '''
     tokens { whitelist: "ATM" } -> A T M
     '''
+
+    layout = [["erhua"], ["name"]]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

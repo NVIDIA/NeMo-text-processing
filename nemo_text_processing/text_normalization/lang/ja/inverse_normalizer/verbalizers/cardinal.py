@@ -23,15 +23,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for verbalizing cardinals, e.g.
     cardinal { integer: "23" } -> 23
     cardinal { negative: "-" integer: "23" } -> -23
     cardinal { positive: "+" integer: "23" } -> +23
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

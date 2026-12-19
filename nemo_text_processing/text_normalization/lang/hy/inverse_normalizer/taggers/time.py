@@ -17,15 +17,18 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. տասներկուսն անց հինգ -> time { hours: "12" minutes: "05" }
         e.g. հինգին տասնհինգ պակաս -> time { hours: "04" minutes: "45" }
         e.g. տասներեք անց կես -> time { hours: "12" minutes: "30" }
     """
+
+    layout = [["hours"], ["hours", "minutes"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

@@ -21,9 +21,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import ALTERNATIVE_FORMATS, NUMBER_NAMES
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying cardinals, e.g.
         "2" -> ordinal { integer: "второе" } }
@@ -33,6 +34,8 @@ class OrdinalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"]]
 
     def __init__(self, deterministic=False, weight: float = 0):
         super().__init__(name="ordinal", deterministic=deterministic, weight=weight)

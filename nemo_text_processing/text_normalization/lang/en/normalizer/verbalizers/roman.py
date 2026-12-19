@@ -17,9 +17,10 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import OrdinalFst
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for verbalizing roman numerals
         e.g. tokens { roman { integer: "one" } } -> one
@@ -29,6 +30,13 @@ class RomanFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["default_cardinal", "integer"],
+        ["default_ordinal", "integer"],
+        ["key_cardinal", "integer"],
+        ["key_the_ordinal", "integer"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="roman", deterministic=deterministic, weight=weight)

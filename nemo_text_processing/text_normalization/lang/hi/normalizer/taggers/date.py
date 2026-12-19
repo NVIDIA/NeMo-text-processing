@@ -21,6 +21,7 @@ from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     NEMO_ALL_NON_ZERO,
     NEMO_ALL_ZERO,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 days = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/date/days.tsv")
@@ -68,7 +69,7 @@ pad_latin = pynini.union(*[pynini.cross(str(i), f"0{i}") for i in range(1, 10)])
 pad_devanagari = pynini.union(*[pynini.cross(d, f"०{d}") for d in "१२३४५६७८९"])
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, e.g.
         "०१-०४-२०२४" -> date { day: "एक" month: "अप्रैल" year: "दो हज़ार चौबीस" }
@@ -83,6 +84,16 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "era"],
+        ["era"],
+        ["era", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "era"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

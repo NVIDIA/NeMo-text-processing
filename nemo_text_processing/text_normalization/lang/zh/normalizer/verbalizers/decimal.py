@@ -22,15 +22,23 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal, e.g.
         decimal { integer_part: "零" fractional_part: "五" } -> 零点五
         decimal { integer_part: "零" fractional_part: "五" quantity: "万" } -> 零点五万
         decimal { positive: "正" integer_part: "零" fractional_part: "五" quantity: "万" } -> 正零点五万
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

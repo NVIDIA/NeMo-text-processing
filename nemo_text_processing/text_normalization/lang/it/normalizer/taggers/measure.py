@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 unit_singular = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.it.normalizer", "data/measure/measurements.tsv")
@@ -45,7 +46,7 @@ def singular_to_plural():
     return graph_plural
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure,  e.g.
         "2,4 g" -> measure { cardinal { integer_part: "due" fractional_part: "quattro" units: "grammi" preserve_order: true } }
@@ -57,6 +58,8 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"], ["units", "cardinal"], ["units", "decimal"]]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="measure", deterministic=deterministic, weight=weight)

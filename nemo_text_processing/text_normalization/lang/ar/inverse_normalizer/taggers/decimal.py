@@ -21,9 +21,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         e.g. "سبعة وتسعة وتسعون من مئة" -> decimal { negative: "false" integer_part: "7," fractional_part: "99" }
@@ -32,6 +33,13 @@ class DecimalFst(TokenFst):
         tn_decimal: Text normalization Decimal graph
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, tn_decimal, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

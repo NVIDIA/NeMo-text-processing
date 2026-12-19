@@ -15,11 +15,14 @@ cache_dir: cache/en_itn
 overwrite_cache: false
 tagger_far: itn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: itn_${deterministic}_verbalizer.far
-final_far: itn_final.far
+compress:
+  tokenize: true
+  prune: 0
+fuse: true
+spanner: true
 
 punct_pre_process: false
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 
 n_jobs: -2
@@ -31,20 +34,34 @@ cer_threshold: -1
 normalizer:
   taggers:
     punctuation:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.PunctuationFst
       weight: 1.1
     cardinal:
+      layout: [[integer], [negative, integer]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         input_case: ${input_case}
     ordinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.OrdinalFst
       weight: 1.09
       args:
         cardinal: cardinal
         input_case: ${input_case}
     decimal:
+      layout:
+        - [fractional_part]
+        - [fractional_part, quantity]
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, fractional_part]
+        - [negative, fractional_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.DecimalFst
       weight: 1.1
       args:
@@ -58,17 +75,43 @@ normalizer:
         decimal: decimal
         input_case: ${input_case}
     date:
+      layout:
+        - [day, month, preserve_order]
+        - [day, month, year, preserve_order]
+        - [month, day, preserve_order]
+        - [month, day, year, preserve_order]
+        - [month, year, preserve_order]
+        - [text, year, preserve_order]
+        - [year, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.DateFst
       weight: 1.09
       args:
         ordinal: ordinal
         input_case: ${input_case}
     time:
+      layout:
+        - [hours, minutes]
+        - [hours, minutes, suffix]
+        - [hours, minutes, suffix, zone]
+        - [hours, minutes, zone]
+        - [minutes, hours]
+        - [minutes, hours, suffix]
+        - [minutes, hours, suffix, zone]
+        - [minutes, hours, zone]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.TimeFst
       weight: 1.1
       args:
         input_case: ${input_case}
     money:
+      layout:
+        - [currency, integer_part, fractional_part]
+        - [fractional_part, currency]
+        - [fractional_part, quantity, currency]
+        - [integer_part, currency]
+        - [integer_part, currency, fractional_part]
+        - [integer_part, fractional_part, currency]
+        - [integer_part, fractional_part, quantity, currency]
+        - [integer_part, quantity, currency]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.MoneyFst
       weight: 1.1
       args:
@@ -76,30 +119,47 @@ normalizer:
         decimal: decimal
         input_case: ${input_case}
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.WhiteListFst
       weight: 1.01
       args:
         input_case: ${input_case}
     electronic:
+      layout: [[protocol], [username, domain]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.ElectronicFst
       weight: 1.1
       args:
         input_case: ${input_case}
     telephone:
+      layout: [[country_code, number_part], [number_part]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.TelephoneFst
       weight: 1.1
       args:
         cardinal: cardinal
         input_case: ${input_case}
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.taggers.WordFst
       weight: 100
   verbalizers:
     cardinal:
+      layout: [[integer], [negative, integer]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.CardinalFst
     ordinal:
+      layout: [[integer]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.OrdinalFst
     decimal:
+      layout:
+        - [fractional_part]
+        - [fractional_part, quantity]
+        - [integer_part, fractional_part]
+        - [integer_part, fractional_part, quantity]
+        - [integer_part, quantity]
+        - [negative, fractional_part]
+        - [negative, fractional_part, quantity]
+        - [negative, integer_part, fractional_part]
+        - [negative, integer_part, fractional_part, quantity]
+        - [negative, integer_part, quantity]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.DecimalFst
     measure:
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.MeasureFst
@@ -107,19 +167,52 @@ normalizer:
         decimal: decimal
         cardinal: cardinal
     money:
+      layout:
+        - [currency, fractional_part]
+        - [currency, fractional_part, integer_part]
+        - [currency, fractional_part, integer_part, quantity]
+        - [currency, fractional_part, quantity]
+        - [currency, fractional_part, quantity, integer_part]
+        - [currency, integer_part]
+        - [currency, integer_part, fractional_part]
+        - [currency, integer_part, fractional_part, quantity]
+        - [currency, integer_part, quantity]
+        - [currency, integer_part, quantity, fractional_part]
+        - [currency, quantity, fractional_part]
+        - [currency, quantity, fractional_part, integer_part]
+        - [currency, quantity, integer_part]
+        - [currency, quantity, integer_part, fractional_part]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.MoneyFst
       args:
         decimal: decimal
     time:
+      layout:
+        - [hours, minutes]
+        - [hours, minutes, suffix]
+        - [hours, minutes, suffix, zone]
+        - [hours, minutes, zone]
+        - [hours, minutes, zone, suffix]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.TimeFst
     date:
+      layout:
+        - [day, month, preserve_order]
+        - [day, month, year, preserve_order]
+        - [month, day, preserve_order]
+        - [month, day, year, preserve_order]
+        - [month, year, preserve_order]
+        - [text, year, preserve_order]
+        - [year, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.DateFst
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
     telephone:
+      layout: [[country_code, number_part], [number_part]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.TelephoneFst
     electronic:
+      layout: [[protocol], [username, domain]]
       graph: nemo_text_processing.text_normalization.lang.en.inverse_normalizer.verbalizers.ElectronicFst
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
 final: null

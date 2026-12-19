@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import NUMBER_NAMES
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, e.g.
         "01.05" -> tokens { date { day: "первое мая" } }
@@ -39,6 +40,8 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["day"]]
 
     def __init__(self, deterministic: bool, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying Korean measure expressions.
         - 1kg       → measure { cardinal { integer: "일" } units: "킬로그램" }
@@ -36,6 +37,8 @@ class MeasureFst(TokenFst):
         deterministic: If True, provides a single transduction path; otherwise allows multiple.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["cardinal", "units"], ["decimal", "units"], ["fraction", "units"]]
 
     def __init__(
         self,

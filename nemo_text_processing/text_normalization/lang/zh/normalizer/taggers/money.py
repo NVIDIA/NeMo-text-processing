@@ -17,6 +17,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Money
 
 suffix = pynini.union(
     "万",
@@ -52,12 +53,23 @@ suffix = pynini.union(
 )
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying moneys, e.g.
     '$23' -> money { integer: "二十三" currency: "美元" }
     '23美元' -> money { integer: "二十三" currency: "美元" }
     """
+
+    layout = [
+        ["currency", "integer_part"],
+        ["currency", "integer_part", "quantity"],
+        ["integer_part", "currency"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "currency"],
+        ["integer_part", "currency_min"],
+        ["integer_part", "currency_min", "currency"],
+        ["integer_part", "quantity", "currency"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

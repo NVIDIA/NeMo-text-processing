@@ -17,14 +17,17 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Ordinal
 
 
-class OrdinalFst(TokenFst):
+class OrdinalFst(Ordinal):
     """
     Finite state transducer for classifying cardinals
         e.g. ordinal { morphsyntactic_feature: "第" integer: "23" }  -> 第23
         e.g. ordinal { integer: "100" morphsyntactic_feature: "番目" } -> 100番目
     """
+
+    layout = [["integer"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)

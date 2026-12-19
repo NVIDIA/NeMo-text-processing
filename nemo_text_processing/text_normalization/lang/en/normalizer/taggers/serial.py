@@ -30,6 +30,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Integer
 
 
 def _leading_zero_graph(cardinal: TokenFst) -> "pynini.FstLike":
@@ -84,7 +85,7 @@ def _build_serial_graph(
     return serial_graph.optimize()
 
 
-class SerialFst(TokenFst):
+class SerialFst(Integer):
     """
     Finite state transducer for classifying serial numbers without conventional delimiters.
 
@@ -101,6 +102,8 @@ class SerialFst(TokenFst):
         lm: whether to use for hybrid LM
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,

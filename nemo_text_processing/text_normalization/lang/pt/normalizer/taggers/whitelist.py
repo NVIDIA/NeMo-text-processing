@@ -28,6 +28,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
 def _empty_fst() -> "pynini.FstLike":
@@ -55,10 +56,12 @@ def get_formats(input_f, input_case=INPUT_CASED, is_default=True):
     return pynini.string_map(multiple_formats)
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Whitelist classifier for pt-BR TN. Data lives under pt/data/whitelist/ (may be empty).
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str, deterministic: bool = True, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)

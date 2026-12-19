@@ -21,15 +21,31 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { year: "1798" month: "5" day: "30" } -> 1798年5月30日
         date { year: "1798" month: "5" } -> 1798年5月
         date { month: "5" day: "30" } -> 5月30日
     """
+
+    layout = [
+        ["day"],
+        ["era", "day"],
+        ["era", "month"],
+        ["era", "month", "day"],
+        ["era", "year"],
+        ["era", "year", "month"],
+        ["era", "year", "month", "day"],
+        ["month"],
+        ["month", "day"],
+        ["year"],
+        ["year", "month"],
+        ["year", "month", "day"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="date", weight=weight)

@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 currency_graph = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/money/currency.tsv")
@@ -31,7 +32,7 @@ currency_singular_graph = pynini.string_file(
 )
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money, suppletive aware, e.g.
         ₹५० -> money { currency_maj: "रुपए" integer_part: "पचास" }
@@ -44,6 +45,15 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["currency_maj", "integer_part"],
+        ["currency_maj", "integer_part", "fractional_part"],
+        ["currency_maj", "integer_part", "fractional_part", "currency_min"],
+        ["negative", "currency_maj", "integer_part"],
+        ["negative", "currency_maj", "integer_part", "fractional_part"],
+        ["negative", "currency_maj", "integer_part", "fractional_part", "currency_min"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

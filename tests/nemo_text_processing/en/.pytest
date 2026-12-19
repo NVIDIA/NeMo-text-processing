@@ -25,7 +25,3 @@ input_case = cased
 
 [itn data_inverse_text_normalization/test_cases_*_cased.txt]
 skip = true
-
-[sparrowhawk]
-pleasefixme = data_text_normalization/test_cases_punctuation.txt data_text_normalization/test_cases_punctuation_match_input.txt data_text_normalization/test_cases_roman.txt
-    data_text_normalization/test_cases_electronic.txt:45 data_text_normalization/test_cases_money.txt:71 data_text_normalization/test_cases_word.txt:39

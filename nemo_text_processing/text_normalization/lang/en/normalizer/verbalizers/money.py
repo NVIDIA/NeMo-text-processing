@@ -24,13 +24,14 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 per_units = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.en.normalizer", "data/money/per_unit.tsv")
 )
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing money, e.g.
         money { integer_part: "twelve" fractional_part: "o five" currency: "dollars" } -> twelve o five dollars
@@ -41,6 +42,41 @@ class MoneyFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part", "currency_maj"],
+        ["fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["fractional_part", "currency_min"],
+        ["fractional_part", "currency_min", "morphosyntactic_features"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["fractional_part", "quantity", "currency_maj"],
+        ["fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["negative", "fractional_part", "currency_maj"],
+        ["negative", "fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["negative", "fractional_part", "quantity", "currency_maj"],
+        ["negative", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["negative", "integer_part", "currency_maj"],
+        ["negative", "integer_part", "currency_maj", "morphosyntactic_features"],
+        ["negative", "integer_part", "fractional_part", "currency_maj"],
+        ["negative", "integer_part", "fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["negative", "integer_part", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["negative", "integer_part", "quantity", "currency_maj"],
+        ["negative", "integer_part", "quantity", "currency_maj", "morphosyntactic_features"],
+    ]
 
     def __init__(self, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

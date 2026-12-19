@@ -12,15 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import importlib
 import os
 from typing import List, Optional
 
 import orjson
 import pynini
+from hydra.utils import get_class
 from omegaconf import DictConfig, OmegaConf
 from pynini.lib import rewrite
-from sacremoses import MosesDetokenizer
 
 from nemo_text_processing import logger
 from nemo_text_processing.text_normalization.base.graph_utils import (
@@ -30,8 +29,9 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     VerbalizeFst,
 )
 from nemo_text_processing.text_normalization.normalize import Normalizer
-from nemo_text_processing.text_normalization.utils.data_loader_utils import post_process_punct, pre_process
-from nemo_text_processing.text_normalization.utils.normalize_utils import TokenParser
+from nemo_text_processing.text_normalization.utils.field_permute import PermutationGenerator
+from nemo_text_processing.text_normalization.utils.field_permute import TokenParser
+from nemo_text_processing.text_normalization.utils.normalize_utils import PunctProcessor
 from nemo_text_processing.text_normalization.utils.normalize_with_audio_utils import calculate_cer, get_alignment
 
 
@@ -61,20 +61,19 @@ class NormalizerWithAudio(Normalizer):
             super().__init__(config)
         else:
             self.tagger, self.verbalizer = None, None
-            self.lang = config.lang
             self.post_processor = (
                 PostProcessFst(
                     fst_dict={"final": config.final},
-                    far_file=os.path.join(cache_dir, config.final_far) if cache_dir else None,
+                    far_file=os.path.join(cache_dir, config.verbalizer_far) if cache_dir else None,
                     overwrite_cache=config.overwrite_cache,
                 )
-                if config.post_process and config.final
+                if config.final
                 else None
             )
-            if self.post_processor is None and config.post_process and config.verbose:
+            if self.post_processor is None and config.verbose:
                 logger.warning("No post-processor found.")
             self.parser = TokenParser()
-            self.moses_detokenizer = MosesDetokenizer(lang=self.lang)
+            self.moses_detokenizer = PunctProcessor(lang=config.lang)
         audio = config.audio
         if isinstance(audio, str):
             path = (
@@ -97,10 +96,9 @@ class NormalizerWithAudio(Normalizer):
             )
             self.verbalizer_non_deterministic = None
         else:
-            package, cls = audio.get(
-                "tagger", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst"
-            ).rsplit(".", 1)
-            self.tagger_non_deterministic = getattr(importlib.import_module(package), cls)(
+            self.tagger_non_deterministic = get_class(
+                audio.get("tagger", {}).get("graph", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst")
+            )(
                 fst_dict=audio.taggers, far_file=far_file, overwrite_cache=config.overwrite_cache
             )
             self.verbalizer_non_deterministic = VerbalizeFst(
@@ -144,7 +142,7 @@ class NormalizerWithAudio(Normalizer):
 
         try:
             det_norm = super().normalize(
-                text=text, verbose=verbose, punct_pre_process=False, punct_post_process=punct_post_process
+                text=text, punct_pre_process=False, punct_post_process=punct_post_process
             )
         except RecursionError:
             raise RecursionError("RecursionError. Try decreasing --max_number_of_permutations_per_split")
@@ -191,14 +189,14 @@ class NormalizerWithAudio(Normalizer):
         # get deterministic option
         if self.tagger:
             deterministic_form = super().normalize(
-                text=text, verbose=verbose, punct_pre_process=False, punct_post_process=punct_post_process
+                text=text, punct_pre_process=False, punct_post_process=punct_post_process
             )
         else:
             deterministic_form = None
 
         original_text = text
 
-        text = pre_process(text)  # to handle []
+        text = self.moses_detokenizer.pre_process(text)  # to handle []
         text = text.strip()
         if not text:
             if verbose:
@@ -206,11 +204,14 @@ class NormalizerWithAudio(Normalizer):
             return text
 
         text = pynini.escape(text)
-        if self.lm and self.lang not in ["en"]:
-            raise ValueError(f"{self.lang} is not supported in LM mode")
+        if self.lm and self.moses_detokenizer.lang not in ["en"]:
+            raise ValueError(f"{self.moses_detokenizer.lang} is not supported in LM mode")
         tagged_texts, weights = self._get_tagged_text(text, n_tagged)
         if self.verbalizer_non_deterministic is None:
-            normalized_texts = [self.post_process(text) for text in tagged_texts]
+            lattices = [self(self.post_processor, text.strip()) if text.strip() else None for text in tagged_texts]
+            normalized_texts = [
+                "" if l is None else (self.decoder(l) if self.decoder else l).string() for l in lattices
+            ]
         else:
             normalized_texts = []
             for tagged_text in tagged_texts:
@@ -224,7 +225,7 @@ class NormalizerWithAudio(Normalizer):
             # do post-processing based on Moses detokenizer
             if self.moses_detokenizer:
                 normalized_texts = [
-                    post_process_punct(input=original_text, normalized_text=self.moses_detokenizer.detokenize([t]))
+                    self.moses_detokenizer(t, original_text)
                     for t in normalized_texts
                 ]
 
@@ -290,7 +291,7 @@ class NormalizerWithAudio(Normalizer):
         """
         tagger = self.tagger_non_deterministic
         lattice = None
-        if self.lang == "en" and not ("[" in text and "]" in text):
+        if self.moses_detokenizer.lang == "en" and not ("[" in text and "]" in text):
             try:
                 lattice = rewrite.rewrite_lattice(text, tagger.fst_no_digits)
             except pynini.lib.rewrite.Error:
@@ -314,7 +315,7 @@ class NormalizerWithAudio(Normalizer):
         """
         self.parser(tagged_text)
         tokens = self.parser.parse()
-        for tagged_text_reordered in self.generate_permutations(tokens):
+        for tagged_text_reordered in PermutationGenerator().generate_permutations(tokens):
             try:
                 tagged_text_reordered = pynini.escape(tagged_text_reordered)
                 normalized_texts.extend(

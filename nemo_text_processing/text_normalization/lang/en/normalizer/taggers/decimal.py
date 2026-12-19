@@ -23,6 +23,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.en.normalizer", "data/number/thousand.tsv")
@@ -72,7 +73,7 @@ def get_quantity(
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal, e.g.
         -12.5006 billion -> decimal { negative: "true" integer_part: "12"  fractional_part: "five o o six" quantity: "billion" }
@@ -80,6 +81,19 @@ class DecimalFst(TokenFst):
 
     cardinal: CardinalFst
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "quantity"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["negative", "fractional_part"],
+        ["negative", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

@@ -18,6 +18,8 @@ from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
+    TOKEN_CLOSE,
+    TOKEN_OPEN,
     TokenFst,
     convert_space,
     delete_space,
@@ -25,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.date import DateFst as vDateFst
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import OrdinalFst as vOrdinalFst
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.time import TimeFst as vTimeFst
+from nemo_text_processing.text_normalization.base import MoneyRange, Range
 
 
-class RangeFst(TokenFst):
+class RangeFst(Range):
     """
     This class is a composite class of two other class instances
 
@@ -148,7 +151,7 @@ class RangeFst(TokenFst):
         self.fst = graph.optimize()
 
 
-class TimeDateRangeFst(TokenFst):
+class TimeDateRangeFst(Range):
     """
     RangeFst over the time and date taggers composed with their verbalizers, e.g. 1990-2000 -> 1990 to 2000 spoken.
 
@@ -160,6 +163,8 @@ class TimeDateRangeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: weight in the tagger's union of classes
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,
@@ -179,7 +184,7 @@ class TimeDateRangeFst(TokenFst):
         ).fst
 
 
-class MoneyRangeFst(TokenFst):
+class MoneyRangeFst(MoneyRange):
     """
     Money tokens joined by a dash token, e.g. $150-$200 -> one hundred and fifty dollars to two hundred dollars.
 
@@ -195,11 +200,11 @@ class MoneyRangeFst(TokenFst):
         dash = (pynutil.insert('name: "') + pynini.cross("-", "to") + pynutil.insert('"')).optimize()
         self.fst = pynini.closure(
             money.fst
-            + pynutil.insert(" }")
-            + pynutil.insert(" tokens { ")
+            + pynutil.insert(" " + TOKEN_CLOSE)
+            + pynutil.insert(" " + TOKEN_OPEN + " ")
             + dash
-            + pynutil.insert(" } ")
-            + pynutil.insert("tokens { ")
+            + pynutil.insert(" " + TOKEN_CLOSE + " ")
+            + pynutil.insert(TOKEN_OPEN + " ")
             + money.fst,
             1,
         )

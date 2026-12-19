@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import NEMO_COMMA
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money, e.g.
         "10,5$" -> money { integer_part: "mười" currency_maj: "đô la" fractional_part: "năm mươi" currency_min: "xu" preserve_order: true }
@@ -41,6 +42,25 @@ class MoneyFst(TokenFst):
         deterministic: if True will provide a single transduction option, for False multiple transduction are generated.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["fractional_part", "currency_maj"],
+        ["fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["fractional_part", "currency_min", "preserve_order"],
+        ["fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["fractional_part", "quantity", "currency_maj"],
+        ["fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        ["integer_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "currency_maj"],
+        ["integer_part", "fractional_part", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj"],
+        ["integer_part", "fractional_part", "quantity", "currency_maj", "morphosyntactic_features"],
+        ["integer_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj", "morphosyntactic_features"],
+    ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

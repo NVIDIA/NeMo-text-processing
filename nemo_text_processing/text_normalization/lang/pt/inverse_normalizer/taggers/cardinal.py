@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals
         e.g. menos veintitrés -> cardinal { negative: "-" integer: "23"}
@@ -44,6 +45,8 @@ class CardinalFst(TokenFst):
         e.g. "mil e uma" -> cardinal { integer: "1001"}
         e.g. "cento e uma" -> cardinal { integer: "101"}
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, use_strict_e=False, weight: float = 0):
         """

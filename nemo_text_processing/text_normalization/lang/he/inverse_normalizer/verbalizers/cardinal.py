@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_hyphen,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for verbalizing cardinal in Hebrew
         e.g. cardinal { prefix: "וב" integer: "3405"} -> וב-3,405
@@ -33,6 +34,13 @@ class CardinalFst(TokenFst):
         e.g. cardinal { prefix: "כ" integer: "123" } -> כ-123
 
     """
+
+    layout = [
+        ["integer"],
+        ["morphosyntactic_features", "integer"],
+        ["morphosyntactic_features", "negative", "integer"],
+        ["negative", "integer"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="cardinal", weight=weight)

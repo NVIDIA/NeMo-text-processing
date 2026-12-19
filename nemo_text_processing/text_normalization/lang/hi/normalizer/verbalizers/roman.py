@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Roman
 
 
-class RomanFst(TokenFst):
+class RomanFst(Roman):
     """
     Finite state transducer for verbalizing Roman numerals in Hindi.
         roman { preserve_order: true key_cardinal: "भास्कर" integer: "II" } -> भास्कर दो
@@ -38,6 +39,21 @@ class RomanFst(TokenFst):
             for False multiple options (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer", "default_ordinal"],
+        ["integer", "default_ordinal", "key_cardinal"],
+        ["integer", "default_ordinal", "key_cardinal", "preserve_order"],
+        ["integer", "default_ordinal", "preserve_order"],
+        ["integer", "key_cardinal"],
+        ["integer", "key_cardinal", "preserve_order"],
+        ["key_cardinal", "integer"],
+        ["key_cardinal", "integer", "preserve_order"],
+        ["preserve_order", "integer", "default_ordinal"],
+        ["preserve_order", "integer", "default_ordinal", "key_cardinal"],
+        ["preserve_order", "integer", "key_cardinal"],
+        ["preserve_order", "key_cardinal", "integer"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="roman", deterministic=deterministic, weight=weight)

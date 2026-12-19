@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, convert_space
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction
         e.g. halv -> tokens { name: "1/2" }
@@ -31,6 +32,8 @@ class FractionFst(TokenFst):
         tn_fraction_tagger: TN fraction tagger
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, itn_cardinal_tagger: TokenFst, tn_fraction_tagger: TokenFst, weight: float = 0):
         super().__init__(name="fraction", weight=weight)

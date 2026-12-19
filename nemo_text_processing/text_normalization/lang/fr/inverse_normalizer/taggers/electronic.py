@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_ALPHA, TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Electronic
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for classifying 'electronic' semiotic classes, i.e.
     email address (which get converted to "username" and "domain" fields),
@@ -26,6 +27,8 @@ class ElectronicFst(TokenFst):
         e.g. c d f une arobase a b c point e d u -> tokens { electronic { username: "cdf1" domain: "abc.edu" } }
         e.g. double vé double vé double vé a b c point e d u -> tokens { electronic { protocol: "www.abc.edu" } }
     """
+
+    layout = [["protocol"], ["username", "domain"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="electronic", weight=weight)

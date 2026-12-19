@@ -23,15 +23,34 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal
         e.g. decimal { integer_part: "३००" fractional_part: "०३१" } -> ३००.०३१
         e.g. decimal { negative: "true" integer_part: "७३" fractional_part: "५" quantity: "लाख" } -> -७३.५ लाख
         e.g. decimal { integer_part: "००८" fractional_part: "५०" } -> ८.५०
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "quantity"],
+        ["integer_part"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["negative"],
+        ["negative", "fractional_part"],
+        ["negative", "fractional_part", "quantity"],
+        ["negative", "integer_part"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "quantity"],
+        ["quantity"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

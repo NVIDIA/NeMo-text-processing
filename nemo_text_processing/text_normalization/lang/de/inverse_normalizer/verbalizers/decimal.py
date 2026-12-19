@@ -24,13 +24,48 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.base.verbalizers.decimal import fractional_part, integer_part
 from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.decimal import quantities
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal, e.g.
         decimal { negative: "true" integer_part: "12"  fractional_part: "5006" quantity: "billion" } -> -12.5006 billion
     """
+
+    layout = [
+        ["fractional_part"],
+        ["fractional_part", "preserve_order"],
+        ["fractional_part", "quantity"],
+        ["fractional_part", "quantity", "preserve_order"],
+        ["integer_part"],
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["integer_part", "preserve_order"],
+        ["integer_part", "quantity"],
+        ["integer_part", "quantity", "preserve_order"],
+        ["negative"],
+        ["negative", "fractional_part"],
+        ["negative", "fractional_part", "preserve_order"],
+        ["negative", "fractional_part", "quantity"],
+        ["negative", "fractional_part", "quantity", "preserve_order"],
+        ["negative", "integer_part"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "preserve_order"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "integer_part", "quantity", "preserve_order"],
+        ["negative", "preserve_order"],
+        ["negative", "quantity"],
+        ["negative", "quantity", "preserve_order"],
+        ["preserve_order"],
+        ["quantity"],
+        ["quantity", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

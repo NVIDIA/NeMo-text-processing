@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     string_map_cased,
 )
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelisted tokens
         e.g. misses -> tokens { name: "mrs." }
@@ -38,6 +39,8 @@ class WhiteListFst(TokenFst):
             e.g. nemo_text_processing/text_normalization/lang/he/inverse_normalizer/data/whitelist.tsv
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", weight=weight)

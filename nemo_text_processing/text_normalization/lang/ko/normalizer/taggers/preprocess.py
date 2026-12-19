@@ -47,6 +47,8 @@ class PreProcessFst(TokenFst):
         weight: the grammar's weight in a UnionFst's union
     """
 
+    fields = set()
+
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="preprocess", deterministic=deterministic, weight=weight)
         graph = pynini.cdrewrite("", "", "", NEMO_SIGMA)

@@ -23,13 +23,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for verbalizing whitelist
         e.g. tokens { name: "mrs." } -> mrs.
     """
+
+    layout = [["name"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="whitelist", weight=weight)

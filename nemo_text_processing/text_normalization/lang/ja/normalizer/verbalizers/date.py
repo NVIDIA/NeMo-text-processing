@@ -22,14 +22,49 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date e.g.
     date { year: "二千二十四" month: "三" day: "四" } -> 二千二十四年三月四日
 
     """
+
+    layout = [
+        ["day"],
+        ["day", "weekday"],
+        ["era"],
+        ["era", "day"],
+        ["era", "day", "weekday"],
+        ["era", "month"],
+        ["era", "month", "day"],
+        ["era", "month", "day", "weekday"],
+        ["era", "month", "weekday"],
+        ["era", "weekday"],
+        ["era", "year"],
+        ["era", "year", "day"],
+        ["era", "year", "day", "weekday"],
+        ["era", "year", "month"],
+        ["era", "year", "month", "day"],
+        ["era", "year", "month", "day", "weekday"],
+        ["era", "year", "month", "weekday"],
+        ["era", "year", "weekday"],
+        ["month"],
+        ["month", "day"],
+        ["month", "day", "weekday"],
+        ["month", "weekday"],
+        ["weekday"],
+        ["year"],
+        ["year", "day"],
+        ["year", "day", "weekday"],
+        ["year", "month"],
+        ["year", "month", "day"],
+        ["year", "month", "day", "weekday"],
+        ["year", "month", "weekday"],
+        ["year", "weekday"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.he.inverse_normalizer.taggers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.lang.he.inverse_normalizer.taggers.decimal import DecimalFst
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure in Hebrew
         e.g. מש עשרה אחוז -> measure { cardinal { integer: "15" } units: "%" }
@@ -43,6 +44,15 @@ class MeasureFst(TokenFst):
         decimal: DecimalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["decimal", "units"],
+        ["morphosyntactic_features", "cardinal", "units"],
+        ["morphosyntactic_features", "decimal", "units"],
+        ["morphosyntactic_features", "units", "cardinal"],
+        ["units", "cardinal"],
+    ]
 
     def __init__(self, cardinal: CardinalFst, decimal: DecimalFst, weight: float = 0):
         super().__init__(name="measure", weight=weight)

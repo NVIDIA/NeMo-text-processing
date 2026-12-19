@@ -30,9 +30,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import num_to_word
 from nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.cardinal import CardinalFst
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. twelve thirty -> time { hours: "12" minutes: "30" }
@@ -42,6 +43,17 @@ class TimeFst(TokenFst):
         e.g. quarter past two -> time { hours: "2" minutes: "15" }
         e.g. half past two -> time { hours: "2" minutes: "30" }
     """
+
+    layout = [
+        ["hours", "minutes"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "minutes", "suffix", "zone"],
+        ["hours", "minutes", "zone"],
+        ["minutes", "hours"],
+        ["minutes", "hours", "suffix"],
+        ["minutes", "hours", "suffix", "zone"],
+        ["minutes", "hours", "zone"],
+    ]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="time", weight=weight)

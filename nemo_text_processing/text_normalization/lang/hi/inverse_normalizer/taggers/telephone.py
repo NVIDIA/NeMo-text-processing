@@ -22,6 +22,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Telephone
 
 shunya = (
     pynini.string_file(
@@ -155,7 +156,7 @@ def generate_telephone(context_keywords):
     )
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
     e.g. प्लस इक्यानवे नौ आठ सात छह पांच चार तीन दो एक शून्य => tokens { name: "+९१ ९८७६५ ४३२१०" }
@@ -163,6 +164,8 @@ class TelephoneFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["country_code", "number_part"], ["number_part"]]
 
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

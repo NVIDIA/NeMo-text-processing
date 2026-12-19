@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import strip_cardinal_apocope
+from nemo_text_processing.text_normalization.base import Measure
 
 unit = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/measures/measurements.tsv")
@@ -50,7 +51,7 @@ math_symbols = pynini.string_file(
 )
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure,  e.g.
         "2,4 g" -> measure { cardinal { integer_part: "dos" fractional_part: "cuatro" units: "gramos" preserve_order: true } }
@@ -69,6 +70,14 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal", "preserve_order"],
+    ]
 
     def __init__(
         self,

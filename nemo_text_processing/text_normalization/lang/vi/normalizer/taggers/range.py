@@ -31,9 +31,10 @@ from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.meas
 )
 from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.money import MoneyFst as MoneyVerbalizer
 from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.time import TimeFst as TimeVerbalizer
+from nemo_text_processing.text_normalization.base import Range
 
 
-class RangeFst(TokenFst):
+class RangeFst(Range):
     """
     Finite state transducer for classifying Vietnamese ranges with dash "-"
     Examples:
@@ -51,6 +52,8 @@ class RangeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(
         self,

@@ -28,6 +28,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 graph_teen = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.en.inverse_normalizer", "data/numbers/teen.tsv")
@@ -161,7 +162,7 @@ def _get_year_graph(input_case: str):
     return year_graph
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date,
         e.g. january fifth twenty twelve -> date { month: "january" day: "5" year: "2012" preserve_order: true }
@@ -173,6 +174,16 @@ class DateFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "year", "preserve_order"],
+        ["text", "year", "preserve_order"],
+        ["year", "preserve_order"],
+    ]
 
     def __init__(self, ordinal: TokenFst, input_case: str, weight: float = 0):
         super().__init__(name="date", weight=weight)

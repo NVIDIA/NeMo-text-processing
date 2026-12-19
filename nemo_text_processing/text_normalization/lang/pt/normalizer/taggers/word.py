@@ -26,13 +26,16 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     convert_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Word
 
 
-class WordFst(TokenFst):
+class WordFst(Word):
     """
     Finite state transducer for classifying words (pt-BR pipeline).
     Same structure as the English word tagger; uses PT data paths and the passed PunctuationFst.
     """
+
+    layout = [["name"]]
 
     def __init__(self, punctuation: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="word", deterministic=deterministic, weight=weight)

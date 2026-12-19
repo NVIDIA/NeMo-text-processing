@@ -26,6 +26,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 unit_singular = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.de.normalizer", "data/measure/measurements.tsv")
@@ -56,7 +57,7 @@ def singular_to_plural():
     return graph_plural
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure,  e.g.
         "2,4 oz" -> measure { cardinal { integer_part: "zwei" fractional_part: "vier" units: "unzen" preserve_order: true } }
@@ -74,6 +75,14 @@ class MeasureFst(TokenFst):
         fraction: FractionFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units", "preserve_order"],
+        ["fraction", "units", "preserve_order"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal", "preserve_order"],
+    ]
 
     def __init__(
         self,

@@ -13,6 +13,3 @@ input_case = cased
 
 [itn_en ../en/data_inverse_text_normalization/test_cases_whitelist_cased.txt]
 skip = true
-
-[sparrowhawk]
-pleasefixme = data_inverse_text_normalization/test_cases_whitelist.txt:6

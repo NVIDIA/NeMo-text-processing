@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for clasifying time, e.g.
         01:02 -> tokens { time { hours: "一" minutes: "二" } }
@@ -27,6 +28,37 @@ class TimeFst(TokenFst):
         1点5分19秒 -> tokens { time { hours: "一" minutes: "五" second: "秒" } }
         1点1刻 -> tokens { time { hours: "一" minutes: "一刻" } }
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "morphosyntactic_features", "minutes"],
+        ["hours", "morphosyntactic_features", "minutes", "seconds"],
+        ["hours", "morphosyntactic_features", "minutes", "seconds", "suffix"],
+        ["hours", "morphosyntactic_features", "minutes", "suffix"],
+        ["hours", "morphosyntactic_features", "seconds"],
+        ["hours", "morphosyntactic_features", "seconds", "suffix"],
+        ["hours", "seconds"],
+        ["hours", "seconds", "suffix"],
+        ["hours", "suffix"],
+        ["minutes"],
+        ["minutes", "morphosyntactic_features", "seconds"],
+        ["minutes", "morphosyntactic_features", "seconds", "suffix"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "suffix"],
+        ["minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes"],
+        ["morphosyntactic_features", "hours", "minutes", "seconds"],
+        ["morphosyntactic_features", "hours", "minutes", "seconds", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "seconds"],
+        ["morphosyntactic_features", "hours", "seconds", "suffix"],
+        ["seconds"],
+        ["seconds", "suffix"],
+    ]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

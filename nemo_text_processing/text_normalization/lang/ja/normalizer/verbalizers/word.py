@@ -16,12 +16,15 @@
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Char
 
 
-class WordFst(TokenFst):
+class WordFst(Char):
     '''
     tokens { char: "文字" } -> 文字
     '''
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="char", deterministic=deterministic, weight=weight)

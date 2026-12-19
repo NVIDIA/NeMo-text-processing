@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import extract_field
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing Vietnamese time.
 
@@ -45,6 +46,31 @@ class TimeFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "preserve_order"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "preserve_order"],
+        ["hours", "minutes", "seconds", "zone"],
+        ["hours", "minutes", "seconds", "zone", "preserve_order"],
+        ["hours", "minutes", "zone"],
+        ["hours", "minutes", "zone", "preserve_order"],
+        ["hours", "preserve_order"],
+        ["hours", "seconds"],
+        ["hours", "seconds", "preserve_order"],
+        ["hours", "seconds", "zone"],
+        ["hours", "seconds", "zone", "preserve_order"],
+        ["hours", "zone"],
+        ["hours", "zone", "preserve_order"],
+        ["minutes"],
+        ["minutes", "preserve_order"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "preserve_order"],
+        ["seconds"],
+        ["seconds", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

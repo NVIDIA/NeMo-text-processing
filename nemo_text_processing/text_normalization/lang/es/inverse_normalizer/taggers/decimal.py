@@ -29,6 +29,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_MINUS
+from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(
@@ -80,7 +81,7 @@ def get_quantity(
     return res
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for classifying decimal
         Decimal point is either "." or ",", determined by whether "punto" or "coma" is spoken.
@@ -100,6 +101,19 @@ class DecimalFst(TokenFst):
         weight: the grammar's weight in a UnionFst's union
 
     """
+
+    layout = [
+        ["integer_part", "morphosyntactic_features", "fractional_part"],
+        ["integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["morphosyntactic_features", "fractional_part"],
+        ["morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "morphosyntactic_features", "fractional_part"],
+        ["negative", "morphosyntactic_features", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, cardinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

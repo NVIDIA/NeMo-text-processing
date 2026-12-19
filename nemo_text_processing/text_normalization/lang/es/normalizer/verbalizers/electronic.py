@@ -30,6 +30,7 @@ from nemo_text_processing.text_normalization.base.taggers.electronic import (
     protocol_string,
     username_string,
 )
+from nemo_text_processing.text_normalization.base import Electronic
 
 digit_no_zero = pynini.invert(
     pynini.string_file(
@@ -54,7 +55,7 @@ domain_common = pynini.string_file(
 arroba = "arroba"
 
 
-class ElectronicFst(TokenFst):
+class ElectronicFst(Electronic):
     """
     Finite state transducer for verbalizing electronic
         e.g. electronic { username: "abc" domain: "hotmail.com" } -> "a b c arroba hotmail punto com"
@@ -66,6 +67,17 @@ class ElectronicFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["domain"],
+        ["domain", "preserve_order"],
+        ["protocol", "domain"],
+        ["protocol", "domain", "preserve_order"],
+        ["username"],
+        ["username", "domain"],
+        ["username", "domain", "preserve_order"],
+        ["username", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="electronic", deterministic=deterministic, weight=weight)

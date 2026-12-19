@@ -59,6 +59,8 @@ class PostProcessor(TokenFst):
         3. oov tagger
     '''
 
+    fields = set()
+
     def __init__(
         self,
         remove_puncts: bool = False,

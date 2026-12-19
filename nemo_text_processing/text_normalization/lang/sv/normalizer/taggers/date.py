@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_ALPHA
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, e.g.
         "2:a januari, 2020" -> date { day: "andra" month: "januari" year: "tjugotjugotvå" }
@@ -39,6 +40,20 @@ class DateFst(TokenFst):
         ordinal: OrdinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "era"],
+        ["day", "month", "year", "era", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["month", "year", "era", "preserve_order"],
+        ["month", "year", "preserve_order"],
+        ["year"],
+        ["year", "era", "preserve_order"],
+        ["year", "month"],
+        ["year", "month", "day"],
+    ]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal,
         e.g. decimal { negative: "true" integer_part: "1" morphosyntactic_features: ","  fractional_part: "26" } -> -1,26
@@ -32,6 +33,24 @@ class DecimalFst(TokenFst):
         e.g. decimal { negative: "false" integer_part: "1" morphosyntactic_features: ","  fractional_part: "26" quantity: "millón" } -> 1,26 millón
         e.g. decimal { negative: "false" integer_part: "2" quantity: "millones" } -> 2 millones
     """
+
+    layout = [
+        ["integer_part"],
+        ["integer_part", "morphosyntactic_features", "fractional_part"],
+        ["integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["integer_part", "quantity"],
+        ["morphosyntactic_features", "fractional_part"],
+        ["morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative"],
+        ["negative", "integer_part"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part"],
+        ["negative", "integer_part", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "morphosyntactic_features", "fractional_part"],
+        ["negative", "morphosyntactic_features", "fractional_part", "quantity"],
+        ["negative", "quantity"],
+        ["quantity"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="decimal", weight=weight)

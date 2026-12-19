@@ -22,6 +22,8 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_SPACE,
     NEMO_SPACE,
     NEMO_WHITE_SPACE,
+    TOKEN_CLOSE,
+    TOKEN_OPEN,
     TokenFst,
     capitalized_input_graph,
     delete_space,
@@ -50,6 +52,7 @@ from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     TWO_POINT_FIVE,
     UPPERCASE_X,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 digit = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/numbers/digit.tsv")
@@ -79,7 +82,7 @@ context_map = pynini.string_file(
 )
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure, suppletive aware, e.g.
         -१२kg -> measure { negative: "true" cardinal { integer: "बारह" } units: "किलोग्राम" }
@@ -476,9 +479,9 @@ class MeasureFst(TokenFst):
             + symbol_graph
             + pynutil.insert("\"")
             + insert_space
-            + pynutil.insert("} }")
+            + pynutil.insert("} " + TOKEN_CLOSE)
             + insert_space
-            + pynutil.insert("tokens { cardinal { ")
+            + pynutil.insert(TOKEN_OPEN + " cardinal { ")
             + optional_graph_negative
             + pynutil.insert("integer: \"")
             + cardinal_graph

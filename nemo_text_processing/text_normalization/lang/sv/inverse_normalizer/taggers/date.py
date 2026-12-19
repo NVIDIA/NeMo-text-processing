@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT_ARABIC, NEMO_SPACE, TokenFst
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for classifying date, in the form of (day) month (year) or year
         e.g. andra januari tjugohundraett -> tokens { name: "2001-01-02" }
@@ -30,6 +31,16 @@ class DateFst(TokenFst):
         tn_date_tagger: TN date tagger
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "era"],
+        ["year"],
+        ["year", "era", "preserve_order"],
+        ["year", "month", "day", "era", "preserve_order"],
+        ["year", "month", "day", "preserve_order"],
+    ]
 
     def __init__(
         self,

@@ -23,13 +23,25 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { day: "1" month: "enero" preserve_order: true } -> 1 de enero
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "morphosyntactic_features"],
+        ["day", "month", "morphosyntactic_features", "preserve_order"],
+        ["day", "month", "morphosyntactic_features", "year"],
+        ["day", "month", "morphosyntactic_features", "year", "preserve_order"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "preserve_order"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="date", weight=weight)

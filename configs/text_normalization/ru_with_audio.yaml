@@ -13,14 +13,13 @@ cache_dir: null
 overwrite_cache: false
 tagger_far: tn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: tn_${deterministic}_verbalizer.far
-final_far: tn_final.far
 audio_tagger_far: tn_${input_case}_tokenize_with_audio.far
 audio_verbalizer_far: tn_verbalizer_with_audio.far
+fuse: true
 n_jobs: -2
 batch_size: 200
 punct_pre_process: false
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 verbose: false
 n_tagged: 30
@@ -29,7 +28,8 @@ cer_threshold: -1
 # origin/main's ru join (punctuation attached to tokens, whitespace separators weighted by separator's weight) is
 # lang.ru.graph_utils.ClassifyFst; the weights are origin's.
 audio:
-  tagger: nemo_text_processing.text_normalization.lang.ru.graph_utils.ClassifyFst
+  tagger:
+    graph: nemo_text_processing.text_normalization.lang.ru.graph_utils.ClassifyFst
   taggers:
     separator:
       weight: 1.1

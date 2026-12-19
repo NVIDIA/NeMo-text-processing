@@ -28,9 +28,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_MINUS, ES_PLUS
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
     Time formats that it converts:
@@ -69,6 +70,14 @@ class TimeFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours", "minutes"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "minutes", "suffix", "zone"],
+        ["minutes", "hours"],
+        ["minutes", "hours", "suffix"],
+    ]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="time", weight=weight)

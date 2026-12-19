@@ -21,9 +21,13 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
+
+    layout = [["integer_part", "fractional_part"], ["negative", "integer_part", "fractional_part"]]
+
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)
 

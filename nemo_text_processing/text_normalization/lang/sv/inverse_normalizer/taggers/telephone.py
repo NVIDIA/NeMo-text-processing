@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, convert_space
+from nemo_text_processing.text_normalization.base import Telephone
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for classifying telephone numbers, e.g.
         noll åtta sjuhundraåttionio femtiotvå tjugofem -> tokens { name: "08-789 52 25" }
@@ -28,6 +29,8 @@ class TelephoneFst(TokenFst):
         tn_telephone_tagger: TN telephone tagger
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["name"]]
 
     def __init__(self, tn_cardinal_tagger: TokenFst, tn_telephone_tagger: TokenFst, weight: float = 0):
         super().__init__(name="telephone", weight=weight)

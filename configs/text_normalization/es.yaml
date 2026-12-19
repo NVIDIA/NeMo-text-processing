@@ -13,11 +13,14 @@ cache_dir: cache/es
 overwrite_cache: false
 tagger_far: tn_${deterministic}_${input_case}_tokenize.far
 verbalizer_far: tn_${deterministic}_verbalizer.far
-final_far: tn_final.far
+compress:
+  tokenize: true
+  prune: 0
+fuse: true
+spanner: true
 
 punct_pre_process: false
 punct_post_process: false
-post_process: true
 max_number_of_permutations_per_split: 729
 
 n_jobs: -2
@@ -30,33 +33,65 @@ cer_threshold: -1
 normalizer:
   taggers:
     punctuation:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.lang.en.normalizer.taggers.PunctuationFst
       weight: 2.1
       args:
         deterministic: ${deterministic}
     cardinal:
+      layout: [[integer], [negative, integer]]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.CardinalFst
       weight: 1.1
       args:
         deterministic: ${deterministic}
     date:
+      layout:
+        - [day, month, preserve_order]
+        - [day, month, year, preserve_order]
+        - [month, day]
+        - [month, day, year]
+        - [year]
+        - [year, month]
+        - [year, month, day]
+        - [year, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.DateFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     decimal:
+      layout:
+        - [integer_part, fractional_part, preserve_order]
+        - [integer_part, fractional_part, quantity, preserve_order]
+        - [integer_part, quantity, preserve_order]
+        - [negative, integer_part, fractional_part, preserve_order]
+        - [negative, integer_part, fractional_part, quantity, preserve_order]
+        - [negative, integer_part, quantity, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.DecimalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     electronic:
+      layout:
+        - [domain, preserve_order]
+        - [protocol, domain, preserve_order]
+        - [username, domain, preserve_order]
+        - [username, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.ElectronicFst
       weight: 1.11
       args:
         deterministic: ${deterministic}
     fraction:
+      layout:
+        - [integer_part, numerator, denominator]
+        - [integer_part, numerator, denominator, morphosyntactic_features]
+        - [negative, integer_part, numerator, denominator]
+        - [negative, integer_part, numerator, denominator, morphosyntactic_features]
+        - [negative, numerator, denominator]
+        - [negative, numerator, denominator, morphosyntactic_features]
+        - [numerator, denominator]
+        - [numerator, denominator, morphosyntactic_features]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.FractionFst
       weight: 1.09
       args:
@@ -64,6 +99,12 @@ normalizer:
         ordinal: ordinal
         deterministic: ${deterministic}
     measure:
+      layout:
+        - [cardinal, units]
+        - [decimal, units]
+        - [fraction, units]
+        - [units, cardinal, preserve_order]
+        - [units, decimal, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.MeasureFst
       weight: 1.08
       args:
@@ -72,6 +113,17 @@ normalizer:
         fraction: fraction
         deterministic: ${deterministic}
     money:
+      layout:
+        - [currency_maj, integer_part]
+        - [currency_maj, integer_part, fractional_part]
+        - [currency_maj, integer_part, fractional_part, quantity]
+        - [currency_maj, integer_part, quantity]
+        - [fractional_part, currency_min, preserve_order]
+        - [integer_part, currency_maj]
+        - [integer_part, currency_maj, fractional_part, currency_min, preserve_order]
+        - [integer_part, currency_maj, fractional_part, preserve_order]
+        - [integer_part, fractional_part, currency_maj]
+        - [integer_part, fractional_part, quantity, currency_maj]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.MoneyFst
       weight: 1.09
       args:
@@ -79,23 +131,47 @@ normalizer:
         decimal: decimal
         deterministic: ${deterministic}
     ordinal:
+      layout: [[integer, morphosyntactic_features]]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.OrdinalFst
       weight: 1.1
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     telephone:
+      layout:
+        - [country_code, number_part]
+        - [country_code, number_part, extension]
+        - [number_part]
+        - [number_part, extension]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.TelephoneFst
       weight: 1.11
       args:
         deterministic: ${deterministic}
     time:
+      layout:
+        - [hours, minutes, preserve_order]
+        - [hours, minutes, seconds, preserve_order]
+        - [hours, minutes, seconds, suffix, preserve_order]
+        - [hours, minutes, seconds, suffix, zone, preserve_order]
+        - [hours, minutes, seconds, zone, preserve_order]
+        - [hours, minutes, suffix, preserve_order]
+        - [hours, minutes, suffix, zone, preserve_order]
+        - [hours, minutes, zone, preserve_order]
+        - [hours, preserve_order]
+        - [hours, seconds, preserve_order]
+        - [hours, seconds, suffix, preserve_order]
+        - [hours, seconds, suffix, zone, preserve_order]
+        - [hours, seconds, zone, preserve_order]
+        - [hours, suffix, preserve_order]
+        - [hours, suffix, zone, preserve_order]
+        - [hours, zone, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.taggers.TimeFst
       weight: 1.09
       args:
         cardinal: cardinal
         deterministic: ${deterministic}
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.taggers.WhiteListFst
       weight: 1.01
       args:
@@ -106,32 +182,74 @@ normalizer:
         deterministic: ${deterministic}
         input_file: null
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.taggers.WordFst
       weight: 200
       args:
         deterministic: ${deterministic}
   verbalizers:
     cardinal:
+      layout: [[integer], [negative, integer]]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.CardinalFst
       args:
         deterministic: ${deterministic}
     date:
+      layout:
+        - [day, month]
+        - [day, month, preserve_order]
+        - [day, month, year]
+        - [day, month, year, preserve_order]
+        - [month, day, preserve_order]
+        - [month, day, year, preserve_order]
+        - [year]
+        - [year, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.DateFst
       args:
         deterministic: ${deterministic}
     decimal:
+      layout:
+        - [integer_part, fractional_part, preserve_order]
+        - [integer_part, fractional_part, quantity, preserve_order]
+        - [integer_part, quantity, preserve_order]
+        - [negative, integer_part, fractional_part, preserve_order]
+        - [negative, integer_part, fractional_part, quantity, preserve_order]
+        - [negative, integer_part, quantity, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.DecimalFst
       args:
         deterministic: ${deterministic}
     electronic:
+      layout:
+        - [domain, preserve_order]
+        - [protocol, domain, preserve_order]
+        - [username, domain, preserve_order]
+        - [username, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.ElectronicFst
       args:
         deterministic: ${deterministic}
     fraction:
+      layout:
+        - [integer_part, numerator, denominator]
+        - [integer_part, numerator, denominator, morphosyntactic_features]
+        - [negative, integer_part, numerator, denominator]
+        - [negative, integer_part, numerator, denominator, morphosyntactic_features]
+        - [negative, numerator, denominator]
+        - [negative, numerator, denominator, morphosyntactic_features]
+        - [numerator, denominator]
+        - [numerator, denominator, morphosyntactic_features]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.FractionFst
       args:
         deterministic: ${deterministic}
     measure:
+      layout:
+        - [cardinal, units]
+        - [cardinal, units, preserve_order]
+        - [decimal, units]
+        - [decimal, units, preserve_order]
+        - [fraction, units]
+        - [units, cardinal]
+        - [units, cardinal, preserve_order]
+        - [units, decimal]
+        - [units, decimal, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.MeasureFst
       args:
         decimal: decimal
@@ -139,27 +257,56 @@ normalizer:
         fraction: fraction
         deterministic: ${deterministic}
     money:
+      layout:
+        - [fractional_part, currency_min, preserve_order]
+        - [integer_part, currency_maj]
+        - [integer_part, currency_maj, fractional_part]
+        - [integer_part, currency_maj, fractional_part, currency_min, preserve_order]
+        - [integer_part, currency_maj, fractional_part, preserve_order]
+        - [integer_part, fractional_part, currency_maj]
+        - [integer_part, fractional_part, preserve_order, currency_maj]
+        - [integer_part, fractional_part, quantity, currency_maj]
+        - [integer_part, quantity, currency_maj]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.MoneyFst
       args:
         decimal: decimal
         deterministic: ${deterministic}
     ordinal:
+      layout: [[integer, morphosyntactic_features]]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.OrdinalFst
       args:
         deterministic: ${deterministic}
     telephone:
+      layout:
+        - [country_code, number_part]
+        - [country_code, number_part, extension]
+        - [number_part]
+        - [number_part, extension]
       graph: nemo_text_processing.text_normalization.base.verbalizers.TelephoneFst
       args:
         deterministic: ${deterministic}
     time:
+      layout:
+        - [hours, minutes, preserve_order]
+        - [hours, minutes, seconds, preserve_order]
+        - [hours, minutes, seconds, zone, preserve_order]
+        - [hours, minutes, suffix, preserve_order]
+        - [hours, minutes, suffix, zone, preserve_order]
+        - [hours, minutes, zone, preserve_order]
+        - [hours, preserve_order]
+        - [hours, suffix, preserve_order]
+        - [hours, suffix, zone, preserve_order]
+        - [hours, zone, preserve_order]
       graph: nemo_text_processing.text_normalization.lang.es.normalizer.verbalizers.TimeFst
       args:
         deterministic: ${deterministic}
     whitelist:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WhiteListFst
       args:
         deterministic: ${deterministic}
     word:
+      layout: [[name]]
       graph: nemo_text_processing.text_normalization.base.verbalizers.WordFst
       args:
         deterministic: ${deterministic}

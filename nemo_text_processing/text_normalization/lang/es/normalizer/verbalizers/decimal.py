@@ -29,9 +29,10 @@ from nemo_text_processing.text_normalization.lang.es.graph_utils import (
     strip_cardinal_apocope,
 )
 from nemo_text_processing.text_normalization.lang.es.normalizer import LOCALIZATION
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
         Finite state transducer for classifying decimal, e.g.
                 decimal { negative: "true" integer_part: "dos"  fractional_part: "cuatro cero" quantity: "billones" } -> menos dos coma quatro cero billones
@@ -42,6 +43,21 @@ class DecimalFst(TokenFst):
                         for False multiple transduction are generated (used for audio-based normalization)
                 weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "preserve_order"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["integer_part", "quantity"],
+        ["integer_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "preserve_order"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part", "quantity", "preserve_order"],
+        ["negative", "integer_part", "quantity"],
+        ["negative", "integer_part", "quantity", "preserve_order"],
+    ]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="decimal", deterministic=deterministic, weight=weight)

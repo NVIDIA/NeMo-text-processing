@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Serial
 
 
-class SerialFst(TokenFst):
+class SerialFst(Serial):
     """
     Finite state transducer for classifying compact serial/model identifiers.
 
@@ -35,6 +36,8 @@ class SerialFst(TokenFst):
         MIG-25/235212-asdg
         -> name: "エムアイジー ハイフン 二五 スラッシュ 二三五二一二 ハイフン エーエスディージー"
     """
+
+    layout = [["name"]]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="serial", deterministic=deterministic, weight=weight)

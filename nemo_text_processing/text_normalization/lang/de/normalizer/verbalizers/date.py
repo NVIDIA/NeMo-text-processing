@@ -24,9 +24,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
     Finite state transducer for verbalizing date, e.g.
         date { day: "vier" month: "april" year: "zwei tausend zwei" } -> "vierter april zwei tausend zwei"
@@ -38,6 +39,29 @@ class DateFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "field_order"],
+        ["day", "month", "field_order", "preserve_order"],
+        ["day", "month", "preserve_order"],
+        ["day", "month", "preserve_order", "field_order"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "field_order"],
+        ["day", "month", "year", "field_order", "preserve_order"],
+        ["day", "month", "year", "preserve_order"],
+        ["day", "month", "year", "preserve_order", "field_order"],
+        ["month", "year"],
+        ["month", "year", "field_order"],
+        ["month", "year", "field_order", "preserve_order"],
+        ["month", "year", "preserve_order"],
+        ["month", "year", "preserve_order", "field_order"],
+        ["year"],
+        ["year", "field_order"],
+        ["year", "field_order", "preserve_order"],
+        ["year", "preserve_order"],
+        ["year", "preserve_order", "field_order"],
+    ]
 
     def __init__(self, ordinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="date", deterministic=deterministic, weight=weight)

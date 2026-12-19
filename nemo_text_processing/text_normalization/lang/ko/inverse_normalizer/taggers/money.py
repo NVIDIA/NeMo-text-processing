@@ -16,9 +16,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for classifying money
         e.g. 오만 삼천원 -> money { integer_part: "53000" currency: "₩" }
@@ -28,6 +29,8 @@ class MoneyFst(TokenFst):
         decimal: DecimalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer_part", "currency"]]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, weight: float = 0):
         super().__init__(name="money", weight=weight)

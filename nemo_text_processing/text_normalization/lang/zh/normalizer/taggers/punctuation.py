@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
+from nemo_text_processing.text_normalization.base import Punctuation
 
 
-class PunctuationFst(TokenFst):
+class PunctuationFst(Punctuation):
     """
     Finite state transducer for classifying punctuation
         e.g. a, -> tokens { name: "a" } tokens { name: "," }
@@ -40,6 +41,8 @@ class PunctuationFst(TokenFst):
         weight: the grammar's weight in a UnionFst's union
 
     """
+
+    layout = [["name"]]
 
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="punctuation", deterministic=deterministic, weight=weight)

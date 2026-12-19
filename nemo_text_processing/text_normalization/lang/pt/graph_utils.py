@@ -28,6 +28,8 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SIGMA,
     NEMO_SPACE,
     NEMO_WHITE_SPACE,
+    TOKEN_CLOSE,
+    TOKEN_OPEN,
 )
 from nemo_text_processing.text_normalization.base.graph_utils import ClassifyFst as BaseClassifyFst
 from nemo_text_processing.text_normalization.base.graph_utils import delete_extra_space, delete_space, insert_space
@@ -98,13 +100,13 @@ class ClassifyFst(BaseClassifyFst):
     """
 
     def join(self, types: "pynini.FstLike") -> "pynini.FstLike":
-        punctuation = self.grammar("punctuation")
+        punctuation = self.fst_dict["punctuation"]
         punct = (
-            pynutil.insert("tokens { ")
+            pynutil.insert(TOKEN_OPEN + " ")
             + pynutil.add_weight(punctuation.fst, punctuation.weight)
-            + pynutil.insert(" }")
+            + pynutil.insert(" " + TOKEN_CLOSE)
         )
-        token = pynutil.insert("tokens { ") + types + pynutil.insert(" }")
+        token = pynutil.insert(TOKEN_OPEN + " ") + types + pynutil.insert(" " + TOKEN_CLOSE)
         token_plus_punct = pynini.closure(punct + insert_space) + token + pynini.closure(insert_space + punct)
         graph = token_plus_punct + pynini.closure(delete_extra_space + token_plus_punct)
         return (pynini.closure(delete_space) + graph + pynini.closure(delete_space)).optimize()

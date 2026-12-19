@@ -27,6 +27,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import NEMO_DIGIT_DEVANAGARI
+from nemo_text_processing.text_normalization.base import Telephone
 
 HI_ZERO_DIGIT = pynini.union("0", "०")
 HI_MOBILE_START_DIGITS = pynini.union("६", "७", "८", "९", "6", "7", "8", "9").optimize()
@@ -211,7 +212,7 @@ def generate_pincode(context_keywords: pynini.Fst) -> pynini.Fst:
     ).optimize()
 
 
-class TelephoneFst(TokenFst):
+class TelephoneFst(Telephone):
     """
     Finite state transducer for tagging telephone numbers, e.g.
         ९१५७११४००७ -> telephone { number_part: "शून्य नौ एक पाँच सात एक एक चार शून्य शून्य सात" }

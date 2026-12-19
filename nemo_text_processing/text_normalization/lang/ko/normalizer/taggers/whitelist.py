@@ -16,9 +16,13 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
+
+    layout = [["name"]]
+
     def __init__(self, deterministic: bool = True, weight: float = 0):
         super().__init__(name="whitelist", deterministic=deterministic, weight=weight)
 

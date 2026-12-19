@@ -22,15 +22,27 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_field,
     delete_space,
 )
+from nemo_text_processing.text_normalization.base import Money
 
 
-class MoneyFst(TokenFst):
+class MoneyFst(Money):
     """
     Finite state transducer for verbalizing Japanese money.
 
     Example:
         money { integer_part: "百" currency_maj: "円" preserve_order: true } -> 百円
     """
+
+    layout = [
+        ["integer_part", "currency_maj"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min"],
+        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "currency_maj", "preserve_order"],
+        ["integer_part", "quantity", "currency_maj"],
+        ["integer_part", "quantity", "currency_maj", "fractional_part", "currency_min"],
+        ["integer_part", "quantity", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
+        ["integer_part", "quantity", "currency_maj", "preserve_order"],
+    ]
 
     def __init__(self, decimal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="money", deterministic=deterministic, weight=weight)

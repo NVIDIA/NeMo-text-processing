@@ -29,9 +29,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import ALTERNATIVE_FORMATS, NUMBER_NAMES
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA, TO_CYRILLIC
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals, e.g.
         "1 001" ->  cardinal { integer: "тысяча один" }
@@ -41,6 +42,8 @@ class CardinalFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["integer", "quantity"], ["negative", "integer"], ["negative", "integer", "quantity"]]
 
     def __init__(
         self,

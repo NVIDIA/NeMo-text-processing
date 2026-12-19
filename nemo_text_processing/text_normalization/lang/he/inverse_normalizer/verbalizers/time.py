@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_hyphen,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing time in Hebrew
         e.g. time { hours: "2" minutes: "55" suffix: "בלילה" } -> 2:55 בלילה
@@ -37,6 +38,13 @@ class TimeFst(TokenFst):
         e.g. time { morphosyntactic_features: "בשעה" hours: "2" minutes: "10" suffix: "בצהריים" } -> בשעה-14:10 בצהריים
 
     """
+
+    layout = [
+        ["hours", "minutes"],
+        ["hours", "minutes", "suffix"],
+        ["morphosyntactic_features", "hours", "minutes"],
+        ["morphosyntactic_features", "hours", "minutes", "suffix"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

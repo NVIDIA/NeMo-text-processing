@@ -23,9 +23,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time
         e.g. 열두시 삼십분 -> time { hours: "12" minutes: "30" }
@@ -34,6 +35,37 @@ class TimeFst(TokenFst):
         e.g. 두시반 -> time { hours: "2" minutes: "30" }
         e.g. 오후 두시반 -> time { prefix: "오후" hours: "2" minutes: "30" }
     """
+
+    layout = [
+        ["hours"],
+        ["hours", "minutes"],
+        ["hours", "minutes", "seconds"],
+        ["hours", "minutes", "seconds", "suffix"],
+        ["hours", "minutes", "suffix"],
+        ["hours", "seconds"],
+        ["hours", "seconds", "suffix"],
+        ["hours", "suffix"],
+        ["minutes"],
+        ["minutes", "seconds"],
+        ["minutes", "seconds", "suffix"],
+        ["minutes", "suffix"],
+        ["prefix", "hours"],
+        ["prefix", "hours", "minutes"],
+        ["prefix", "hours", "minutes", "seconds"],
+        ["prefix", "hours", "minutes", "seconds", "suffix"],
+        ["prefix", "hours", "minutes", "suffix"],
+        ["prefix", "hours", "seconds"],
+        ["prefix", "hours", "seconds", "suffix"],
+        ["prefix", "hours", "suffix"],
+        ["prefix", "minutes"],
+        ["prefix", "minutes", "seconds"],
+        ["prefix", "minutes", "seconds", "suffix"],
+        ["prefix", "minutes", "suffix"],
+        ["prefix", "seconds"],
+        ["prefix", "seconds", "suffix"],
+        ["seconds"],
+        ["seconds", "suffix"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

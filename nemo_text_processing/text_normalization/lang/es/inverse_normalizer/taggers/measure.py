@@ -28,9 +28,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ES_MINUS
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure
         e.g. menos doce kilogramos -> measure { cardinal { negative: "true" integer: "12" } units: "kg" }
@@ -42,6 +43,14 @@ class MeasureFst(TokenFst):
         input_case: accepting either "lower_cased" or "cased" input.
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["cardinal", "units", "fraction"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["units", "cardinal"],
+    ]
 
     def __init__(
         self,

@@ -15,14 +15,17 @@
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction, e.g.
         "4/5" -> tokens { fraction { numerator: "չորս" denominator: "հինգերորդ" } }
         "1/6" -> tokens { fraction { numerator: "մեկ" denominator: "վեցերորդ" } }
     """
+
+    layout = [["numerator", "denominator"]]
 
     def __init__(
         self,

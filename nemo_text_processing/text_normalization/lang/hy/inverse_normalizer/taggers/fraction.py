@@ -17,9 +17,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst, delete_space
+from nemo_text_processing.text_normalization.base import Fraction
 
 
-class FractionFst(TokenFst):
+class FractionFst(Fraction):
     """
     Finite state transducer for classifying fraction
         e.g. երկու երրորդ -> tokens { fraction { numerator: "2" denominator: "3" } }
@@ -32,6 +33,8 @@ class FractionFst(TokenFst):
         TODO add cased input support
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["numerator", "denominator"]]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, input_case: str = INPUT_LOWER_CASED, weight: float = 0):
         super().__init__(name="fraction", weight=weight)

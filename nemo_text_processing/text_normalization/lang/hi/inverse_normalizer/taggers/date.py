@@ -27,9 +27,10 @@ from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     NEMO_DIGIT_DEVANAGARI,
     integer_to_devanagari,
 )
+from nemo_text_processing.text_normalization.base import Date
 
 
-class DateFst(TokenFst):
+class DateFst(Date):
     """
         Finite state transducer for classifying date,
         e.g. पांच जनवरी दो हज़ार बारह -> date { month: "जनवरी" day: "५" year: "२०१२" preserve_order: true }
@@ -39,6 +40,19 @@ class DateFst(TokenFst):
         ordinal: OrdinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["day", "month"],
+        ["day", "month", "year"],
+        ["day", "month", "year", "text"],
+        ["era", "morphosyntactic_features", "text"],
+        ["month", "day", "preserve_order"],
+        ["month", "day", "year", "preserve_order"],
+        ["month", "year"],
+        ["month", "year", "text"],
+        ["year"],
+        ["year", "text"],
+    ]
 
     def __init__(self, cardinal: TokenFst, ordinal: TokenFst, weight: float = 0):
         super().__init__(name="date", weight=weight)

@@ -22,9 +22,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import NEMO_ALL_DIGIT, NEMO_ALL_ZERO
+from nemo_text_processing.text_normalization.base import Cardinal
 
 
-class CardinalFst(TokenFst):
+class CardinalFst(Cardinal):
     """
     Finite state transducer for classifying cardinals, e.g.
         -२३ -> cardinal { negative: "true"  integer: "तेइस" }
@@ -35,6 +36,8 @@ class CardinalFst(TokenFst):
         lm: whether to use for hybrid LM
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [["integer"], ["negative", "integer"]]
 
     def __init__(self, deterministic: bool = True, lm: bool = False, weight: float = 0):
         super().__init__(name="cardinal", deterministic=deterministic, weight=weight)

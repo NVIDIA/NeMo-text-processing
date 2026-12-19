@@ -23,15 +23,18 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     get_abs_path,
 )
+from nemo_text_processing.text_normalization.base import Time
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for verbalizing time, e.g.
         time { hours: "8" minutes: "30" suffix: "du matin"} -> 8 h 30
         time { hours: "8" minutes: "30" } -> 8 h 30
         time { hours: "8" minutes: "30" suffix: "du soir"} -> 20 h 30
     """
+
+    layout = [["hours"], ["hours", "minutes"], ["hours", "minutes", "suffix"], ["hours", "suffix"]]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="time", weight=weight)

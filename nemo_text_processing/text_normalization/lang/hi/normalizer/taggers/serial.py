@@ -26,9 +26,10 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
+from nemo_text_processing.text_normalization.base import Serial
 
 
-class SerialFst(TokenFst):
+class SerialFst(Serial):
     """
     Finite state transducer for classifying serial strings in Hindi.
     Handles Devanagari-numeric mixtures, complex delimited number chains,

@@ -18,9 +18,10 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst, get_abs_path
+from nemo_text_processing.text_normalization.base import Whitelist
 
 
-class WhiteListFst(TokenFst):
+class WhiteListFst(Whitelist):
     """
     Finite state transducer for classifying whitelisted tokens
         e.g. 贵宾 -> tokens { name: "VIP" }
@@ -29,6 +30,8 @@ class WhiteListFst(TokenFst):
              工商管理学硕士 -> { name: "MBA" }
     This class has highest priority among all classifier grammars. Whitelisted tokens are defined and loaded from "data/whitelist.tsv".
     """
+
+    layout = [["name"]]
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED, input_file: str = None, weight: float = 0):
         super().__init__(name="whitelist", weight=weight)

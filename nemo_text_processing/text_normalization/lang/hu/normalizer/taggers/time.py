@@ -27,6 +27,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import inflect_abbreviation, naive_inflector
+from nemo_text_processing.text_normalization.base import Time
 
 QUARTERS = {15: "negyed", 30: "fél", 45: "háromnegyed"}
 
@@ -60,7 +61,7 @@ def get_all_to_or_from_fst(cardinal: TokenFst):
     return output
 
 
-class TimeFst(TokenFst):
+class TimeFst(Time):
     """
     Finite state transducer for classifying time, e.g.
         "Délelőtt 9 óra est" -> time { hours: "2" minutes: "15" zone: "e s t"}
@@ -75,6 +76,25 @@ class TimeFst(TokenFst):
         cardinal: CardinalFst
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["hours", "minutes", "preserve_order"],
+        ["hours", "minutes", "seconds", "preserve_order"],
+        ["hours", "minutes", "seconds", "suffix", "preserve_order"],
+        ["hours", "minutes", "seconds", "suffix", "zone", "preserve_order"],
+        ["hours", "minutes", "seconds", "zone", "preserve_order"],
+        ["hours", "minutes", "suffix", "preserve_order"],
+        ["hours", "minutes", "suffix", "zone", "preserve_order"],
+        ["hours", "minutes", "zone", "preserve_order"],
+        ["hours", "preserve_order"],
+        ["hours", "seconds", "preserve_order"],
+        ["hours", "seconds", "suffix", "preserve_order"],
+        ["hours", "seconds", "suffix", "zone", "preserve_order"],
+        ["hours", "seconds", "zone", "preserve_order"],
+        ["hours", "suffix", "preserve_order"],
+        ["hours", "suffix", "zone", "preserve_order"],
+        ["hours", "zone", "preserve_order"],
+    ]
 
     def __init__(self, cardinal: TokenFst, deterministic: bool = True, weight: float = 0):
         super().__init__(name="time", deterministic=deterministic, weight=weight)

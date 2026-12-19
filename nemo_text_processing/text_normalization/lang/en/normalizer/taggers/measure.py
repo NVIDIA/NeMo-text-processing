@@ -38,9 +38,10 @@ from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.whitelis
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import (
     OrdinalFst as OrdinalVerbalizer,
 )
+from nemo_text_processing.text_normalization.base import Measure
 
 
-class MeasureFst(TokenFst):
+class MeasureFst(Measure):
     """
     Finite state transducer for classifying measure, suppletive aware, e.g.
         -12kg -> measure { negative: "true" cardinal { integer: "twelve" } units: "kilograms" }
@@ -55,6 +56,15 @@ class MeasureFst(TokenFst):
             for False multiple transduction are generated (used for audio-based normalization)
         weight: the grammar's weight in a UnionFst's union
     """
+
+    layout = [
+        ["cardinal", "units"],
+        ["cardinal", "units", "preserve_order"],
+        ["decimal", "units"],
+        ["fraction", "units"],
+        ["units", "cardinal", "preserve_order"],
+        ["units", "decimal", "preserve_order"],
+    ]
 
     def __init__(
         self,

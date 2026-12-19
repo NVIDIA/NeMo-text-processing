@@ -17,14 +17,22 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
+from nemo_text_processing.text_normalization.base import Decimal
 
 
-class DecimalFst(TokenFst):
+class DecimalFst(Decimal):
     """
     Finite state transducer for verbalizing decimal
         e.g.  decimal { integer_part: "1" fractional_part: "5" } -> 1.5
         e.g.  decimal { integer_part: "1" fractional_part: "5" quantity: "万" } -> 1.5万
     """
+
+    layout = [
+        ["integer_part", "fractional_part"],
+        ["integer_part", "fractional_part", "quantity"],
+        ["negative", "integer_part", "fractional_part"],
+        ["negative", "integer_part", "fractional_part", "quantity"],
+    ]
 
     def __init__(self, weight: float = 0):
         super().__init__(name="decimal", weight=weight)
