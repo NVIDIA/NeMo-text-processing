@@ -15,8 +15,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.base import Decimal
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
 
 quantities = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.de.normalizer", "data/numbers/quantities.tsv")

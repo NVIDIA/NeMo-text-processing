@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
@@ -23,7 +24,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import ensure_space
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 class DecimalFst(Decimal):

@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE, delete_and, delete_optional_and
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 class CardinalFst(Cardinal):

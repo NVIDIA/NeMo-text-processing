@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SPACE,
     TokenFst,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hu.normalizer.taggers.cardinal import CardinalFst
-from nemo_text_processing.text_normalization.base import Telephone
 
 
 class TelephoneFst(Telephone):

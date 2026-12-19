@@ -19,8 +19,8 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, NEMO_SIGMA, TokenFst
 from nemo_text_processing.text_normalization.base import Punctuation
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, NEMO_SIGMA, TokenFst
 
 
 class PunctuationFst(Punctuation):

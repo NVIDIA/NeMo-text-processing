@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_NON_BREAKING_SPACE,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.hu.normalizer.taggers.whitelist import load_inflected
-from nemo_text_processing.text_normalization.base import Measure
 
 unit_singular = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/measures/measurements.tsv")

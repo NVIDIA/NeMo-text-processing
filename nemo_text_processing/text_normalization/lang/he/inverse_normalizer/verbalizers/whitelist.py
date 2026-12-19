@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Whitelist
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_CHAR,
     NEMO_SIGMA,
@@ -23,7 +24,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import NEMO_ALPHA_HE
-from nemo_text_processing.text_normalization.base import Whitelist
 
 
 class WhiteListFst(Whitelist):

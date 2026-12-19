@@ -20,8 +20,7 @@ from math import factorial, prod
 from typing import Callable, Dict, Iterator, List, Optional, Union
 
 import pynini
-from pynini.lib import utf8
-from pynini.lib import pynutil
+from pynini.lib import pynutil, utf8
 
 from nemo_text_processing.text_normalization.base.graph_utils import TOKEN_CLOSE, TOKEN_OPEN
 from nemo_text_processing.text_normalization.utils.normalize_utils import PRESERVE_ORDER_KEY
@@ -372,7 +371,11 @@ class PermutationGenerator:
     def __call__(self, tagged_text: str) -> Iterator[Iterator[str]]:
         tokens = self.parser(tagged_text).parse()
         for split in self.split_tokens_to_reduce_number_of_permutations(tokens):
-            yield c_generate_permutations(split, self.tries) if c_generate_permutations else self.generate_permutations(split)
+            yield (
+                c_generate_permutations(split, self.tries)
+                if c_generate_permutations
+                else self.generate_permutations(split)
+            )
 
     def generate_permutations(self, tokens: List[dict]) -> Iterator[str]:
         """
@@ -446,7 +449,9 @@ class PermutationGenerator:
         for i, (k, v) in enumerate(items):
             if trie is not None and k not in trie:
                 continue
-            for rest in PermutationGenerator.field_orders(items[:i] + items[i + 1 :], None if trie is None else trie[k]):
+            for rest in PermutationGenerator.field_orders(
+                items[:i] + items[i + 1 :], None if trie is None else trie[k]
+            ):
                 yield ((k, v),) + rest
 
     @staticmethod

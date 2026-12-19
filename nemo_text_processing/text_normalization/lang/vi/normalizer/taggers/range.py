@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Range
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, delete_space
 from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.cardinal import (
     CardinalFst as CardinalVerbalizer,
@@ -31,7 +32,6 @@ from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.meas
 )
 from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.money import MoneyFst as MoneyVerbalizer
 from nemo_text_processing.text_normalization.lang.vi.normalizer.verbalizers.time import TimeFst as TimeVerbalizer
-from nemo_text_processing.text_normalization.base import Range
 
 
 class RangeFst(Range):

@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     TokenFst,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.he.graph_utils import MINUS, delete_and
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(decimal: "pynini.FstLike", cardinal_up_to_hundred: "pynini.FstLike") -> "pynini.FstLike":

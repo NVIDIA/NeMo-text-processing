@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT_ARABIC, NEMO_SPACE, TokenFst
 from nemo_text_processing.text_normalization.base import Date
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT_ARABIC, NEMO_SPACE, TokenFst
 
 
 class DateFst(Date):

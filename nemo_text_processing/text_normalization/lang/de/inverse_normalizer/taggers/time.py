@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst
 from nemo_text_processing.text_normalization.base import Time
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst
 
 
 class TimeFst(Time):

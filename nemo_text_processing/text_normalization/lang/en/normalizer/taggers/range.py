@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import MoneyRange, Range
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     TOKEN_CLOSE,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.date import DateFst as vDateFst
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import OrdinalFst as vOrdinalFst
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.time import TimeFst as vTimeFst
-from nemo_text_processing.text_normalization.base import MoneyRange, Range
 
 
 class RangeFst(Range):

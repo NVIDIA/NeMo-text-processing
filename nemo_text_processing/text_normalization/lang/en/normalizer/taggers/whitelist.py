@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Whitelist
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_CASED,
     INPUT_LOWER_CASED,
@@ -30,7 +31,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import SINGULAR_TO_PLURAL
 from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.roman import get_names
-from nemo_text_processing.text_normalization.base import Whitelist
 
 
 class WhiteListFst(Whitelist):

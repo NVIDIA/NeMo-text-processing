@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SPACE,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_ALPHA
-from nemo_text_processing.text_normalization.base import Date
 
 
 class DateFst(Date):

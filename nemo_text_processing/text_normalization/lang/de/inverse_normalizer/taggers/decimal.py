@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst
 from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.decimal import get_quantity, quantities
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 class DecimalFst(Decimal):

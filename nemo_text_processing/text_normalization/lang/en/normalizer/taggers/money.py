@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import SINGULAR_TO_PLURAL
-from nemo_text_processing.text_normalization.base import Money
 
 min_singular = pynini.string_file(
     get_abs_path(
@@ -80,7 +80,14 @@ class MoneyFst(Money):
         ["fractional_part", "currency_min", "preserve_order"],
         ["fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
         ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
-        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        [
+            "integer_part",
+            "currency_maj",
+            "fractional_part",
+            "currency_min",
+            "preserve_order",
+            "morphosyntactic_features",
+        ],
     ]
 
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, deterministic: bool = True, weight: float = 0):

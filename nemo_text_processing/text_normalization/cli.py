@@ -45,13 +45,15 @@ from nemo_text_processing.configs.text_normalization.schema import Config
 from nemo_text_processing.text_normalization.base.graph_utils import SPAN_CLASS_BYTES, SPAN_CLOSE, SPAN_OPEN
 from nemo_text_processing.text_normalization.normalize import Normalizer
 from nemo_text_processing.text_normalization.normalize_with_audio import NormalizerWithAudio
-from nemo_text_processing.text_normalization.utils.far_compress import tok_from
 from nemo_text_processing.text_normalization.utils.data_loader_utils import load_file, write_file
+from nemo_text_processing.text_normalization.utils.far_compress import tok_from
 
 
 def hydra_runner(
     # absolute: run as an installed entry point, hydra reads a relative config_path as a python package
-    config_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs", "text_normalization"),
+    config_path: str = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "..", "configs", "text_normalization"
+    ),
     config_name: str = "en",
 ):
     """hydra.main over the TN configs, where lang=<x> on the command line also selects <x>.yaml unless --config-name is given."""
@@ -422,7 +424,11 @@ def repl(normalizer: Normalizer):
         w = shutil.get_terminal_size().columns
         row = (end - 1) // w if end else 0
         target_row, target_col = divmod(pos, w)
-        move = "\r\n" * (target_row - row) if target_row > row else (f"\x1b[{row - target_row}A" if row > target_row else "")
+        move = (
+            "\r\n" * (target_row - row)
+            if target_row > row
+            else (f"\x1b[{row - target_row}A" if row > target_row else "")
+        )
         sys.stdout.write(move + "\r" + (f"\x1b[{target_col}C" if target_col else "") + "\x1b[J")
 
     def draw():
@@ -477,6 +483,7 @@ def repl(normalizer: Normalizer):
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
         print()
+
 
 def cli():
     """

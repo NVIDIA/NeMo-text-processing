@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space
 from nemo_text_processing.text_normalization.base import Whitelist
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space
 
 
 class WhiteListFst(Whitelist):

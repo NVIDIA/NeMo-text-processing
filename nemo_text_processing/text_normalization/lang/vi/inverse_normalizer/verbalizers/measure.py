@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_NOT_SPACE,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

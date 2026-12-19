@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_CHAR,
     NEMO_DIGIT_ARABIC,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.fr.graph_utils import NEMO_SIGMA
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 def rewrite(cardinal: 'pynini.FstLike') -> 'pynini.FstLike':

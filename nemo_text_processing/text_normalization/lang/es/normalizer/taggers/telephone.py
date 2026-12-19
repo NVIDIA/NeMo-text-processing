@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_SIGMA,
@@ -23,7 +24,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ones
-from nemo_text_processing.text_normalization.base import Telephone
 
 graph_digit = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/digit.tsv")

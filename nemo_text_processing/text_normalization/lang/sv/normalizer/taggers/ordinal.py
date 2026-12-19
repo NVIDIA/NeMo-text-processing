@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Ordinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -30,7 +31,6 @@ from nemo_text_processing.text_normalization.lang.sv.normalizer.taggers.cardinal
     filter_punctuation,
     make_million,
 )
-from nemo_text_processing.text_normalization.base import Ordinal
 
 
 class OrdinalFst(Ordinal):

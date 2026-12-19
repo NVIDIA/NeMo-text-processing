@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Fraction
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import HI_DEDH, HI_DHAI, HI_PAUNE, HI_SADHE, HI_SAVVA
-from nemo_text_processing.text_normalization.base import Fraction
 
 HI_ONE_HALF = "१/२"
 HI_ONE_QUARTER = "१/४"

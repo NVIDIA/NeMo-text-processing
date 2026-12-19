@@ -18,9 +18,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Ordinal
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.lang.hu.normalizer.taggers.cardinal import filter_punctuation
-from nemo_text_processing.text_normalization.base import Ordinal
 
 
 class OrdinalFst(Ordinal):

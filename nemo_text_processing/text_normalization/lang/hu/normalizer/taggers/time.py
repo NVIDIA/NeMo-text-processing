@@ -17,6 +17,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Time
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SPACE,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import inflect_abbreviation, naive_inflector
-from nemo_text_processing.text_normalization.base import Time
 
 QUARTERS = {15: "negyed", 30: "fél", 45: "háromnegyed"}
 

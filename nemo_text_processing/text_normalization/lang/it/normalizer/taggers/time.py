@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT_ARABIC, TokenFst, insert_space
 from nemo_text_processing.text_normalization.base import Time
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_DIGIT_ARABIC, TokenFst, insert_space
 
 
 class TimeFst(Time):

@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_SIGMA,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import ones
-from nemo_text_processing.text_normalization.base import Measure
 
 unit_plural_fem = pynini.string_file(
     get_abs_path(

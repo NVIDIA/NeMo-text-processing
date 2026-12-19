@@ -18,6 +18,7 @@ from functools import reduce
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -31,7 +32,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.pt.graph_utils import filter_cardinal_punctuation
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 class CardinalFst(Cardinal):

@@ -15,23 +15,14 @@
 # See www.openfst.org for extensive documentation on this weighted
 # finite-state transducer library.
 
-from libc.stdint cimport int32_t
-from libc.stdint cimport int64_t
-from libc.stdint cimport uint8_t
-from libc.stdint cimport uint64_t
-
+cimport cpywrapfst as fst
+from cios cimport ostream, stringstream
+from libc.stdint cimport int32_t, int64_t, uint8_t, uint64_t
 from libcpp cimport bool
-from libcpp.memory cimport shared_ptr
-from libcpp.memory cimport unique_ptr
+from libcpp.memory cimport shared_ptr, unique_ptr
 from libcpp.string cimport string
 from libcpp.utility cimport pair
 from libcpp.vector cimport vector
-
-from cios cimport ostream
-from cios cimport stringstream
-
-cimport cpywrapfst as fst
-
 
 # Exportable helper functions.
 

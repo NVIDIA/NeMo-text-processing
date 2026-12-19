@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Electronic
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -28,7 +29,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.ja.graph_utils import NEMO_NARROW_NON_BREAK_SPACE
-from nemo_text_processing.text_normalization.base import Electronic
 
 
 class ElectronicFst(Electronic):

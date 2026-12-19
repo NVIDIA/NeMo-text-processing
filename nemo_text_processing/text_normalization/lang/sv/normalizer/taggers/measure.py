@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NON_BREAKING_SPACE,
     NEMO_SIGMA,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import SV_ALPHA, SV_TO_LOWER
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

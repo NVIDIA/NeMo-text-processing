@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.ja.graph_utils import NEMO_NARROW_NON_BREAK_SPACE
-from nemo_text_processing.text_normalization.base import Telephone
 
 
 class TelephoneFst(Telephone):

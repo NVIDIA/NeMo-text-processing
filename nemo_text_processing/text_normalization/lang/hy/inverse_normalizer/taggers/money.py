@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_LOWER_CASED,
     NEMO_SIGMA,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_extra_space,
     get_abs_path,
 )
-from nemo_text_processing.text_normalization.base import Money
 
 
 class MoneyFst(Money):

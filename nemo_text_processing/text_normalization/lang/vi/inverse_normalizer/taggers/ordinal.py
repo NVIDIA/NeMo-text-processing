@@ -16,9 +16,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Ordinal
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_space
-from nemo_text_processing.text_normalization.base import Ordinal
 
 
 class OrdinalFst(Ordinal):

@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Electronic
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     MIN_POS_WEIGHT,
@@ -30,7 +31,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.base.taggers.electronic import period
-from nemo_text_processing.text_normalization.base import Electronic
 
 
 class ElectronicFst(Electronic):

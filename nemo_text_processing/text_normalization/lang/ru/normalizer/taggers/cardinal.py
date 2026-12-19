@@ -19,6 +19,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
@@ -29,7 +30,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import ALTERNATIVE_FORMATS, NUMBER_NAMES
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA, TO_CYRILLIC
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 class CardinalFst(Cardinal):

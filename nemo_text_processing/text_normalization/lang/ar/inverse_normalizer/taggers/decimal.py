@@ -15,13 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SPACE,
     TokenFst,
     delete_extra_space,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 class DecimalFst(Decimal):

@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Electronic
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_SIGMA,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import bos_or_space, eos_or_space
-from nemo_text_processing.text_normalization.base import Electronic
 
 digit_no_zero = pynini.invert(
     pynini.string_file(

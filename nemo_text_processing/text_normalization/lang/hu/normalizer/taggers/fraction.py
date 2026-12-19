@@ -15,8 +15,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.base import Fraction
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
 
 fraction_symbols = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/fractions/fraction_symbols.tsv")

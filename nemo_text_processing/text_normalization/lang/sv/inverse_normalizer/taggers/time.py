@@ -17,8 +17,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, load_labels
 from nemo_text_processing.text_normalization.base import Time
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst, get_abs_path, load_labels
 
 QUARTERS = {15: "kvart över", 30: "halv", 45: "kvart i"}
 

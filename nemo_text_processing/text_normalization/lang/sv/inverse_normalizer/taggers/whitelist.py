@@ -18,6 +18,7 @@ import os
 
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Whitelist
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_LOWER_CASED,
     TokenFst,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     string_map_cased,
 )
-from nemo_text_processing.text_normalization.base import Whitelist
 
 
 class WhiteListFst(Whitelist):

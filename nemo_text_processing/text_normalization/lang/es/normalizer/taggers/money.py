@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import decimal_separator
-from nemo_text_processing.text_normalization.base import Money
 
 maj_singular_labels = load_labels(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/money/currency_major.tsv")

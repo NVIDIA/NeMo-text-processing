@@ -204,7 +204,6 @@ class TokenFst(GraphFst):
         )
         return res @ pynini.cdrewrite(pynini.cross("\u00a0", " "), "", "", NEMO_SIGMA)
 
-
     def add_router(self, byte: int):
         """
         Makes this class read the span the spanner marked for it: the opener and its byte come off the input and the
@@ -318,8 +317,7 @@ class ClassifyFst(UnionFst):
         fused_names = {
             name
             for name, grammar in self.fst_dict.items()
-            if name not in self.RESERVED
-            and name in self.verbalizer.fst_dict
+            if name not in self.RESERVED and name in self.verbalizer.fst_dict
             # every order the tagger emits must be one the verbalizer reads, or composing would drop that reading;
             # a verbalizer with no layout reads every order
             and (

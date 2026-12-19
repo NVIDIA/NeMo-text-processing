@@ -17,6 +17,7 @@ from collections import defaultdict
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SPACE,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 def prepare_labels_for_insertion(file_path: str):

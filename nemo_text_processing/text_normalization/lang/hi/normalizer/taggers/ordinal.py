@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Ordinal
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.cardinal import CardinalFst
-from nemo_text_processing.text_normalization.base import Ordinal
 
 
 class OrdinalFst(Ordinal):

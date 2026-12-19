@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Roman
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_QUOTE, TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import OrdinalFst
-from nemo_text_processing.text_normalization.base import Roman
 
 
 class RomanFst(Roman):

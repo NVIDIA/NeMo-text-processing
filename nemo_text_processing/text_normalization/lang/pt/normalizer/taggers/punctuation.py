@@ -20,6 +20,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Punctuation
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_SPACE,
     NEMO_SIGMA,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     load_labels,
 )
-from nemo_text_processing.text_normalization.base import Punctuation
 
 
 class PunctuationFst(Punctuation):

@@ -17,6 +17,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_NOT_QUOTE,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.date import get_four_digit_year_graph
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 class CardinalFst(Cardinal):

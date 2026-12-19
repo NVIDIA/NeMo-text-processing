@@ -15,23 +15,14 @@
 # See www.openfst.org for extensive documentation on this weighted
 # finite-state transducer library.
 
-from libc.stdint cimport int8_t
-from libc.stdint cimport int16_t
-from libc.stdint cimport int32_t
-from libc.stdint cimport int64_t
-from libc.stdint cimport uint8_t
-from libc.stdint cimport uint16_t
-from libc.stdint cimport uint32_t
-from libc.stdint cimport uint64_t
-
+from cios cimport *
+from libc.stdint cimport int8_t, int16_t, int32_t, int64_t, uint8_t, uint16_t, uint32_t, uint64_t
 from libcpp cimport bool
 from libcpp.memory cimport unique_ptr
 from libcpp.optional cimport optional
 from libcpp.string cimport string
-from libcpp.vector cimport vector
 from libcpp.utility cimport pair
-
-from cios cimport *
+from libcpp.vector cimport vector
 
 
 cdef extern from "<fst/util.h>" nogil:

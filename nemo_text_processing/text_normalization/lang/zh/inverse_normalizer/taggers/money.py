@@ -15,13 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     TokenFst,
     get_abs_path,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Money
 
 
 class MoneyFst(Money):
@@ -42,6 +42,7 @@ class MoneyFst(Money):
         ["negative", "integer_part", "fractional_part", "quantity", "currency"],
         ["negative", "integer_part", "quantity", "currency"],
     ]
+
     def __init__(self, cardinal: TokenFst, decimal: TokenFst, weight: float = 0):
         super().__init__(name="money", weight=weight)
 

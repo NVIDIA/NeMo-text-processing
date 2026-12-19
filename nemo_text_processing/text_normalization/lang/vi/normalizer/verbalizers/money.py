@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
 )
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import NEMO_COMMA_VI
-from nemo_text_processing.text_normalization.base import Money
 
 
 class MoneyFst(Money):
@@ -46,9 +46,23 @@ class MoneyFst(Money):
         ["integer_part", "currency_maj"],
         ["integer_part", "currency_maj", "fractional_part", "currency_min"],
         ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features"],
-        ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features", "preserve_order"],
+        [
+            "integer_part",
+            "currency_maj",
+            "fractional_part",
+            "currency_min",
+            "morphosyntactic_features",
+            "preserve_order",
+        ],
         ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
-        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        [
+            "integer_part",
+            "currency_maj",
+            "fractional_part",
+            "currency_min",
+            "preserve_order",
+            "morphosyntactic_features",
+        ],
         ["integer_part", "currency_maj", "morphosyntactic_features"],
         ["integer_part", "currency_maj", "morphosyntactic_features", "preserve_order"],
         ["integer_part", "currency_maj", "preserve_order"],

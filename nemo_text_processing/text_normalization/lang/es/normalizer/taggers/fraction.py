@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Fraction
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_CHAR,
     NEMO_DIGIT_ARABIC,
@@ -22,7 +23,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     TokenFst,
     get_abs_path,
 )
-from nemo_text_processing.text_normalization.base import Fraction
 
 ordinal_exceptions = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/fractions/ordinal_exceptions.tsv")

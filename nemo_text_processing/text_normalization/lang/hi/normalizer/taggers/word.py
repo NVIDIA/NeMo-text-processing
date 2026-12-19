@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Word
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     NEMO_NOT_SPACE,
@@ -22,7 +23,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     convert_space,
 )
 from nemo_text_processing.text_normalization.lang.hi.normalizer.taggers.punctuation import PunctuationFst
-from nemo_text_processing.text_normalization.base import Word
 
 
 class WordFst(Word):

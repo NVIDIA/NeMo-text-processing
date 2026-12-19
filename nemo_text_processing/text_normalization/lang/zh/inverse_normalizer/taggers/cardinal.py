@@ -15,18 +15,19 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Cardinal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
     TokenFst,
     get_abs_path,
 )
-from nemo_text_processing.text_normalization.base import Cardinal
 
 
 class CardinalFst(Cardinal):
 
     layout = [["integer"], ["negative", "integer"]]
+
     def __init__(self, weight: float = 0):
         """
         Fitite state transducer for classifying cardinals (e.g., 负五十 -> cardinal { negative: "-" integer: "50" })

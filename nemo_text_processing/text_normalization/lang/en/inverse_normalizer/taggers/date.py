@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_CASED,
     INPUT_LOWER_CASED,
@@ -28,7 +29,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Date
 
 graph_teen = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.en.inverse_normalizer", "data/numbers/teen.tsv")

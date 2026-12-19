@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Whitelist
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_CHAR,
     TokenFst,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA, TO_CYRILLIC
-from nemo_text_processing.text_normalization.base import Whitelist
 
 
 class WhiteListFst(Whitelist):

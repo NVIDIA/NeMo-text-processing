@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SPACE,
@@ -22,7 +23,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.es.graph_utils import roman_to_int, strip_cardinal_apocope
-from nemo_text_processing.text_normalization.base import Date
 
 articles = pynini.union("de", "del", "el", "del año", "año")
 delete_leading_zero = (pynutil.delete("0") | (NEMO_DIGIT_ARABIC - "0")) + NEMO_DIGIT_ARABIC

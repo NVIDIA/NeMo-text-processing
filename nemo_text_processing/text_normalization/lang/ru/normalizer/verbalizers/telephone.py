@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_double_quote
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA
-from nemo_text_processing.text_normalization.base import Telephone
 
 
 class TelephoneFst(Telephone):

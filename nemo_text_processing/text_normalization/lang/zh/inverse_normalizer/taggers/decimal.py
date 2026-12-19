@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.base import Decimal
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path
 
 
 def get_quantity(decimal, cardinal):
@@ -75,6 +75,7 @@ class DecimalFst(Decimal):
         ["negative", "integer_part", "fractional_part", "quantity"],
         ["negative", "integer_part", "quantity"],
     ]
+
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="decimal", weight=weight)
 

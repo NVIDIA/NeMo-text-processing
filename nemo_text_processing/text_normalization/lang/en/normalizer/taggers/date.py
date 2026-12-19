@@ -16,6 +16,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_LOWER,
@@ -29,7 +30,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
-from nemo_text_processing.text_normalization.base import Date
 
 graph_teen = pynini.invert(
     pynini.string_file(

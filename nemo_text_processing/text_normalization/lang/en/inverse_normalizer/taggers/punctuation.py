@@ -16,8 +16,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
 from nemo_text_processing.text_normalization.base import Punctuation
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
 
 
 class PunctuationFst(Punctuation):

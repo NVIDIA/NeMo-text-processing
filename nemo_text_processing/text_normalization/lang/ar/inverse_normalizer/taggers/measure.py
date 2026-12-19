@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, delete_extra_space
 from nemo_text_processing.text_normalization.lang.ar.normalizer.taggers.measure import unit_singular
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

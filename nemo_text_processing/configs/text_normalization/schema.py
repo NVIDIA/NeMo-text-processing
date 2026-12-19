@@ -51,10 +51,28 @@ class Graph:
     both its constructor name and the key it is stored under in its .far.
     """
 
-    tagger: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst", args={"name": "tokenize_and_classify"}))
-    verbalizer: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.VerbalizeFst", args={"name": "verbalize"}))
-    post_processor: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.PostProcessFst", args={"name": "post_process"}))
-    spanner: Entry = field(default_factory=lambda: Entry(graph="nemo_text_processing.text_normalization.base.graph_utils.SpannerFst", args={"name": "spanner"}))
+    tagger: Entry = field(
+        default_factory=lambda: Entry(
+            graph="nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst",
+            args={"name": "tokenize_and_classify"},
+        )
+    )
+    verbalizer: Entry = field(
+        default_factory=lambda: Entry(
+            graph="nemo_text_processing.text_normalization.base.graph_utils.VerbalizeFst", args={"name": "verbalize"}
+        )
+    )
+    post_processor: Entry = field(
+        default_factory=lambda: Entry(
+            graph="nemo_text_processing.text_normalization.base.graph_utils.PostProcessFst",
+            args={"name": "post_process"},
+        )
+    )
+    spanner: Entry = field(
+        default_factory=lambda: Entry(
+            graph="nemo_text_processing.text_normalization.base.graph_utils.SpannerFst", args={"name": "spanner"}
+        )
+    )
     taggers: Dict[str, Entry] = field(default_factory=dict)
     verbalizers: Dict[str, Entry] = field(default_factory=dict)
 

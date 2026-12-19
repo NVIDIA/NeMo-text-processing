@@ -16,9 +16,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Electronic
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_ALPHA, TokenFst, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.vi.graph_utils import delete_single_space
-from nemo_text_processing.text_normalization.base import Electronic
 
 
 class ElectronicFst(Electronic):

@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Fraction
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst, get_abs_path
 from nemo_text_processing.text_normalization.lang.sv.graph_utils import ensure_space
-from nemo_text_processing.text_normalization.base import Fraction
 
 
 class FractionFst(Fraction):

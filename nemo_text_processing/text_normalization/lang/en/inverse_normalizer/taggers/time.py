@@ -17,6 +17,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Time
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_CASED,
     INPUT_LOWER_CASED,
@@ -30,7 +31,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import num_to_word
 from nemo_text_processing.text_normalization.lang.en.inverse_normalizer.taggers.cardinal import CardinalFst
-from nemo_text_processing.text_normalization.base import Time
 
 
 class TimeFst(Time):

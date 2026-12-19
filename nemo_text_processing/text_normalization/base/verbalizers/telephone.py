@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     NEMO_NOT_QUOTE,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_space,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Telephone
 
 
 class TelephoneFst(Telephone):

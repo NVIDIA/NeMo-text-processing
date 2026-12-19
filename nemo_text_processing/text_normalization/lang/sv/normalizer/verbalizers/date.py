@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_SPACE,
@@ -22,7 +23,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_field,
     get_abs_path,
 )
-from nemo_text_processing.text_normalization.base import Date
 
 era_words = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.sv.normalizer", "data/dates/era_words.tsv")

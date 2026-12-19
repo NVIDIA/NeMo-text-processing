@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_LOWER_CASED,
     NEMO_SIGMA,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_hyphen,
 )
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

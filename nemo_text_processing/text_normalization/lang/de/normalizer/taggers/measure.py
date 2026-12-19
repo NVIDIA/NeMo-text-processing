@@ -16,6 +16,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Measure
 
 unit_singular = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.de.normalizer", "data/measure/measurements.tsv")

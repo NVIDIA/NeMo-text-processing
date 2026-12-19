@@ -16,6 +16,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_ALPHA,
     NEMO_DIGIT_ARABIC,
@@ -38,7 +39,6 @@ from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.whitelis
 from nemo_text_processing.text_normalization.lang.en.normalizer.verbalizers.ordinal import (
     OrdinalFst as OrdinalVerbalizer,
 )
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

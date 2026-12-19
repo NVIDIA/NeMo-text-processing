@@ -200,4 +200,3 @@ class Whitelist(TokenFst):
 
 class Word(TokenFst):
     fields = {"name"}
-

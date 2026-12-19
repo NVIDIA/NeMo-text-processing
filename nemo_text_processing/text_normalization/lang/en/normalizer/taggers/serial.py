@@ -17,6 +17,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Integer
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     MIN_POS_WEIGHT,
@@ -30,7 +31,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     insert_space,
     load_labels,
 )
-from nemo_text_processing.text_normalization.base import Integer
 
 
 def _leading_zero_graph(cardinal: TokenFst) -> "pynini.FstLike":

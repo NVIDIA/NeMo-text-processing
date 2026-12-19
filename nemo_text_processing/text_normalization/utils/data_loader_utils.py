@@ -205,8 +205,6 @@ def training_data_to_sentences(data: List[Instance]) -> Tuple[List[str], List[st
     return un_normalized, normalized, categories
 
 
-
-
 def load_file(file_path: str) -> List[str]:
     """
     Loads given text file with separate lines into list of string.

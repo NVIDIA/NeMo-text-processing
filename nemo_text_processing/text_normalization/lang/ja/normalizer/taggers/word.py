@@ -15,8 +15,8 @@
 
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, TokenFst
 from nemo_text_processing.text_normalization.base import Word
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_NOT_SPACE, TokenFst
 
 
 class WordFst(Word):

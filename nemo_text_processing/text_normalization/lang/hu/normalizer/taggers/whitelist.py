@@ -15,9 +15,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Whitelist
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, convert_space, get_abs_path, load_labels
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import naive_inflector
-from nemo_text_processing.text_normalization.base import Whitelist
 
 
 def load_inflected(filename, input_case, singular_only=False, skip_spaces=True):

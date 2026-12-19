@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
@@ -28,7 +29,6 @@ from nemo_text_processing.text_normalization.lang.es.graph_utils import (
     decimal_separator,
     strip_cardinal_apocope,
 )
-from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.es.normalizer", "data/numbers/quantities.tsv")

@@ -16,13 +16,13 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_CHAR,
     TokenFst,
     delete_double_quote,
     delete_space,
 )
-from nemo_text_processing.text_normalization.base import Money
 
 
 class MoneyFst(Money):

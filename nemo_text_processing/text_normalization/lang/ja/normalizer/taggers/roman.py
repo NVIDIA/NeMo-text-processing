@@ -15,8 +15,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space, load_labels
 from nemo_text_processing.text_normalization.base import Roman
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, get_abs_path, insert_space, load_labels
 
 
 class RomanFst(Roman):

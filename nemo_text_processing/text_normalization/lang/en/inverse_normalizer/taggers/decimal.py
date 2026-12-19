@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     INPUT_CASED,
     INPUT_LOWER_CASED,
@@ -31,7 +32,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.en.graph_utils import MINUS
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 def get_quantity(

@@ -25,8 +25,8 @@ from typing import List, Optional
 import orjson
 import pynini
 import regex
-from joblib import Parallel, delayed
 from hydra.utils import get_class
+from joblib import Parallel, delayed
 from omegaconf import DictConfig, OmegaConf
 from tqdm import tqdm
 
@@ -44,8 +44,6 @@ from nemo_text_processing.text_normalization.utils.normalize_utils import (
     with_data_hash,
     write_far,
 )
-
-
 
 # the Kaldi runtime's lookahead depth and beam, as the kaldi benchmarks ran them (utils/ntpk)
 NTPK_DEPTH, NTPK_K = 2, 16
@@ -178,7 +176,11 @@ class Normalizer:
             next(g for g in graphs if g[0] is stage) for stage in (self.verbalizer, self.post_processor)
         )
         line_cfg = json.dumps([vcfg, pcfg])
-        line = restore(verbalizer_far, "verbalize_post", line_cfg) if vrestored and prestored and not rebuild_all else None
+        line = (
+            restore(verbalizer_far, "verbalize_post", line_cfg)
+            if vrestored and prestored and not rebuild_all
+            else None
+        )
         restored = line is not None
         if not restored:
             line = self.verbalizer.fst @ self.decoder.fst if self.decoder else self.verbalizer.fst
@@ -200,17 +202,29 @@ class Normalizer:
         """
         lib = ctypes.CDLL(os.path.join(os.path.dirname(__file__), "utils", "ntpk", "libtwopk.so"))
         lib.tp_tok.restype = lib.tp_open.restype = ctypes.c_void_p
-        lib.tp_best.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int]
+        lib.tp_best.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_int,
+        ]
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "tok.tsv")
             with open(path, "w") as f:
-                [f.write(f"{label}\t{bs.hex()}\n") for bs, label in (tok_from(self.decoder.fst) if self.decoder else {}).items()]
+                [
+                    f.write(f"{label}\t{bs.hex()}\n")
+                    for bs, label in (tok_from(self.decoder.fst) if self.decoder else {}).items()
+                ]
             tok = lib.tp_tok(path.encode())
         unwritten = [(graph, cfg) for graph, far_file, cfg, _ in graphs if not far_file]
         if unwritten:
             self.kaldi_dir = tempfile.TemporaryDirectory()
             far = os.path.join(self.kaldi_dir.name, "kaldi.far")
-            write_far(far, {g.name: g.fst.copy().arcsort("ilabel") for g, _ in unwritten}, {g.name: c for g, c in unwritten})
+            write_far(
+                far, {g.name: g.fst.copy().arcsort("ilabel") for g, _ in unwritten}, {g.name: c for g, c in unwritten}
+            )
             graphs = [(g, f or far, c, r) for g, f, c, r in graphs]
         handles = {
             graph.name: lib.tp_open(far_file.encode(), graph.name.encode(), NTPK_DEPTH, NTPK_K)
@@ -256,8 +270,10 @@ class Normalizer:
                 allowed = {tuple(f.split(":")[0] for f in order) for order in ceiling}
                 capped = [order for order in layout if tuple(f.split(":")[0] for f in order) in allowed]
                 if len(capped) != len(layout):
-                    logger.info(f"{name}: {len(layout) - len(capped)} of its layout's orders are not ones its "
-                                f"verbalizer accepts, dropping them.")
+                    logger.info(
+                        f"{name}: {len(layout) - len(capped)} of its layout's orders are not ones its "
+                        f"verbalizer accepts, dropping them."
+                    )
                 layout = capped or ceiling
             if layout is not None:
                 layouts[name] = build_trie(layout)
@@ -331,9 +347,7 @@ class Normalizer:
         )
         return list(itertools.chain(*normalized_texts))
 
-    def normalize(
-        self, text: str, punct_pre_process: bool = False, punct_post_process: bool = False
-    ) -> str:
+    def normalize(self, text: str, punct_pre_process: bool = False, punct_post_process: bool = False) -> str:
         """
         Main function. Normalizes tokens from written to spoken form
             e.g. 12 kg -> twelve kilograms

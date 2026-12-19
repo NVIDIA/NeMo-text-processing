@@ -16,6 +16,7 @@ import pynini
 from pynini.examples import plurals
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Word
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     NEMO_ALPHA,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
 )
 from nemo_text_processing.text_normalization.lang.en.normalizer.taggers.punctuation import PunctuationFst
-from nemo_text_processing.text_normalization.base import Word
 
 
 class WordFst(Word):

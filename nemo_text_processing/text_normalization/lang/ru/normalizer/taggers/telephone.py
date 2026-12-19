@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Telephone
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     TokenFst,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.ru.graph_utils import NUMBER_NAMES
 from nemo_text_processing.text_normalization.lang.ru.normalizer.alphabet import RU_ALPHA_OR_SPACE
-from nemo_text_processing.text_normalization.base import Telephone
 
 
 class TelephoneFst(Telephone):

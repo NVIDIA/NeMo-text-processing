@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SIGMA,
     TokenFst,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.lang.de.normalizer.taggers.measure 
     singular_to_plural,
     unit_singular,
 )
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

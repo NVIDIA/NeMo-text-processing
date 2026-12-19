@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     get_abs_path,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Money
 
 per_units = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.en.normalizer", "data/money/per_unit.tsv")
@@ -56,7 +56,14 @@ class MoneyFst(Money):
         ["integer_part", "currency_maj", "fractional_part", "currency_min"],
         ["integer_part", "currency_maj", "fractional_part", "currency_min", "morphosyntactic_features"],
         ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order"],
-        ["integer_part", "currency_maj", "fractional_part", "currency_min", "preserve_order", "morphosyntactic_features"],
+        [
+            "integer_part",
+            "currency_maj",
+            "fractional_part",
+            "currency_min",
+            "preserve_order",
+            "morphosyntactic_features",
+        ],
         ["integer_part", "currency_maj", "morphosyntactic_features"],
         ["integer_part", "fractional_part", "currency_maj"],
         ["integer_part", "fractional_part", "currency_maj", "morphosyntactic_features"],

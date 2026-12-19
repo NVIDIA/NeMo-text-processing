@@ -15,8 +15,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst
 from nemo_text_processing.text_normalization.base import Cardinal
+from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SPACE, TokenFst
 
 
 class CardinalFst(Cardinal):

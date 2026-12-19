@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Money
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_NOT_QUOTE,
@@ -22,7 +23,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     delete_space,
 )
-from nemo_text_processing.text_normalization.base import Money
 
 
 class MoneyFst(Money):
@@ -40,6 +40,7 @@ class MoneyFst(Money):
         ["integer_part", "currency_min"],
         ["integer_part", "currency_minor"],
     ]
+
     def __init__(self, weight: float = 0):
         super().__init__(name="money", weight=weight)
 

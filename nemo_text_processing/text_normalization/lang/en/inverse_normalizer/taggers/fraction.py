@@ -13,8 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst
 from nemo_text_processing.text_normalization.base import Fraction
+from nemo_text_processing.text_normalization.base.graph_utils import INPUT_LOWER_CASED, TokenFst
 
 
 class FractionFst(Fraction):

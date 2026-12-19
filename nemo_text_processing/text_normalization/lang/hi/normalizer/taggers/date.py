@@ -15,13 +15,13 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path, insert_space
 from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     NEMO_ALL_DIGIT,
     NEMO_ALL_NON_ZERO,
     NEMO_ALL_ZERO,
 )
-from nemo_text_processing.text_normalization.base import Date
 
 days = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/date/days.tsv")

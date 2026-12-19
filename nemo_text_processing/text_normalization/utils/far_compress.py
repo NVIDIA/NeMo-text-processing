@@ -71,7 +71,6 @@ def prune(f, n, k=1, cap=20000, eps=1e-3, jobs=1):
     arcs = [[(a.ilabel, a.olabel, float(a.weight), a.nextstate) for a in f.arcs(q)] for q in f.states()]
     final = [f.final(q) != pynini.Weight.zero(f.weight_type()) for q in f.states()]
 
-
     def analyse(q):
         # prefixes are interned, so a group key is one int and no tuple is copied down the tree
         ipre, opre, groups, kept, pushed = {}, {}, {}, set(), 0
@@ -103,10 +102,17 @@ def prune(f, n, k=1, cap=20000, eps=1e-3, jobs=1):
                         return []
                     continue
             for j, (ai, ao, aw, nxt) in enumerate(arcs[s]):
-                heapq.heappush(heap, Node(w + aw, nxt, d + 1,
-                                          ipre.setdefault((ii << 32) + ai, len(ipre) + 1) if ai else ii,
-                                          opre.setdefault((oi << 32) + ao, len(opre) + 1) if ao else oi,
-                                          j if d == 0 else first))
+                heapq.heappush(
+                    heap,
+                    Node(
+                        w + aw,
+                        nxt,
+                        d + 1,
+                        ipre.setdefault((ii << 32) + ai, len(ipre) + 1) if ai else ii,
+                        opre.setdefault((oi << 32) + ao, len(opre) + 1) if ao else oi,
+                        j if d == 0 else first,
+                    ),
+                )
                 pushed += 1
                 if pushed > cap:
                     return []
@@ -121,7 +127,7 @@ def prune(f, n, k=1, cap=20000, eps=1e-3, jobs=1):
         _analyse = analyse
         with multiprocessing.get_context("fork").Pool(None if jobs < 1 else jobs) as pool:
             found = pool.map(_worker, split, chunksize=64)
-            
+
     drop = {q: set(js) for q, js in found if js}
     out = pynini.Fst()
     [out.add_state() for _ in range(len(arcs))]
@@ -283,10 +289,10 @@ class Compressor:
                 self.arcs[k] = (p, i, o[len(c) :] + c, w, r)
             else:
                 self.arcs[k] = (p, i, o[len(c) :], w if m is None else pynini.divide(w, m), r)
-                
+
         if not c and m is None:
             return set()
-        
+
         for k in (inn := inn - loops):
             p, i, o, w, r = self.arcs[k]
             self.arcs[k] = (p, i, o + c, w if m is None else pynini.times(w, m), r)

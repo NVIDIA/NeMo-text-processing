@@ -25,8 +25,8 @@ from unicodedata import category
 
 import pynini
 from hydra.utils import get_class
-from sacremoses import MosesDetokenizer
 from omegaconf import DictConfig, ListConfig
+from sacremoses import MosesDetokenizer
 
 from nemo_text_processing import logger
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_SIGMA, TokenFst
@@ -104,8 +104,6 @@ def additional_split(sentences: List[str], split_on_symbols: str, max_len: int =
 PRESERVE_ORDER_KEY = "preserve_order"
 
 
-
-
 """
 To normalize a single entry:
     python cli.py <INPUT_TEXT>
@@ -136,7 +134,6 @@ To integrate Normalizer in your script:
                                         output_filename=<PATH TO OUTPUT .JSON MANIFEST>, text_field="text",
                                         punct_pre_process=False, punct_post_process=False)
 """
-
 
 
 class Decoder:
@@ -318,7 +315,9 @@ def build_grammar(name: str, fst_dict: dict, grammars: dict, entry: dict = None)
             arg: (
                 build_grammar(arg, fst_dict, grammars, value)
                 if isinstance(value, (dict, DictConfig)) and ("graph" in value or "rules" in value)
-                else build_grammar(value, fst_dict, grammars) if isinstance(value, str) and value in fst_dict else value
+                else (
+                    build_grammar(value, fst_dict, grammars) if isinstance(value, str) and value in fst_dict else value
+                )
             )
             for arg, value in entry.get("args", {}).items()
         }

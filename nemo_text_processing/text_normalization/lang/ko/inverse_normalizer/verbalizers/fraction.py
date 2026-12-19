@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Fraction
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NON_BREAKING_SPACE,
     NEMO_NOT_QUOTE,
@@ -24,7 +25,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     delete_double_quote,
     insert_space,
 )
-from nemo_text_processing.text_normalization.base import Fraction
 
 
 class FractionFst(Fraction):

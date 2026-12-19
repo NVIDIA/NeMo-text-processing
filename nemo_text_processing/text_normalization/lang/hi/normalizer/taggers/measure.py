@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     MIN_NEG_WEIGHT,
     NEMO_CHAR,
@@ -52,7 +53,6 @@ from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     TWO_POINT_FIVE,
     UPPERCASE_X,
 )
-from nemo_text_processing.text_normalization.base import Measure
 
 digit = pynini.string_file(
     get_abs_path("nemo_text_processing.text_normalization.lang.hi.normalizer", "data/numbers/digit.tsv")

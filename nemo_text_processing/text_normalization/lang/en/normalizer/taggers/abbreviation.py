@@ -16,9 +16,9 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Abbreviation
 from nemo_text_processing.text_normalization.base.graph_utils import NEMO_UPPER, TokenFst, insert_space
 from nemo_text_processing.text_normalization.base.taggers.electronic import period
-from nemo_text_processing.text_normalization.base import Abbreviation
 
 
 class AbbreviationFst(Abbreviation):

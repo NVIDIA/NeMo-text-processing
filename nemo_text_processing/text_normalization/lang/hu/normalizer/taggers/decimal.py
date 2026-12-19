@@ -16,6 +16,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_DIGIT_ARABIC,
     NEMO_SIGMA,
@@ -25,7 +26,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     load_labels,
 )
 from nemo_text_processing.text_normalization.lang.hu.graph_utils import naive_inflector
-from nemo_text_processing.text_normalization.base import Decimal
 
 quantities = load_labels(
     get_abs_path("nemo_text_processing.text_normalization.lang.hu.normalizer", "data/number/quantities.tsv")

@@ -14,6 +14,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Decimal
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_NOT_QUOTE,
     TokenFst,
@@ -29,7 +30,6 @@ from nemo_text_processing.text_normalization.lang.es.graph_utils import (
     strip_cardinal_apocope,
 )
 from nemo_text_processing.text_normalization.lang.es.normalizer import LOCALIZATION
-from nemo_text_processing.text_normalization.base import Decimal
 
 
 class DecimalFst(Decimal):

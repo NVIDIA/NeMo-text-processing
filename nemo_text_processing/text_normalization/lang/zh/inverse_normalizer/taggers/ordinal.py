@@ -15,13 +15,14 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
 from nemo_text_processing.text_normalization.base import Ordinal
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst
 
 
 class OrdinalFst(Ordinal):
 
     layout = [["integer"]]
+
     def __init__(self, cardinal: TokenFst, weight: float = 0):
         super().__init__(name="ordinal", weight=weight)
 

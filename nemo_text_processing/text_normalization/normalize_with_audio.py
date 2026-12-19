@@ -29,8 +29,7 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
     VerbalizeFst,
 )
 from nemo_text_processing.text_normalization.normalize import Normalizer
-from nemo_text_processing.text_normalization.utils.field_permute import PermutationGenerator
-from nemo_text_processing.text_normalization.utils.field_permute import TokenParser
+from nemo_text_processing.text_normalization.utils.field_permute import PermutationGenerator, TokenParser
 from nemo_text_processing.text_normalization.utils.normalize_utils import PunctProcessor
 from nemo_text_processing.text_normalization.utils.normalize_with_audio_utils import calculate_cer, get_alignment
 
@@ -97,10 +96,10 @@ class NormalizerWithAudio(Normalizer):
             self.verbalizer_non_deterministic = None
         else:
             self.tagger_non_deterministic = get_class(
-                audio.get("tagger", {}).get("graph", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst")
-            )(
-                fst_dict=audio.taggers, far_file=far_file, overwrite_cache=config.overwrite_cache
-            )
+                audio.get("tagger", {}).get(
+                    "graph", "nemo_text_processing.text_normalization.base.graph_utils.ClassifyFst"
+                )
+            )(fst_dict=audio.taggers, far_file=far_file, overwrite_cache=config.overwrite_cache)
             self.verbalizer_non_deterministic = VerbalizeFst(
                 fst_dict=audio.verbalizers,
                 far_file=os.path.join(cache_dir, config.audio_verbalizer_far) if cache_dir else None,
@@ -141,9 +140,7 @@ class NormalizerWithAudio(Normalizer):
             )
 
         try:
-            det_norm = super().normalize(
-                text=text, punct_pre_process=False, punct_post_process=punct_post_process
-            )
+            det_norm = super().normalize(text=text, punct_pre_process=False, punct_post_process=punct_post_process)
         except RecursionError:
             raise RecursionError("RecursionError. Try decreasing --max_number_of_permutations_per_split")
 
@@ -224,10 +221,7 @@ class NormalizerWithAudio(Normalizer):
         if punct_post_process:
             # do post-processing based on Moses detokenizer
             if self.moses_detokenizer:
-                normalized_texts = [
-                    self.moses_detokenizer(t, original_text)
-                    for t in normalized_texts
-                ]
+                normalized_texts = [self.moses_detokenizer(t, original_text) for t in normalized_texts]
 
         if self.lm:
             remove_dup = sorted(set(zip(normalized_texts, weights)), key=lambda x: x[1])

@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Measure
 from nemo_text_processing.text_normalization.base.graph_utils import (
     NEMO_SPACE,
     TokenFst,
@@ -26,7 +27,6 @@ from nemo_text_processing.text_normalization.base.graph_utils import (
 )
 from nemo_text_processing.text_normalization.lang.he.inverse_normalizer.taggers.cardinal import CardinalFst
 from nemo_text_processing.text_normalization.lang.he.inverse_normalizer.taggers.decimal import DecimalFst
-from nemo_text_processing.text_normalization.base import Measure
 
 
 class MeasureFst(Measure):

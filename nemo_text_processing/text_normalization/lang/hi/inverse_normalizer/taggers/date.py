@@ -15,6 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
+from nemo_text_processing.text_normalization.base import Date
 from nemo_text_processing.text_normalization.base.graph_utils import (
     TokenFst,
     delete_extra_space,
@@ -27,7 +28,6 @@ from nemo_text_processing.text_normalization.lang.hi.graph_utils import (
     NEMO_DIGIT_DEVANAGARI,
     integer_to_devanagari,
 )
-from nemo_text_processing.text_normalization.base import Date
 
 
 class DateFst(Date):

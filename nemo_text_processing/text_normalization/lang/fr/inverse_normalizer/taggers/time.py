@@ -15,8 +15,8 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path
 from nemo_text_processing.text_normalization.base import Time
+from nemo_text_processing.text_normalization.base.graph_utils import TokenFst, delete_space, get_abs_path
 
 
 class TimeFst(Time):
