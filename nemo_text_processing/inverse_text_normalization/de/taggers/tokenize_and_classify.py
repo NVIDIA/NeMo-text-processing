@@ -105,7 +105,7 @@ class ClassifyFst(GraphFst):
             word_graph = WordFst().fst
             money_graph = MoneyFst(cardinal=cardinal, decimal=decimal).fst
             time_graph = TimeFst(cardinal=cardinal).fst
-            
+
             whitelist_graph = WhiteListFst(tn_whitelist_tagger=tn_whitelist_tagger).fst
             punct_graph = PunctuationFst().fst
             electronic_graph = ElectronicFst(
