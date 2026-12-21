@@ -11,6 +11,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.ta.graph_utils import GraphFst, delete_space
+from nemo_text_processing.inverse_text_normalization.ta.utils import delete_field
 
 
 class FractionFst(GraphFst):
@@ -31,12 +32,9 @@ class FractionFst(GraphFst):
         )
         number = pynini.closure(digits, 1).optimize()
 
-        def field(name):
-            return pynutil.delete(f'{name}: "') + number + pynutil.delete('"')
-
-        numerator = field("numerator")
-        denominator = field("denominator")
-        integer_part = field("integer_part")
+        numerator = delete_field("numerator", number)
+        denominator = delete_field("denominator", number)
+        integer_part = delete_field("integer_part", number)
 
         # Simple fraction: numerator / denominator
         simple = numerator + delete_space + pynutil.insert("/") + denominator

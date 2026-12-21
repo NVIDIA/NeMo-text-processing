@@ -16,6 +16,8 @@ import csv
 import logging
 import os
 
+from pynini.lib import pynutil
+
 
 def get_abs_path(rel_path):
     """
@@ -45,3 +47,11 @@ def load_labels(abs_path):
     label_tsv = open(abs_path, encoding="utf-8")
     labels = list(csv.reader(label_tsv, delimiter="\t"))
     return labels
+
+
+def insert_field(name, graph):
+    return pynutil.insert(f'{name}: "') + graph + pynutil.insert('"')
+
+
+def delete_field(name, graph):
+    return pynutil.delete(f'{name}: "') + graph + pynutil.delete('"')
