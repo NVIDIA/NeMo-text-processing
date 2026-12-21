@@ -38,8 +38,8 @@ class MeasureFst(GraphFst):
         unit = pynutil.delete('units: "') + pynini.closure(NEMO_NOT_QUOTE, 1) + pynutil.delete('"') + delete_space
         number = cardinal.fst | decimal.fst
         preserve_order = pynutil.delete("preserve_order:") + delete_space + pynutil.delete("true") + delete_space
- 
+
         graph = number + delete_space + insert_space + unit + pynini.closure(preserve_order)
         graph |= unit + insert_space + number + delete_space + pynini.closure(preserve_order)
- 
+
         self.fst = self.delete_tokens(graph).optimize()

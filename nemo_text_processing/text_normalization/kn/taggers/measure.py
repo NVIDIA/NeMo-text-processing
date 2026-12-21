@@ -46,9 +46,7 @@ class MeasureFst(GraphFst):
 
         quarterly_map = pynini.string_file(get_abs_path("data/measure/quarterly_units_map.tsv"))
         quarterly_list = pynini.string_file(get_abs_path("data/measure/quarterly_units_list.tsv"))
-        all_units = pynini.union(
-            pynini.string_file(get_abs_path("data/measure/unit.tsv")), quarterly_map
-        ).optimize()
+        all_units = pynini.union(pynini.string_file(get_abs_path("data/measure/unit.tsv")), quarterly_map).optimize()
         quarterly_units = pynini.union(quarterly_map, quarterly_list).optimize()
         multiplication = pynini.string_file(get_abs_path("data/measure/multiplication_symbol.tsv"))
         decimal_to_fraction = pynini.string_file(get_abs_path("data/measure/decimal_to_fraction.tsv"))
@@ -132,10 +130,7 @@ class MeasureFst(GraphFst):
         operand = (cardinal_signed | decimal.fst).optimize()
         times = units_open + multiplication + quote
         next_token = pynutil.insert(" } } tokens { ")
-        last_operand = (
-            operand @ (NEMO_SIGMA + pynutil.delete(" }"))
-            | pynutil.insert("measure { ") + operand + units
-        )
+        last_operand = operand @ (NEMO_SIGMA + pynutil.delete(" }")) | pynutil.insert("measure { ") + operand + units
         graph_dimension = (
             operand
             + times

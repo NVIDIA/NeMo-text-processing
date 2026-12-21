@@ -31,4 +31,3 @@ class TestMeasure:
     def test_norm(self, test_input, expected):
         pred = self.normalizer.normalize(test_input, verbose=False)
         assert pred == expected
-
