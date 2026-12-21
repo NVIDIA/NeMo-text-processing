@@ -37,7 +37,6 @@ from nemo_text_processing.text_normalization.de.taggers.whitelist import WhiteLi
 from nemo_text_processing.text_normalization.de.verbalizers.date import DateFst as TNDateVerbalizer
 from nemo_text_processing.text_normalization.de.verbalizers.electronic import ElectronicFst as TNElectronicVerbalizer
 from nemo_text_processing.text_normalization.de.verbalizers.ordinal import OrdinalFst as TNOrdinalVerbalizer
-from nemo_text_processing.text_normalization.de.verbalizers.time import TimeFst as TNTimeVerbalizer
 from nemo_text_processing.text_normalization.en.graph_utils import (
     INPUT_LOWER_CASED,
     GraphFst,
@@ -83,7 +82,6 @@ class ClassifyFst(GraphFst):
             tn_cardinal_tagger = TNCardinalTagger(deterministic=False)
             tn_date_tagger = TNDateTagger(cardinal=tn_cardinal_tagger, deterministic=False)
             tn_ordinal_verbalizer = TNOrdinalVerbalizer(deterministic=False)
-            tn_time_verbalizer = TNTimeVerbalizer(cardinal_tagger=tn_cardinal_tagger, deterministic=False)
             tn_date_verbalizer = TNDateVerbalizer(ordinal=tn_ordinal_verbalizer, deterministic=False)
             tn_electronic_tagger = TNElectronicTagger(deterministic=False)
             tn_electronic_verbalizer = TNElectronicVerbalizer(deterministic=False)
@@ -105,8 +103,9 @@ class ClassifyFst(GraphFst):
                 itn_cardinal_tagger=cardinal, tn_date_verbalizer=tn_date_verbalizer, tn_date_tagger=tn_date_tagger
             ).fst
             word_graph = WordFst().fst
-            time_graph = TimeFst(tn_time_verbalizer=tn_time_verbalizer).fst
             money_graph = MoneyFst(cardinal=cardinal, decimal=decimal).fst
+            time_graph = TimeFst(cardinal=cardinal).fst
+            
             whitelist_graph = WhiteListFst(tn_whitelist_tagger=tn_whitelist_tagger).fst
             punct_graph = PunctuationFst().fst
             electronic_graph = ElectronicFst(
