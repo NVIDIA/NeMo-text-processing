@@ -21,7 +21,7 @@ from nemo_text_processing.text_normalization.kn.graph_utils import DECIMAL_WORD,
 class DecimalFst(GraphFst):
     """
     Finite state transducer for verbalizing decimal, e.g.
-        decimal { negative: "true" integer_part: "ಹನ್ನೆರಡು" fractional_part: "ಐದು ಆರು" } -> ಮೈನಸ್ ಹನ್ನೆರಡು ದಶಮಾಂಶ ಐದು ಆರು
+        decimal { negative: "true" integer_part: "ಹನ್ನೆರಡು" fractional_part: "ಐದು ಆರು" } -> ಮೈನಸ್ ಹನ್ನೆರಡು ಬಿಂದು ಐದು ಆರು
 
     """
 
