@@ -107,6 +107,10 @@ class CardinalFst(GraphFst):
 
         graph_10_99 = teens | ties | ties_digit
 
+        # the telephone grammar reads numbers out in one- and two-digit chunks
+        self.digits = digits.optimize()
+        self.graph_double_digits = graph_10_99.optimize()
+
         magnitude_labels = load_labels(get_abs_path("data/numbers/quantity.tsv"))
         self.magnitude = pynini.string_map(magnitude_labels).optimize()
         magnitude_words = pynini.project(self.magnitude, "input").optimize()
