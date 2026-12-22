@@ -20,6 +20,7 @@ from pynini.lib import pynutil
 from nemo_text_processing.text_normalization.ar.graph_utils import (
     NEMO_CHAR,
     NEMO_DIGIT,
+    NEMO_SIGMA,
     GraphFst,
     delete_extra_space,
     delete_space,
@@ -31,6 +32,7 @@ from nemo_text_processing.text_normalization.ar.taggers.fraction import Fraction
 from nemo_text_processing.text_normalization.ar.taggers.measure import MeasureFst
 from nemo_text_processing.text_normalization.ar.taggers.money import MoneyFst
 from nemo_text_processing.text_normalization.ar.taggers.word import WordFst
+from nemo_text_processing.text_normalization.ar.utils import get_abs_path
 from nemo_text_processing.text_normalization.en.taggers.punctuation import PunctuationFst
 from nemo_text_processing.utils.logging import logger
 
@@ -108,7 +110,16 @@ class ClassifyFst(GraphFst):
             graph = token_plus_punct + pynini.closure(pynutil.add_weight(delete_extra_space, 1.1) + token_plus_punct)
             graph = delete_space + graph + delete_space
 
-            self.fst = graph.optimize()
+            # Arabic text is often written with Arabic-Indic digits (U+0660-0669) or their Persian forms
+            # (U+06F0-06F9), with the Arabic decimal separator (U+066B) and percent sign (U+066A).
+            # Rewrite them to ASCII before classification so every semiotic class reads them.
+            arabic_indic_digits = pynini.string_file(get_abs_path("data/number/arabic_indic_digits.tsv"))
+            digits_to_ascii = pynini.cdrewrite(arabic_indic_digits, "", "", NEMO_SIGMA)
+            decimal_separator = pynini.cdrewrite(pynini.cross("\u066b", "."), NEMO_DIGIT, NEMO_DIGIT, NEMO_SIGMA)
+            percent_sign = pynini.cdrewrite(pynini.cross("\u066a", "%"), "", "", NEMO_SIGMA)
+            preprocess = (digits_to_ascii @ decimal_separator @ percent_sign).optimize()
+
+            self.fst = (preprocess @ graph).optimize()
             no_digits = pynini.closure(pynini.difference(NEMO_CHAR, NEMO_DIGIT))
             self.fst_no_digits = pynini.compose(self.fst, no_digits).optimize()
 
