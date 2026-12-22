@@ -55,7 +55,7 @@ class MeasureFst(GraphFst):
         paune_graph = pynini.string_file(get_abs_path("data/numbers/paune.tsv")).invert()
 
         math_symbols = pynini.string_file(get_abs_path("data/measure/math_symbols.tsv"))
-        equal_symbol = pynini.string_file(get_abs_path("data/measure/equal_symbols.tsv"))
+        equal_symbol = pynini.cross(pynini.string_file(get_abs_path("data/measure/equal_symbols.tsv")), "=")
 
         # An operand may be a decimal; without this the math path matches a span
         # starting mid decimal and leaks "दशमलव" through as a literal word.
