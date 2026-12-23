@@ -1,0 +1,53 @@
+1~bir
+2~iki
+3~üç
+4~dört
+5~beş
+6~altı
+7~yedi
+8~sekiz
+9~dokuz
+10~on
+11~on bir
+12~on iki
+13~on üç
+14~on dört
+15~on beş
+16~on altı
+17~on yedi
+18~on sekiz
+19~on dokuz
+20~yirmi
+45~kırk beş
+100~yüz
+101~yüz bir
+999~dokuz yüz doksan dokuz
+1000~bin
+1001~bin bir
+1250~bin iki yüz elli
+2000~iki bin
+11000~on bir bin
+100000~yüz bin
+1000000~bir milyon
+1.250.000~bir milyon iki yüz elli bin
+2.000.000.000~iki milyar
+123456789012~yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki
+123.456.789.012~yüz yirmi üç milyar dört yüz elli altı milyon yedi yüz seksen dokuz bin on iki
+12.345~on iki bin üç yüz kırk beş
+-5~eksi beş
+4'e~dörde
+4'ü~dördü
+2024'te~iki bin yirmi dörtte
+1990'lı~bin dokuz yüz doksanlı
+1990'larda~bin dokuz yüz doksanlarda
+100'den~yüzden
+6'ya~altıya
+2'şer~ikişer
+4'er~dörder
+4'de~dörtte
+2024'da~iki bin yirmi dörtte
+5'ı~beşi
+2024'TE~iki bin yirmi dörtte
+4’e~dörde
+0532~sıfır beş üç iki
+004512~sıfır sıfır dört beş bir iki
