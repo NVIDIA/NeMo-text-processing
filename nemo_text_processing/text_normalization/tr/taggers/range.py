@@ -68,8 +68,10 @@ class RangeFst(GraphFst):
     classes on both sides and emitted as a name token, e.g.
         "3-5 iş günü" -> tokens { name: "üç ile beş" } ...
         "09.00-17.30" -> "dokuz ile on yedi otuz"
-        "1914-1918", "MÖ 3000-1200" -> "bin dokuz yüz on dört ile bin dokuz yüz on sekiz"
-        "23-25 Aralık", "12 Nisan - 30 Haziran 2024"
+        "1914-1918" -> "bin dokuz yüz on dört ile bin dokuz yüz on sekiz"
+        "3000-1200" (after "MÖ") -> "üç bin ile bin iki yüz"
+        "23-25 Aralık" -> "yirmi üç ile yirmi beş aralık"
+        "12 Nisan - 30 Haziran 2024" -> "on iki nisan ile otuz haziran iki bin yirmi dört"
         "36,5-37,2 °C" -> "otuz altı buçuk ile otuz yedi virgül iki santigrat derece" (the unit is read once)
         "%10-20", "10-20%" -> "yüzde on ile yirmi" (the English order only for small numbers)
         "11-9", "2-0'lık" -> "on bir dokuz", "iki sıfırlık" (scores)

@@ -23,6 +23,7 @@ from nemo_text_processing.text_normalization.tr.graph_utils import (
     SUFFIX,
     TR_ALPHA,
     TR_LOWER,
+    TR_UPPER,
     attach_suffix,
     capitalized,
     name_tokens,
@@ -47,6 +48,9 @@ class ContextFst(GraphFst):
         "saatte 330 km/sa" -> "saatte üç yüz otuz kilometre" (the text already says "saatte")
         "kodunuz 482913", "şifreniz: 1234-5678" -> "kodunuz dört sekiz iki dokuz bir üç", "şifreniz: bir iki üç dört,
             beş altı yedi sekiz"
+        "T.C. Sağlık Bakanlığı" -> "Türkiye Cumhuriyeti Sağlık Bakanlığı" (elsewhere "T.C." is the identity number,
+            "T.C. Kimlik No", and the whitelist reads it "te ce")
+        "MÖ 3000-1200", "MS 5. yüzyıl" -> "milattan önce üç bin ile bin iki yüz", "milattan sonra beşinci yüzyıl"
 
     A number with a dot is an ordinal only before a lower-case word or a known noun (data/ordinals/ordinal_nouns.tsv,
     also capitalised: "Dünya", "Lig", "Kat"); at the end of a sentence ("Sırada 5.") it stays a number and a full
@@ -108,5 +112,48 @@ class ContextFst(GraphFst):
         code_word = word_list(capitalized(code_words)) + pynini.closure(pynini.accep(":"), 0, 1)
         codes = code_word + space + (code | attach_suffix(code))
 
-        self.graph = (ordinals | clock | speed | codes).optimize()
+        word_end = pynini.closure(TR_ALPHA) + punctuation
+
+        # "T.C." before the name of an institution: up to five capitalised words, then "Bakanlığı", "Bankası" ...;
+        # lower-cased text does not show where a name starts
+        letters = pynini.closure(TR_ALPHA)
+        names = [row[0] for row in load_labels(get_abs_path("data/context/institution_words.tsv"))]
+        names += [name.replace("i", "İ").upper() for name in names]
+        identity_number = word_list(["Kimli", "KİMLİ"]) + letters | word_list(["No", "NO"])
+        name_word = pynini.difference(
+            TR_UPPER + letters, identity_number | word_list(["İle", "İLE", "Ve", "VE", "Veya", "VEYA"])
+        )
+        name = pynini.closure(
+            name_word + space + pynini.closure((name_word | word_list(["ve", "VE"])) + space, 0, 4), 0, 1
+        )
+        institution = pynini.cross("T.C.", "Türkiye Cumhuriyeti") + space + name
+        institution += word_list(names) + letters + pynini.closure(APOSTROPHE + SUFFIX, 0, 1) + punctuation
+
+        # eras, only with a sign that the number is a year or a century: "MÖ" can be a person's initials ("MÖ 34
+        # yaşında") and "MS" a product or a disease ("MS 365", "MS 20-40 yaş arası")
+        nonzero = NEMO_DIGIT - "0"
+        year = nonzero + pynini.closure(NEMO_DIGIT, 0, 4) | nonzero + "." + NEMO_DIGIT**3
+        long_year = nonzero + pynini.closure(NEMO_DIGIT, 2, 4) | nonzero + "." + NEMO_DIGIT**3
+        long_year = pynini.difference(long_year, pynini.union("19", "20") + NEMO_DIGIT**2 | "365")
+        locative = APOSTROPHE + pynini.union("da", "de", "ta", "te")
+
+        def read(written):
+            return pynini.compose(written, composed["cardinal"])
+
+        ordinal = ordinal_dot | composed["ordinal_roman"]
+        century = pynini.closure(read(NEMO_DIGIT ** (1, 2)) + to, 0, 1) + ordinal
+        century += pynini.closure(item_separator + ordinal) + space
+        century += word_list(["yüzyıl", "binyıl", "asır", "asr"]) + word_end
+        in_year = read(year) + pynini.closure(to + read(year), 0, 1) + space
+        in_year += word_list(["yılında", "yılından", "yılına", "yılının", "yıllar"]) + word_end
+        before, after = ("mö", "ms") if input_case == "lower_cased" else ("MÖ", "MS")
+        before = pynini.cross(before, "milattan önce") + space
+        after = pynini.cross(after, "milattan sonra") + space
+        any_ending = pynini.closure(APOSTROPHE + SUFFIX, 0, 1)
+        era = (before | after) + (century | in_year | read(long_year + locative))
+        era |= before + read(long_year) + to + read(long_year + any_ending)
+        era |= before + read(year) + to + after + read(year + any_ending)  # "MÖ 27 - MS 14"
+        era |= before + ordinal + item_separator + after + century  # "MÖ 1. ve MS 2. yüzyıllar"
+
+        self.graph = (ordinals | clock | speed | codes | institution | era).optimize()
         self.fst = name_tokens(self.graph).optimize()

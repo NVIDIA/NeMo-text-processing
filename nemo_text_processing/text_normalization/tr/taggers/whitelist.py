@@ -64,5 +64,9 @@ class WhiteListFst(GraphFst):
         currency = pynini.string_map(codes)
         graph |= currency | attach_suffix(currency)
 
+        # "7/24 açık", "24/7", "7/24'tür" -> "yedi yirmi dört açık", "yedi yirmi dört", "yedi yirmi dörttür"
+        always = pynini.cross(pynini.union("7/24", "24/7"), "yedi yirmi dört")
+        graph |= always | attach_suffix(always)
+
         self.graph = graph.optimize()
         self.fst = name_tokens(self.graph).optimize()

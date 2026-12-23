@@ -11,3 +11,5 @@
 28 Kas 2026~yirmi sekiz kasım iki bin yirmi altı
 08/2028~ağustos iki bin yirmi sekiz
 29 ekim~yirmi dokuz ekim
+5 May 2026~beş mayıs iki bin yirmi altı
+3 May.~üç mayıs
