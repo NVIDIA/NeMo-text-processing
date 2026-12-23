@@ -95,17 +95,17 @@ class CardinalFst(GraphFst):
         so an ending is only accepted after the words it fits. Other endings are left as they are written,
         e.g. "24-нен", where the vowel of the possessive "24-інен" is left out.
         """
-        case_endings = load_labels(get_abs_path("data/case_endings.tsv"))
         possessive_endings = load_labels(get_abs_path("data/possessive_endings.tsv"))
 
         allowed = []
         all_endings = set()
         for word, sound, harmony in load_labels(get_abs_path("data/numbers/last_words.tsv")):
-            column = 1 if harmony == "back" else 2
-            endings = [row[column] for row in case_endings if row[0] == sound]
+            # Each table has the back vowel form in the first column and the front vowel form in the second.
+            column = 0 if harmony == "back" else 1
+            endings = [row[column] for row in load_labels(get_abs_path(f"data/case_endings/{sound}.tsv"))]
             # The possessive takes "с" after a vowel, e.g. "20-сы" -> "жиырмасы".
             possessive = "с" if sound == "vowel" else ""
-            endings += [possessive + row[column - 1] for row in possessive_endings]
+            endings += [possessive + row[column] for row in possessive_endings]
             all_endings.update(endings)
             # The last number word starts the number or follows a space.
             last_word = NEMO_SIGMA + pynini.union("\"", " ") + word + "\""
