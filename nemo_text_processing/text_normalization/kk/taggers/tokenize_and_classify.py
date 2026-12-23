@@ -71,14 +71,19 @@ class ClassifyFst(GraphFst):
             punctuation = PunctuationFst(deterministic=deterministic)
             punct_graph = punctuation.fst
             word_graph = WordFst(punctuation=punctuation, deterministic=deterministic).fst
-            # Keeps chunks that no other grammar covers as they are, e.g. a number with a case ending
-            # like "10-ға", which mixes digits and punctuation.
+            # Keeps chunks that no other grammar covers as they are, e.g. a range with a case ending
+            # like "10-15-тен", which mixes digits and punctuation.
             any_chunk_graph = pynutil.insert("name: \"") + pynini.closure(NEMO_NOT_SPACE, 1) + pynutil.insert("\"")
             # Keeps digits grouped by spaces as they are when they cannot be read as whole numbers, e.g.
             # "1000 000" or a number beyond the trillions, instead of reading part of them with the wrong value.
+            # This includes an ending after the last group, e.g. "1000 000-ға".
             # Readings made only of numbers, e.g. "12 34" as two numbers, cost less and are still preferred.
             digit_group = pynini.closure(NEMO_DIGIT, 1)
-            digit_run = digit_group + pynini.closure(pynini.union(" ", "\u00a0") + digit_group, 1)
+            digit_run = (
+                digit_group
+                + pynini.closure(pynini.union(" ", "\u00a0") + digit_group, 1)
+                + pynini.closure(NEMO_NOT_SPACE - NEMO_DIGIT)
+            )
             digit_run_graph = pynutil.insert("name: \"") + convert_space(digit_run) + pynutil.insert("\"")
 
             classify = (
