@@ -82,7 +82,9 @@ class MoneyFst(GraphFst):
             1,
         )
 
-        has_3plus_sig_digits = _any_digit + _any_digit + _any_nonzero + pynini.closure(_any_digit)
+        has_3plus_sig_digits = (
+            _any_digit + _any_digit + pynini.closure(_any_digit) + _any_nonzero + pynini.closure(_any_digit)
+        )
         single_digit = _any_digit @ cardinal.single_digits_graph
         decimal_digits = (
             pynutil.insert('fractional_part: "')
