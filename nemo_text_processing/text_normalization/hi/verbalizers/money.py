@@ -50,6 +50,10 @@ class MoneyFst(GraphFst):
 
         all_major_names = [maj for maj, _ in load_labels(get_abs_path("data/money/major_minor_currencies.tsv"))]
 
+        zero_integer_part = pynutil.delete('integer_part: "शून्य"') | pynini.cross(
+            'integer_part: "ऋणात्मक शून्य"', "ऋणात्मक"
+        )
+
         major_minor_graphs = []
         minor_only_graphs = []
 
@@ -69,13 +73,7 @@ class MoneyFst(GraphFst):
             )
 
             minor_only_graphs.append(
-                graph_major_slot
-                + sp
-                + pynutil.delete('integer_part: "शून्य"')
-                + sp
-                + fractional_part
-                + sp
-                + currency_minor
+                graph_major_slot + sp + zero_integer_part + sp + fractional_part + sp + currency_minor
             )
 
         graph_major_minor = pynini.union(*major_minor_graphs)

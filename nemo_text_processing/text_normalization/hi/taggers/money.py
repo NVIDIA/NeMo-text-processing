@@ -15,7 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.hi.graph_utils import GraphFst, insert_space
+from nemo_text_processing.text_normalization.hi.graph_utils import NEMO_SIGMA, GraphFst, insert_space
 from nemo_text_processing.text_normalization.hi.utils import get_abs_path, load_labels
 
 currency_graph = pynini.string_file(get_abs_path("data/money/currency.tsv"))
@@ -27,6 +27,7 @@ class MoneyFst(GraphFst):
     Finite state transducer for classifying money, suppletive aware, e.g.
         ₹५० -> money { currency_maj: "रुपए" integer_part: "पचास" }
         ₹५०.५० -> money { currency_maj: "रुपए" integer_part: "पचास" fractional_part: "पचास" currency_min: "पैसे" }
+        -₹५० -> money { currency_maj: "रुपए" integer_part: "ऋणात्मक पचास" }
         ₹०.५० -> { money { currency_maj: "रुपए" integer_part: "शून्य" fractional_part: "पचास" currency_min: "पैसे" }
 
     Args:
@@ -50,12 +51,6 @@ class MoneyFst(GraphFst):
         _deva_nonzero = pynini.union(*"१२३४५६७८९")
         _any_digit = _ascii_digit | pynini.union(*"०१२३४५६७८९")
         _any_nonzero = _ascii_nonzero | _deva_nonzero
-
-        optional_graph_negative = pynini.closure(
-            pynutil.insert("negative: ") + pynini.cross("-", '"true"') + insert_space,
-            0,
-            1,
-        )
 
         currency_major = pynutil.insert('currency_maj: "') + currency_graph + pynutil.insert('"')
         currency_major_singular = pynutil.insert('currency_maj: "') + currency_singular_graph + pynutil.insert('"')
@@ -95,8 +90,7 @@ class MoneyFst(GraphFst):
         guarded_decimal_digits = has_3plus_sig_digits @ decimal_digits
 
         graph_decimal_path = (
-            optional_graph_negative
-            + currency_major
+            currency_major
             + insert_space
             + pynutil.insert('integer_part: "')
             + cardinal_graph
@@ -106,16 +100,10 @@ class MoneyFst(GraphFst):
         ).optimize()
 
         graph_major_only_singular = (
-            optional_graph_negative
-            + currency_major_singular
-            + insert_space
-            + integer_one
-            + optional_delete_fractional_zeros
+            currency_major_singular + insert_space + integer_one + optional_delete_fractional_zeros
         ).optimize()
 
-        graph_major_only = (
-            optional_graph_negative + currency_major + insert_space + integer + optional_delete_fractional_zeros
-        ).optimize()
+        graph_major_only = (currency_major + insert_space + integer + optional_delete_fractional_zeros).optimize()
 
         maj_labels = load_labels(get_abs_path("data/money/currency.tsv"))
         maj_singular_labels = load_labels(get_abs_path("data/money/currency_singular.tsv"))
@@ -132,14 +120,7 @@ class MoneyFst(GraphFst):
                 curr_min = pynutil.insert('currency_min: "') + pynutil.insert(min_name) + pynutil.insert('"')
 
                 g = (
-                    optional_graph_negative
-                    + curr_maj
-                    + insert_space
-                    + int_graph
-                    + pynini.cross(".", " ")
-                    + fraction
-                    + insert_space
-                    + curr_min
+                    curr_maj + insert_space + int_graph + pynini.cross(".", " ") + fraction + insert_space + curr_min
                 ).optimize()
 
                 result = g if result is None else pynini.union(result, g).optimize()
@@ -156,5 +137,10 @@ class MoneyFst(GraphFst):
             | graph_major_and_minor
         )
 
-        graph = graph_currencies.optimize()
+        # Sparrowhawk's Money message has no "negative" field, so the sign goes into integer_part.
+        integer_part_start = pynini.accep('integer_part: "')
+        add_minus = NEMO_SIGMA + integer_part_start + pynutil.insert("ऋणात्मक ") + NEMO_SIGMA
+        graph_negative = pynutil.delete("-") + (graph_currencies @ add_minus)
+
+        graph = (graph_currencies | graph_negative).optimize()
         self.fst = self.add_tokens(graph)
