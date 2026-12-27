@@ -87,6 +87,7 @@
 02p30s~hai phút ba mươi giây
 05p00s~năm phút
 8:23 gmt~tám giờ hai mươi ba phút GMT
+8:23 cet~tám giờ hai mươi ba phút CET
 15h cst~mười lăm giờ CST
 9:00 utc~chín giờ UTC
 14:30 pst~mười bốn giờ ba mươi phút PST
