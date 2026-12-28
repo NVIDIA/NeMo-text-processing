@@ -1,1 +1,31 @@
-null vier eins eins eins zwei drei vier eins zwei drei vier~(0411) 1234-1234
+eins eins zwei~112
+eins eins sechs eins eins sieben~116117
+rufen sie eins eins zwei an~rufen sie 112 an
+null acht neun eins zwei drei vier fünf sechs~089 123456
+null eins fünf zwei fünf sechs sieben drei vier zwei eins~0152 5673421
+null eins fünf zwo fünf sechs sieben drei vier zwo eins~0152 5673421
+null neun drei sieben eins sechs fünfzig vierzig~09371 65040
+null zwei eins dreihundertzwölf vierhundertsechsundfünfzig~02131 2456
+null eins sieben neun eins eins eins eins eins eins eins~0179 1111111
+null eins acht null zwei eins zwei drei vier fünf sechs~0180 2 123456
+null acht null null eins zwei drei vier fünf sechs sieben~0800 1234567
+null acht vier drei acht zweiundachtzig sechshundertsiebzehn~0843882617
+null drei eins sechs acht neunundachtzig fünfundachtzig sechsundsechzig~03168898566
+null zwei null null sechs neun zwei sieben neun sechs~0200692796
+plus vier neun drei null sieben neun drei neun sieben eins sieben zwei~+49 30 79397172
+null null vier neun drei null eins zwei drei vier fünf sechs sieben~+49 30 1234567
+plus vier drei eins zwei drei vier fünf sechs~+43 123456
+null zwei eins eins drei vier fünf sechs sieben acht durchwahl zwei vier~0211 345678-24
+null zwei eins eins drei vier fünf sechs sieben acht durchwahlnummer zwei vier~0211 345678-24
+plus vier neun drei null sieben neun drei neun sieben eins sieben zwei durchwahl dreiundzwanzig~+49 30 79397172-23
+null eins fünf zwei fünf sechs sieben drei vier zwei eins bitte~0152 5673421 bitte
+eins neun zwei punkt eins sechs acht punkt null punkt eins~192.168.0.1
+zehn punkt null punkt null punkt eins~10.0.0.1
+acht punkt acht punkt vier punkt vier~8.8.4.4
+eins neun zwei punkt eins sechs acht punkt eins punkt zweihundertvierundfünfzig~192.168.1.254
+vier eins eins eins eins eins eins eins eins eins eins eins eins eins eins eins~4111 1111 1111 1111
+drei sieben eins eins eins eins eins eins eins eins eins eins eins eins eins~3711 111111 11111
+null zwei eins zwei neun eins zwei drei vier~02129 1234
+null zwei eins zwei eins zwei drei vier~0212 1234
+plus vier neun null drei null eins zwei drei vier fünf sechs sieben~+49 30 1234567
+plus eins zwei zwei zwei fünf fünf fünf eins zwei drei vier~+1 2225551234
