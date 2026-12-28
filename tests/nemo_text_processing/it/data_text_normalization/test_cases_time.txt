@@ -4,3 +4,7 @@
 23:45~ventitre e quarantacinque minuti
 03:38~tre e trentotto minuti
 l'evento inizia alle 16:00~l'evento inizia alle sedici
+13:01~tredici e un minuto
+08:21~otto e ventuno minuti
+10:01:01~dieci e un minuto e un secondo
+10:00:01~dieci e zero minuti e un secondo

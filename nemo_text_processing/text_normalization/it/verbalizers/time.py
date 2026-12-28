@@ -41,40 +41,47 @@ class TimeFst(GraphFst):
         minute = pynutil.delete("minutes: \"") + pynini.closure(NEMO_DIGIT, 1) + pynutil.delete("\"")
         second = pynutil.delete("seconds: \"") + pynini.closure(NEMO_DIGIT, 1) + pynutil.delete("\"")
 
+        # "un minuto", "un secondo" but "due minuti", "ventuno secondi"
+        not_one = pynini.closure(NEMO_DIGIT, 1) - "1"
+        minute_verbalized = minute @ (
+            pynini.cross("1", "un minuto") | (not_one @ number_verbalization + pynutil.insert(" minuti"))
+        )
+        second_verbalized = second @ (
+            pynini.cross("1", "un secondo") | (not_one @ number_verbalization + pynutil.insert(" secondi"))
+        )
+
         graph_hms_15 = (
             hour_verbalized
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + (minute @ number_verbalization + pynutil.insert(" minuti") | minute @ pynini.cross("15", "un quarto"))
+            + (minute_verbalized | minute @ pynini.cross("15", "un quarto"))
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + second @ number_verbalization
-            + pynutil.insert(" secondi")
+            + second_verbalized
         )
 
         graph_hms_30 = (
             hour_verbalized
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + (minute @ number_verbalization + pynutil.insert(" minuti") | minute @ pynini.cross("30", " mezza"))
+            + (minute_verbalized | minute @ pynini.cross("30", " mezza"))
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + second @ number_verbalization
-            + pynutil.insert(" secondi")
+            + second_verbalized
         )
 
         graph_hm_15 = (
             hour_verbalized
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + (minute @ number_verbalization + pynutil.insert(" minuti") | minute @ pynini.cross("15", "un quarto"))
+            + (minute_verbalized | minute @ pynini.cross("15", "un quarto"))
         )
 
         graph_hm_30 = (
             hour_verbalized
             + pynini.accep(" ")
             + pynutil.insert("e ")
-            + (minute @ number_verbalization + pynutil.insert(" minuti") | minute @ pynini.cross("30", " mezza"))
+            + (minute_verbalized | minute @ pynini.cross("30", " mezza"))
         )
 
         graph_h = hour_verbalized
