@@ -33,3 +33,10 @@
 12:00:00 gmt~doce g m t
 12h02m00s~doce y dos
 15 h 10 min 40 seg~quince horas diez minutos y cuarenta segundos
+13:01~trece y uno
+5:21~cinco y veintiuno
+10:31 a.m.~diez y treinta y uno de la mañana
+10:01 est~diez y uno e s t
+3:21:21~tres horas veintiún minutos y veintiún segundos
+3:15:10~tres horas quince minutos y diez segundos
+3:30:10~tres horas treinta minutos y diez segundos
