@@ -45,6 +45,10 @@ class TimeFst(GraphFst):
     def __init__(self, deterministic: bool = True):
         super().__init__(name="time", kind="verbalize", deterministic=deterministic)
 
+        # Minutes read without "minutos" are not followed by a noun: "un" -> "uno", "veintiún" -> "veintiuno"
+        full_one = pynini.cdrewrite(
+            pynini.string_map([("un", "uno"), ("ún", "uno")]), "", pynini.accep("[EOS]"), NEMO_SIGMA
+        )
         change_minutes = pynini.cdrewrite(alt_minutes, pynini.accep("[BOS]"), pynini.accep("[EOS]"), NEMO_SIGMA)
 
         morning_phrases = pynini.cross("am", "de la mañana")
@@ -81,6 +85,8 @@ class TimeFst(GraphFst):
             + pynini.closure(NEMO_NOT_QUOTE, 1)
             + pynutil.delete("\"")
         )
+        minute_with_noun = minute
+        minute = minute @ full_one
         minute = (minute @ change_minutes) if deterministic else pynini.union(minute, minute @ change_minutes)
 
         suffix = (
@@ -110,7 +116,7 @@ class TimeFst(GraphFst):
             hour
             + pynutil.insert(" horas ")
             + delete_space
-            + minute
+            + minute_with_noun
             + pynutil.insert(" minutos y ")
             + delete_space
             + second
