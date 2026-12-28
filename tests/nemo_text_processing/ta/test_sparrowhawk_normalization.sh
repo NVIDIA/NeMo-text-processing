@@ -47,5 +47,10 @@ testTNOrdinal() {
   runtest $input
 }
 
+testTNFraction() {
+  input=$PROJECT_DIR/ta/data_text_normalization/test_cases_fraction.txt
+  runtest $input
+}
+
 # Load shUnit2
 . $PROJECT_DIR/../shunit2/shunit2
