@@ -44,7 +44,7 @@ class RangeFst(GraphFst):
 
         delete_space = pynini.closure(pynutil.delete(" "), 0, 1)
 
-        approx = pynini.cross("~", "approximately")
+        approx = pynini.cross("~", "approximately ")
 
         # TIME
         time_graph = time + delete_space + pynini.cross("-", " to ") + delete_space + time

@@ -44,3 +44,16 @@ class TestRange:
                 punct_post_process=False,
             )
             assert expected in pred_non_deterministic
+
+    # These cases are not in test_cases_range.txt because "~" is the separator in that file.
+    @parameterized.expand(
+        [
+            ("~100 people", "approximately one hundred people"),
+            ("It takes ~20 minutes.", "It takes approximately twenty minutes."),
+            ("at ~5:30 pm", "at approximately five thirty PM"),
+        ]
+    )
+    @pytest.mark.run_only_on('CPU')
+    @pytest.mark.unit
+    def test_norm_approximately(self, test_input, expected):
+        assert self.normalizer_en.normalize(test_input, verbose=False) == expected
