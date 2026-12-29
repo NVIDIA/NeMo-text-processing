@@ -15,6 +15,7 @@ from 2-10~from two - ten
 1960s-1980s~nineteen sixties to nineteen eighties
 1960-80~nineteen sixty to eighty
 mid-1980s~mid nineteen eighties
+mid-2010s~mid twenty tens
 mid-80s~mid eighties
 $250-$300~two hundred and fifty dollars to three hundred dollars
 $150.25-$250.67~one hundred and fifty dollars twenty five cents to two hundred and fifty dollars sixty seven cents
