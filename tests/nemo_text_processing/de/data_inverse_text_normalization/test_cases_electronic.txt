@@ -7,3 +7,42 @@ a b drei bindestrich s d d bindestrich drei at g mail punkt com~ab3-sdd-3@gmail.
 h t t p s doppelpunkt slash slash w w w punkt a b c punkt com~https://www.abc.com
 w w w punkt a b c punkt com~www.abc.com
 h t t p s doppelpunkt slash slash w w w punkt a b c punkt com slash a b fragezeichen gleichheitszeichen drei bindestrich slash a b s slash eins~https://www.abc.com/ab?=3-/abs/1
+a b c ät a b c punkt com~abc@abc.com
+a b c klammeraffe a b c punkt com~abc@abc.com
+a b c at-zeichen a b c punkt com~abc@abc.com
+a b c at zeichen a b c punkt com~abc@abc.com
+abc at abc punkt com~abc@abc.com
+a null eins zwei drei vier fünf sechs sieben acht neun at a b c punkt com~a0123456789@abc.com
+a zwo b at g mail punkt com~a2b@gmail.com
+a eins b at g mail punkt com~a1b@gmail.com
+a eins b at gmail punkt com~a1b@gmail.com
+a b unterstrich c punkt d at a b c punkt com~ab_c.d@abc.com
+a b ausrufezeichen c dollarzeichen d at a b c punkt com~ab!c$d@abc.com
+a b und c sternchen d at a b c punkt com~ab&c*d@abc.com
+a b plus c gleichheitszeichen d at a b c punkt com~ab+c=d@abc.com
+a b c at outlook punkt com~abc@outlook.com
+a b c at n vidia punkt com~abc@nvidia.com
+a b c at nvidia punkt com~abc@nvidia.com
+a b c at gmx punkt net~abc@gmx.net
+a b c at g mail punkt de~abc@gmail.de
+a b c at g mail punkt ru~abc@gmail.ru
+ha te te pe doppelpunkt slash slash w w w punkt a b c punkt com~http://www.abc.com
+ha te te pe es doppelpunkt slash slash w w w punkt a b c punkt com~https://www.abc.com
+h t t p s doppelpunkt schrägstrich schrägstrich w w w punkt a b c punkt com~https://www.abc.com
+www punkt a b c punkt com~www.abc.com
+we we we punkt a b c punkt com~www.abc.com
+brettspielversand punkt de~brettspielversand.de
+w w w punkt a b c punkt com slash eins zwei drei~www.abc.com/123
+w w w punkt a b c punkt de slash x y z~www.abc.de/xyz
+meine adresse ist a b c at a b c punkt com danke~meine adresse ist abc@abc.com danke
+schau auf w w w punkt a b c punkt com nach~schau auf www.abc.com nach
+h t t p doppelpunkt slash slash w w w punkt a b c punkt com~http://www.abc.com
+h t t p s doppelpunkt slash slash a b c punkt com~https://abc.com
+a b c at a b c.com~abc@abc.com
+https doppelpunkt slash slash w w w punkt a b c punkt com~https://www.abc.com
+a b c at a b c punkt xyz~abc@abc.xyz
+A B C at a b c punkt com~ABC@abc.com
+w w w punkt a b c punkt com fragezeichen x gleichheitszeichen eins~www.abc.com?x=1
+h t t p s doppelpunkt slash slash g mail punkt com~https://gmail.com
+a b c punkt d e at g mail punkt com~abc.de@gmail.com
+amazon punkt com~amazon.com
