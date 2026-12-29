@@ -67,10 +67,7 @@ def get_four_digit_year_graph(deterministic: bool = True):
     """
     graph_ties = get_ties_graph(deterministic)
 
-    graph_with_s = (
-        (graph_ties + insert_space + graph_ties)
-        | (graph_teen + insert_space + (ties_graph | pynini.cross("1", "ten")))
-    ) + pynutil.delete("0s")
+    graph_with_s = graph_ties + insert_space + (ties_graph | pynini.cross("1", "ten")) + pynutil.delete("0s")
 
     graph_with_s |= (graph_teen | graph_ties) + insert_space + pynini.cross("00", "hundred") + pynutil.delete("s")
     graph_with_s = graph_with_s @ pynini.cdrewrite(
