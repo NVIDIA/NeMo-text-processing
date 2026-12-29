@@ -107,7 +107,7 @@ class PostProcessingFst:
         punct_marks_all = PunctuationFst().punct_marks
 
         # no_space_before_punct assume no space before them
-        quotes = ["'", "\"", "``", "«"]
+        quotes = ["'", "\"", "``", "«", "‘"]
         dashes = ["-", "—"]
         brackets = ["<", "{", "(", r"\["]
         open_close_single_quotes = [
@@ -120,7 +120,7 @@ class PostProcessingFst:
 
         no_space_before_punct = [m for m in punct_marks_all if m not in allow_space_before_punct]
         no_space_before_punct = pynini.union(*no_space_before_punct)
-        no_space_after_punct = pynini.union(*brackets)
+        no_space_after_punct = pynini.union(*brackets, "‘")
         delete_space = pynutil.delete(" ")
         delete_space_optional = pynini.closure(delete_space, 0, 1)
 
