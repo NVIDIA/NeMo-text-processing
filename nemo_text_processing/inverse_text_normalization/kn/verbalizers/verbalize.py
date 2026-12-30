@@ -18,7 +18,7 @@ from nemo_text_processing.inverse_text_normalization.kn.verbalizers.cardinal imp
 
 # from nemo_text_processing.inverse_text_normalization.kn.verbalizers.date import DateFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.decimal import DecimalFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.fraction import FractionFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.fraction import FractionFst
 # from nemo_text_processing.inverse_text_normalization.kn.verbalizers.measure import MeasureFst
 # from nemo_text_processing.inverse_text_normalization.kn.verbalizers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.ordinal import OrdinalFst
@@ -43,7 +43,7 @@ class VerbalizeFst(GraphFst):
         ordinal_graph = OrdinalFst().fst
         decimal = DecimalFst(cardinal)
         decimal_graph = decimal.fst
-        # fraction_graph = FractionFst(cardinal).fst
+        fraction_graph = FractionFst(cardinal).fst
         # date_graph = DateFst(cardinal, ordinal).fst
         # time_graph = TimeFst().fst
         # measure_graph = MeasureFst(cardinal, decimal).fst
@@ -58,7 +58,7 @@ class VerbalizeFst(GraphFst):
             # | word_graph
             | ordinal_graph
             | decimal_graph
-            # | fraction_graph
+            | fraction_graph
             # | date_graph
             # | time_graph
             # | measure_graph
