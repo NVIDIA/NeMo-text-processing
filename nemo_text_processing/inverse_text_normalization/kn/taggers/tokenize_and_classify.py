@@ -24,6 +24,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     delete_extra_space,
     delete_space,
     generator_main,
+    insert_field,
 )
 from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import CardinalFst
 
@@ -94,6 +95,8 @@ class ClassifyFst(GraphFst):
             punct_graph = PunctuationFst().fst
             # whitelist_graph = WhiteListFst().fst
             word_graph = WordFst().fst
+            # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
+            exceptions_graph = insert_field("name", cardinal.exceptions)
 
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
@@ -105,6 +108,7 @@ class ClassifyFst(GraphFst):
                 # | pynutil.add_weight(measure_graph, 1.1)
                 # | pynutil.add_weight(money_graph, 1.1)
                 # | pynutil.add_weight(telephone_graph, 1.1)
+                | pynutil.add_weight(exceptions_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
                 # | pynutil.add_weight(whitelist_graph, 1.01)
             )
