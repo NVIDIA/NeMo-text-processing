@@ -20,10 +20,11 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     MINUS,
     NEMO_KN_DIGIT,
     NEMO_SIGMA,
-    NEMO_SPACE,
-    NEMO_WHITE_SPACE,
     GraphFst,
+    delete_required_space,
     delete_space,
+    insert_field,
+    insert_space,
 )
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path, load_labels
 
@@ -39,6 +40,7 @@ class CardinalFst(GraphFst):
     Finite state transducer for classifying Kannada cardinals, e.g.
         ಮೈನಸ್ ನೂರ ಇಪ್ಪತ್ತಮೂರು -> cardinal { negative: "-" integer: "೧೨೩" }
         ಒಂದೂವರೆ ಲಕ್ಷ -> cardinal { integer: "೧೫೦೦೦೦" }
+        ಹತ್ತರಲ್ಲಿ -> cardinal { integer: "೧೦" morphosyntactic_features: "ರಲ್ಲಿ" }
 
     Every scale is built at a fixed width (crore multiplier, 2 digits of lakh, 2 of thousand, 3 of hundred),
     and leading zeros are removed at the end. A missing scale therefore always contributes its zeros.
@@ -51,7 +53,6 @@ class CardinalFst(GraphFst):
         super().__init__(name="cardinal", kind="classify")
         self.input_case = input_case
 
-        delete_required_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 1))
         scale_markers = load_labels(get_abs_path("data/numbers/scale_markers.tsv"))
 
         def delete_scale(name: str) -> pynini.FstLike:
@@ -138,22 +139,24 @@ class CardinalFst(GraphFst):
         self.graph_no_exception = (self.graph_positive | self.graph_zero | written_digits).optimize()
 
         # ಒಂದು, ಎರಡು, ಮೂರು on their own are more often words than numbers
-        exceptions = pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv")).project("input")
+        self.exceptions = pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv")).project("input")
         self.graph = (
-            pynini.difference(pynini.project(self.graph_no_exception, "input").rmepsilon(), exceptions).optimize()
+            pynini.difference(pynini.project(self.graph_no_exception, "input").rmepsilon(), self.exceptions).optimize()
             @ self.graph_no_exception
         ).optimize()
 
-        self.optional_minus = pynini.closure(
-            pynutil.insert("negative: ") + pynini.cross(MINUS, '"-"') + NEMO_SPACE, 0, 1
+        # Case endings replace the final ಉ: ಹತ್ತು + ಅಲ್ಲಿ -> ಹತ್ತರಲ್ಲಿ, written ೧೦ರಲ್ಲಿ
+        self.graph_stem = ((NEMO_SIGMA + pynutil.insert("ು")) @ self.graph_positive).optimize()
+        case_endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
+        words = pynini.union("೧", "೨", "೩")
+        inflected = (
+            insert_field("integer", self.graph_stem @ pynini.difference(pynini.closure(NEMO_KN_DIGIT, 1), words))
+            + insert_space
+            + insert_field("morphosyntactic_features", case_endings)
         )
-        integer_field = pynutil.insert('integer: "') + self.graph + pynutil.insert('"')
-        negative_field = (
-            pynutil.insert("negative: ")
-            + pynini.cross(MINUS, '"-"')
-            + NEMO_SPACE
-            + pynutil.insert('integer: "')
-            + self.graph_no_exception
-            + pynutil.insert('"')
-        )
-        self.fst = self.add_tokens(integer_field | negative_field).optimize()
+
+        negative = pynutil.insert('negative: "-" ') + pynutil.delete(MINUS) + delete_required_space
+        self.optional_minus = pynini.closure(negative, 0, 1)
+        plain = insert_field("integer", self.graph)
+        negative_plain = negative + insert_field("integer", self.graph_no_exception)
+        self.fst = self.add_tokens(plain | negative_plain | inflected).optimize()

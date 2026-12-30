@@ -41,13 +41,13 @@ class VerbalizeFst(GraphFst):
         cardinal = CardinalFst()
         cardinal_graph = cardinal.fst
         # ordinal_graph = OrdinalFst().fst
-        # decimal = DecimalFst()
+        # decimal = DecimalFst(cardinal)
         # decimal_graph = decimal.fst
-        # fraction_graph = FractionFst().fst
+        # fraction_graph = FractionFst(cardinal).fst
         # date_graph = DateFst(cardinal, ordinal).fst
         # time_graph = TimeFst().fst
         # measure_graph = MeasureFst(cardinal, decimal).fst
-        # money_graph = MoneyFst(cardinal, decimal).fst
+        # money_graph = MoneyFst(decimal).fst
         # telephone_graph = TelephoneFst(cardinal).fst
         # word_graph = WordFst().fst
         # whitelist_graph = WhiteListFst().fst

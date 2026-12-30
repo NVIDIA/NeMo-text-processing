@@ -51,6 +51,7 @@ NEMO_SIGMA = pynini.closure(NEMO_CHAR)
 delete_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE))
 delete_zero_or_one_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 0, 1))
 insert_space = pynutil.insert(" ")
+delete_required_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 1))
 delete_extra_space = pynini.cross(pynini.closure(NEMO_WHITE_SPACE, 1), " ")
 delete_preserve_order = pynini.closure(
     pynutil.delete(" preserve_order: true")
@@ -67,6 +68,17 @@ MINUS = pynini.union("ಮೈನಸ್", "ಋಣ", "ಋಣಾತ್ಮಕ").optim
 
 def integer_to_kannada(n: int) -> str:
     return ''.join(KANNADA_DIGIT[int(d)] for d in str(n))
+
+
+def insert_field(name: str, fst: 'pynini.FstLike') -> 'pynini.FstLike':
+    """Wraps the output of fst as a token field, e.g. integer: "೧೦" """
+    return pynutil.insert(f'{name}: "') + fst + pynutil.insert('"')
+
+
+def delete_field(name: str, fst: 'pynini.FstLike' = None) -> 'pynini.FstLike':
+    """Removes the field name and quotes, and keeps the value. The value goes through fst if one is given."""
+    value = pynini.closure(NEMO_NOT_QUOTE, 1) if fst is None else fst
+    return pynutil.delete(f'{name}:') + delete_space + pynutil.delete('"') + value + pynutil.delete('"')
 
 
 def generator_main(file_name: str, graphs: Dict[str, 'pynini.FstLike']):
