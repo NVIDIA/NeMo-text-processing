@@ -36,7 +36,7 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import O
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.word import WordFst
 
 
@@ -92,7 +92,7 @@ class ClassifyFst(GraphFst):
             telephone = TelephoneFst(cardinal)
             telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
-            # whitelist_graph = WhiteListFst(input_file=whitelist).fst
+            whitelist_graph = WhiteListFst(input_file=whitelist).fst
             word_graph = WordFst().fst
             # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
             exceptions_graph = insert_field("name", cardinal.exceptions)
@@ -109,7 +109,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(exceptions_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
-                # | pynutil.add_weight(whitelist_graph, 1.01)
+                | pynutil.add_weight(whitelist_graph, 1.01)
             )
 
             punct = pynutil.insert("tokens { ") + pynutil.add_weight(punct_graph, weight=1.1) + pynutil.insert(" }")
