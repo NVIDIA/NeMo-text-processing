@@ -34,7 +34,7 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import M
 from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.word import WordFst
@@ -89,8 +89,8 @@ class ClassifyFst(GraphFst):
             measure_graph = measure.fst
             money = MoneyFst(cardinal, decimal)
             money_graph = money.fst
-            # telephone = TelephoneFst(cardinal)
-            # telephone_graph = telephone.fst
+            telephone = TelephoneFst(cardinal)
+            telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
             # whitelist_graph = WhiteListFst(input_file=whitelist).fst
             word_graph = WordFst().fst
@@ -106,7 +106,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(time_graph, 1.1)
                 | pynutil.add_weight(measure_graph, 1.1)
                 | pynutil.add_weight(money_graph, 1.1)
-                # | pynutil.add_weight(telephone_graph, 1.1)
+                | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(exceptions_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
                 # | pynutil.add_weight(whitelist_graph, 1.01)

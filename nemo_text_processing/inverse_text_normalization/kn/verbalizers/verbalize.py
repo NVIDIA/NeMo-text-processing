@@ -21,7 +21,7 @@ from nemo_text_processing.inverse_text_normalization.kn.verbalizers.fraction imp
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.measure import MeasureFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.ordinal import OrdinalFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.telephone import TelephoneFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.time import TimeFst
 
 
@@ -44,7 +44,7 @@ class VerbalizeFst(GraphFst):
         time_graph = TimeFst().fst
         measure_graph = MeasureFst(cardinal, decimal).fst
         money_graph = MoneyFst(decimal).fst
-        # telephone_graph = TelephoneFst().fst
+        telephone_graph = TelephoneFst().fst
 
         graph = (
             cardinal_graph
@@ -55,6 +55,6 @@ class VerbalizeFst(GraphFst):
             | time_graph
             | measure_graph
             | money_graph
-            # | telephone_graph
+            | telephone_graph
         )
         self.fst = graph
