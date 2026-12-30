@@ -16,125 +16,144 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
-    INPUT_CASED,
     INPUT_LOWER_CASED,
     MINUS,
     NEMO_KN_DIGIT,
+    NEMO_SIGMA,
     NEMO_SPACE,
+    NEMO_WHITE_SPACE,
     GraphFst,
     delete_space,
 )
-from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
+from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path, load_labels
+
+ZERO = "೦"
 
 
 def _load_inverted_tsv(rel_path: str) -> pynini.FstLike:
-    return pynini.string_file(get_abs_path(rel_path)).invert()
+    return pynini.string_file(get_abs_path(rel_path)).invert().optimize()
 
 
 class CardinalFst(GraphFst):
     """
-    Finite state transducer for classifying Kannada cardinals in ITN, e.g.
-       "ಋಣ ನೂರ ಇಪ್ಪತ್ತ್ಮೂರು" -> cardinal { negative: "-" integer: "೧೨೩" }
+    Finite state transducer for classifying Kannada cardinals, e.g.
+        ಮೈನಸ್ ನೂರ ಇಪ್ಪತ್ತಮೂರು -> cardinal { negative: "-" integer: "೧೨೩" }
+        ಒಂದೂವರೆ ಲಕ್ಷ -> cardinal { integer: "೧೫೦೦೦೦" }
+
+    Every scale is built at a fixed width (crore multiplier, 2 digits of lakh, 2 of thousand, 3 of hundred),
+    and leading zeros are removed at the end. A missing scale therefore always contributes its zeros.
+
+    Args:
+        input_case: accepting either "lower_cased" or "cased" input. Kannada has no letter case.
     """
 
     def __init__(self, input_case: str = INPUT_LOWER_CASED):
         super().__init__(name="cardinal", kind="classify")
         self.input_case = input_case
 
-        graph_zero = _load_inverted_tsv("data/numbers/zero.tsv")
-        graph_digit = _load_inverted_tsv("data/numbers/digit.tsv")
-        graph_teens_and_ties = _load_inverted_tsv("data/numbers/teens_and_ties.tsv")
-        graph_additional = _load_inverted_tsv("data/numbers/additional_numbers.tsv")
-        graph_fractions = _load_inverted_tsv("data/numbers/fractions.tsv")
-        graph_fraction_idioms = _load_inverted_tsv("data/numbers/fraction_idioms.tsv")
-        graph_hundred_variants = _load_inverted_tsv("data/numbers/hundred_variants.tsv")
+        delete_required_space = pynutil.delete(pynini.closure(NEMO_WHITE_SPACE, 1))
+        scale_markers = load_labels(get_abs_path("data/numbers/scale_markers.tsv"))
 
-        scale_markers = _load_inverted_tsv("data/numbers/scale_markers.tsv")
-        scale_standalone = _load_inverted_tsv("data/numbers/scale_standalone.tsv")
+        def delete_scale(name: str) -> pynini.FstLike:
+            return pynutil.delete(pynini.union(*[word for key, word in scale_markers if key == name]))
 
-        self.graph_zero = graph_zero
-        self.graph_digit = graph_digit
-        self.graph_teens_and_ties = graph_teens_and_ties
+        variants = pynini.string_file(get_abs_path("data/numbers/spelling_variants.tsv")).invert()
+        accept_variants = pynini.cdrewrite(variants, "", "", NEMO_SIGMA, mode="opt").optimize()
 
-        self.graph_two_digit = (
-            graph_teens_and_ties | graph_additional | (pynutil.insert("೦") + graph_digit)
+        self.graph_zero = _load_inverted_tsv("data/numbers/zero.tsv")
+        self.graph_digit = _load_inverted_tsv("data/numbers/digit.tsv")
+        self.graph_teens_and_ties = (
+            accept_variants @ _load_inverted_tsv("data/numbers/teens_and_ties.tsv")
         ).optimize()
-        self.graph_digit_or_pair = (self.graph_two_digit | graph_digit).optimize()
+        self.graph_two_digit = (self.graph_teens_and_ties | self.graph_digit).optimize()
+        two_digit_padded = (self.graph_teens_and_ties | pynutil.insert(ZERO) + self.graph_digit).optimize()
 
-        optional_space = pynini.closure(delete_space, 0, 1)
+        # ನೂರ, ಇನ್ನೂರು, ಐನೂರ ... or the spelled out ಐದು ನೂರು
+        hundred_digit = (
+            _load_inverted_tsv("data/numbers/hundred.tsv") + pynini.closure(pynutil.delete("ು"), 0, 1)
+            | self.graph_digit + delete_space + delete_scale("hundred")
+        ).optimize()
+        hundred = hundred_digit + (delete_space + two_digit_padded | pynutil.insert(ZERO * 2))
+        hundred_padded = (hundred | pynutil.insert(ZERO) + two_digit_padded).optimize()
 
-        def marker_for(key: str) -> pynini.FstLike:
-            marker_words = pynini.project(pynini.compose(scale_markers, key), "input")
-            return pynutil.delete(marker_words)
+        def scale_slot(name: str) -> pynini.FstLike:
+            """Two digits of a scale. A bare scale word stands for one of it: ಸಾವಿರದ ಐನೂರು -> ೧೫೦೦"""
+            multiplier = two_digit_padded + delete_space | pynutil.insert(ZERO + "೧")
+            return (multiplier + delete_scale(name)).optimize()
 
-        def build_hundred_graph() -> pynini.FstLike:
-            hundred_marker = marker_for("hundred")
-            hundred_prefix = (self.graph_digit_or_pair | pynutil.insert("೧")) + delete_space + hundred_marker
-            return pynini.union(
-                hundred_prefix + optional_space + (self.graph_two_digit | pynutil.insert("೦೦")),
-                graph_hundred_variants + optional_space + self.graph_two_digit,
-                graph_hundred_variants,
-                pynutil.insert("೦") + self.graph_two_digit,
-                pynutil.insert("೦೦೦"),
-            ).optimize()
+        after_thousand = delete_required_space + hundred_padded | pynutil.insert(ZERO * 3)
+        thousands = scale_slot("thousand") + after_thousand
+        after_lakh = delete_required_space + thousands | pynutil.insert(ZERO * 2) + after_thousand
 
-        def build_scale_slot(marker_key: str, default_weight: float = 0.1) -> pynini.FstLike:
-            marker = marker_for(marker_key)
-            return pynini.union(
-                self.graph_digit_or_pair + delete_space + marker,
-                pynutil.insert("೦೦", weight=default_weight),
-            ).optimize()
+        # ಹತ್ತೊಂಬತ್ತು ನೂರು ಹನ್ನೆರಡು -> ೧೯೧೨
+        teen_hundreds = (
+            self.graph_teens_and_ties
+            + delete_space
+            + delete_scale("hundred")
+            + (delete_space + two_digit_padded | pynutil.insert(ZERO * 2))
+        )
+        # ನೂರ ಇಪ್ಪತ್ತು ಸಾವಿರ -> ೧೨೦೦೦೦
+        hundred_thousands = hundred + delete_space + delete_scale("thousand") + after_thousand
 
-        graph_hundred_component = build_hundred_graph()
-        graph_in_thousands = build_scale_slot("thousand")
-        graph_in_lakhs = build_scale_slot("lakh")
-        graph_in_crores = build_scale_slot("crore")
-
-        graph_ind = (
-            graph_in_crores
-            + optional_space
-            + graph_in_lakhs
-            + optional_space
-            + graph_in_thousands
-            + optional_space
-            + graph_hundred_component
+        below_crore = pynini.union(
+            scale_slot("lakh") + after_lakh,
+            pynutil.insert(ZERO * 2) + thousands,
+            pynutil.insert(ZERO * 4) + hundred_padded,
+            pynutil.insert(ZERO * 3) + pynutil.add_weight(teen_hundreds, 0.01),
+            pynutil.insert(ZERO) + pynutil.add_weight(hundred_thousands, 0.01),
         ).optimize()
 
-        graph_no_prefix = pynutil.add_weight(scale_standalone, 2.0)
-        graph_raw_digits = pynini.closure(NEMO_KN_DIGIT, 1)
-
-        scaled_fractions = pynutil.add_weight(graph_fractions + pynutil.insert("೦"), 0.5)
-
-        core_number_graph = pynini.union(
-            graph_ind,
-            graph_zero,
-            graph_no_prefix,
-            graph_fraction_idioms,
-            scaled_fractions,
-            pynutil.add_weight(self.graph_digit_or_pair, 1.5),
-            pynutil.add_weight(graph_fractions, 1.5),
-            pynutil.add_weight(graph_raw_digits, 20.0),
+        crore_multiplier = below_crore + delete_space | pynutil.insert("೧")
+        crores = (
+            crore_multiplier
+            + delete_scale("crore")
+            + (delete_required_space + below_crore | pynutil.insert(ZERO * 7))
         )
 
-        strip_leading_zeros = pynini.union(
-            pynutil.delete(pynini.closure("೦"))
-            + pynini.difference(NEMO_KN_DIGIT, "೦")
-            + pynini.closure(NEMO_KN_DIGIT),
-            "೦",
+        strip_leading_zeros = pynutil.delete(pynini.closure(ZERO)) + (
+            pynini.difference(NEMO_KN_DIGIT, ZERO) + pynini.closure(NEMO_KN_DIGIT)
         )
-        core_number_graph = (core_number_graph @ strip_leading_zeros).optimize()
+        integer = ((below_crore | crores) @ strip_leading_zeros).optimize()
 
-        labels_exception = [pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv"))]
-        graph_exception = pynini.union(*labels_exception).optimize()
+        # ಎರಡೂವರೆ -> ೨೫೦, i.e. the number in hundredths. The final ಉ of the number is lengthened, or it stands apart.
+        quarters = _load_inverted_tsv("data/numbers/quarters.tsv")
+        lengthened = pynini.closure(NEMO_SIGMA) + pynini.cross("ೂ", "ು")
+        self.graph_with_lengthened_ending = (lengthened @ self.graph_two_digit).optimize()
+        in_hundredths = (
+            self.graph_with_lengthened_ending + delete_space + quarters
+            | self.graph_two_digit + delete_required_space + quarters
+        ).optimize()
+        scaled_quarters = pynini.union(
+            *[
+                in_hundredths + delete_space + delete_scale(name) + pynutil.insert(ZERO * zeros)
+                for name, zeros in (("hundred", 0), ("thousand", 1), ("lakh", 3), ("crore", 5))
+            ]
+        )
 
-        self.graph_no_exception = core_number_graph
+        # numbers that are already written with digits stay as they are
+        written_digits = pynutil.add_weight(pynini.closure(NEMO_KN_DIGIT, 1), 20.0)
+
+        # integers of one or more, without zero
+        self.graph_positive = (integer | pynutil.add_weight(scaled_quarters, 0.01)).optimize()
+        self.graph_no_exception = (self.graph_positive | self.graph_zero | written_digits).optimize()
+
+        # ಒಂದು, ಎರಡು, ಮೂರು on their own are more often words than numbers
+        exceptions = pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv")).project("input")
         self.graph = (
-            (pynini.project(core_number_graph, "input") - graph_exception.arcsort()) @ core_number_graph
+            pynini.difference(pynini.project(self.graph_no_exception, "input").rmepsilon(), exceptions).optimize()
+            @ self.graph_no_exception
         ).optimize()
 
-        optional_minus_graph = pynini.closure(
-            pynutil.insert("negative: ") + pynini.cross(MINUS, "\"-\"") + NEMO_SPACE, 0, 1
+        self.optional_minus = pynini.closure(
+            pynutil.insert("negative: ") + pynini.cross(MINUS, '"-"') + NEMO_SPACE, 0, 1
         )
-
-        final_graph = optional_minus_graph + pynutil.insert("integer: \"") + self.graph + pynutil.insert("\"")
-        self.fst = self.add_tokens(final_graph).optimize()
+        integer_field = pynutil.insert('integer: "') + self.graph + pynutil.insert('"')
+        negative_field = (
+            pynutil.insert("negative: ")
+            + pynini.cross(MINUS, '"-"')
+            + NEMO_SPACE
+            + pynutil.insert('integer: "')
+            + self.graph_no_exception
+            + pynutil.insert('"')
+        )
+        self.fst = self.add_tokens(integer_field | negative_field).optimize()
