@@ -21,6 +21,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     delete_required_space,
     insert_field,
     insert_space,
+    integer_to_kannada,
 )
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
 
@@ -29,6 +30,7 @@ class FractionFst(GraphFst):
     """
     Finite state transducer for classifying Kannada fractions, e.g.
         ಐದರಲ್ಲಿ ಮೂರು -> fraction { numerator: "೩" denominator: "೫" }
+        ಮೂರನೇ ಒಂದು -> fraction { denominator: "೩" numerator: "೧" }
         ಎಂಟೂವರೆ -> fraction { integer_part: "೮" numerator: "೧" denominator: "೨" }
 
     "ಐದರಲ್ಲಿ ಮೂರು" names the denominator first ("in five, three"), so the tagger emits the denominator first as well.
@@ -72,6 +74,26 @@ class FractionFst(GraphFst):
         # "೨೦೧೦ರಲ್ಲಿ ಐದು" must win over "೨೦೦೦" followed by "೫/೧೦"
         proper = pynutil.add_weight(locative, 0.05) | by
 
+        # ಮೂರನೇ ಒಂದು ಭಾಗ -> ೧/೩ ಭಾಗ, ಮೂರನೇ ಎರಡರಷ್ಟು -> ೨/೩ರಷ್ಟು. Only proper fractions up to tenths, as an ordinal
+        # followed by a number is not a fraction in general
+        ordinal_suffix = pynutil.delete(load("ordinal_suffixes").project("input"))
+        endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
+        ending = insert_space + insert_field("morphosyntactic_features", endings)
+        nths = []
+        for i in range(3, 11):
+            smaller = pynini.union(*[integer_to_kannada(j) for j in range(1, i)])
+            nths.append(
+                insert_field("denominator", cardinal.graph_stem @ integer_to_kannada(i))
+                + ordinal_suffix
+                + delete_required_space
+                + insert_space
+                + (
+                    insert_field("numerator", cardinal.graph_two_digit @ smaller)
+                    | insert_field("numerator", cardinal.graph_stem @ smaller) + ending
+                )
+            )
+        nth = pynutil.add_weight(pynini.union(*nths), 0.05)
+
         integer = insert_field("integer_part", number) + insert_space
         connector = delete_required_space + pynutil.delete(load("mixed_connectors").project("input"))
         mixed = integer + connector + delete_required_space + (proper | load("after_connector") @ as_fields)
@@ -81,5 +103,5 @@ class FractionFst(GraphFst):
         lengthened = insert_field("integer_part", cardinal.graph_with_lengthened_ending) + insert_space + self.quarters
 
         standalone = load("standalone") @ as_fields
-        self.graph = pynini.union(proper, mixed, lengthened, standalone).optimize()
+        self.graph = pynini.union(proper, nth, mixed, lengthened, standalone).optimize()
         self.fst = self.add_tokens(cardinal.optional_minus + self.graph).optimize()
