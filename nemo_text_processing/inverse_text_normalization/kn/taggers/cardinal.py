@@ -106,9 +106,7 @@ class CardinalFst(GraphFst):
 
         crore_multiplier = below_crore + delete_space | pynutil.insert("೧")
         crores = (
-            crore_multiplier
-            + delete_scale("crore")
-            + (delete_required_space + below_crore | pynutil.insert(ZERO * 7))
+            crore_multiplier + delete_scale("crore") + (delete_required_space + below_crore | pynutil.insert(ZERO * 7))
         )
 
         strip_leading_zeros = pynutil.delete(pynini.closure(ZERO)) + (
@@ -138,7 +136,7 @@ class CardinalFst(GraphFst):
         self.graph_positive = (integer | pynutil.add_weight(scaled_quarters, 0.01)).optimize()
         self.graph_no_exception = (self.graph_positive | self.graph_zero | written_digits).optimize()
 
-        # ಒಂದು, ಎರಡು, ಮೂರು on their own are more often words than numbers
+        # ಒಂದು, ಎರಡು, ಮೂರು and a bare ಲಕ್ಷ or ಕೋಟಿ are more often words than numbers: "ಕೋಟಿ ನಮನ"
         self.exceptions = pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv")).project("input")
         self.graph = (
             pynini.difference(pynini.project(self.graph_no_exception, "input").rmepsilon(), self.exceptions).optimize()

@@ -48,10 +48,7 @@ class DecimalFst(GraphFst):
 
         integer = insert_field("integer_part", cardinal.graph_no_exception) + insert_space + delete_required_space
         self.graph_without_quantity = (
-            pynini.closure(integer, 0, 1)
-            + point
-            + delete_required_space
-            + insert_field("fractional_part", fractional)
+            pynini.closure(integer, 0, 1) + point + delete_required_space + insert_field("fractional_part", fractional)
         ).optimize()
         self.graph_quantity = (
             delete_required_space + insert_space + insert_field("quantity", convert_space(quantities))
