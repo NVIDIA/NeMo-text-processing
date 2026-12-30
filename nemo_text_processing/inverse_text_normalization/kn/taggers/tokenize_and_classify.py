@@ -27,7 +27,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     insert_field,
 )
 from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import CardinalFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import MeasureFst
@@ -81,8 +81,8 @@ class ClassifyFst(GraphFst):
             decimal_graph = decimal.fst
             fraction = FractionFst(cardinal)
             fraction_graph = fraction.fst
-            # date = DateFst(cardinal)
-            # date_graph = date.fst
+            date = DateFst(cardinal)
+            date_graph = date.fst
             # time = TimeFst(cardinal)
             # time_graph = time.fst
             measure = MeasureFst(cardinal, decimal)
@@ -102,7 +102,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(ordinal_graph, 1.1)
                 | pynutil.add_weight(decimal_graph, 1.1)
                 | pynutil.add_weight(fraction_graph, 1.1)
-                # | pynutil.add_weight(date_graph, 1.1)
+                | pynutil.add_weight(date_graph, 1.1)
                 # | pynutil.add_weight(time_graph, 1.1)
                 | pynutil.add_weight(measure_graph, 1.1)
                 | pynutil.add_weight(money_graph, 1.1)
