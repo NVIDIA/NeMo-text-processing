@@ -46,7 +46,8 @@ class MoneyFst(GraphFst):
             return {symbol: pynutil.delete(pynini.union(*spoken)) for symbol, spoken in words.items()}
 
         major, minor = by_symbol("currency_major"), by_symbol("currency_minor")
-        # ಸೆಂಟ್ and ಪೈಸೆ belong to several currencies, so an amount without a major unit needs a default
+        # ಪೈಸೆ belongs to several currencies, so an amount without a major unit needs a default.
+        # ಸೆಂಟ್ has none, because it is also a unit of land: "ಮೂರು ಸೆಂಟ್ ಜಾಗ"
         minor_default = [row[0] for row in load_labels(get_abs_path("data/money/minor_default.tsv"))]
 
         number = cardinal.graph_no_exception

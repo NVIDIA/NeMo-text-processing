@@ -30,4 +30,5 @@ class FractionFst(GraphFst):
         self.numbers = (
             integer + delete_field("numerator") + delete_space + pynutil.insert("/") + delete_field("denominator")
         ).optimize()
-        self.fst = self.delete_tokens(cardinal.optional_sign + self.numbers).optimize()
+        ending = pynini.closure(delete_space + delete_field("morphosyntactic_features"), 0, 1)
+        self.fst = self.delete_tokens(cardinal.optional_sign + self.numbers + ending).optimize()
