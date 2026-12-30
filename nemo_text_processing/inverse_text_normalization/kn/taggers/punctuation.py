@@ -22,7 +22,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import Graph
 class PunctuationFst(GraphFst):
     """
     Finite state transducer for classifying punctuation
-        e.g. आ, -> tokens { name: "आ" } tokens { name: "," }
+        e.g. ಆ, -> tokens { name: "ಆ" } tokens { name: "," }
     """
 
     def __init__(self):

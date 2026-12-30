@@ -27,7 +27,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
 class WordFst(GraphFst):
     """
     Finite state transducer for verbalizing plain tokens
-        e.g. tokens { name: "नींद" } -> नींद
+        e.g. tokens { name: "ನಿದ್ರೆ" } -> ನಿದ್ರೆ
     """
 
     def __init__(self):
