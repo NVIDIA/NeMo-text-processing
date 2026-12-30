@@ -15,7 +15,12 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.inverse_text_normalization.kn.graph_utils import NEMO_SIGMA, GraphFst, insert_field, insert_space
+from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_SIGMA,
+    GraphFst,
+    insert_field,
+    insert_space,
+)
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
 
 

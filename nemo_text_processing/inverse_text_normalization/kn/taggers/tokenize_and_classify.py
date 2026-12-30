@@ -27,7 +27,6 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     insert_field,
 )
 from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import CardinalFst
-
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
@@ -35,7 +34,6 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import 
 from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
-
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
@@ -67,7 +65,8 @@ class ClassifyFst(GraphFst):
         far_file = None
         if cache_dir is not None and cache_dir != "None":
             os.makedirs(cache_dir, exist_ok=True)
-            far_file = os.path.join(cache_dir, "kn_itn.far")
+            whitelist_name = "" if whitelist is None else "_" + os.path.basename(whitelist)
+            far_file = os.path.join(cache_dir, f"kn_itn{whitelist_name}.far")
         if not overwrite_cache and far_file and os.path.exists(far_file):
             self.fst = pynini.Far(far_file, mode="r")["tokenize_and_classify"]
             logging.info(f"ClassifyFst.fst was restored from {far_file}.")
@@ -82,7 +81,7 @@ class ClassifyFst(GraphFst):
             decimal_graph = decimal.fst
             fraction = FractionFst(cardinal)
             fraction_graph = fraction.fst
-            # date = DateFst(cardinal, ordinal)
+            # date = DateFst(cardinal)
             # date_graph = date.fst
             # time = TimeFst(cardinal)
             # time_graph = time.fst
@@ -93,7 +92,7 @@ class ClassifyFst(GraphFst):
             # telephone = TelephoneFst(cardinal)
             # telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
-            # whitelist_graph = WhiteListFst().fst
+            # whitelist_graph = WhiteListFst(input_file=whitelist).fst
             word_graph = WordFst().fst
             # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
             exceptions_graph = insert_field("name", cardinal.exceptions)
