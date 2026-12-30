@@ -32,7 +32,7 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import 
 from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import MeasureFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
 
@@ -88,8 +88,8 @@ class ClassifyFst(GraphFst):
             # time_graph = time.fst
             # measure = MeasureFst(cardinal, decimal)
             # measure_graph = measure.fst
-            # money = MoneyFst(cardinal, decimal)
-            # money_graph = money.fst
+            money = MoneyFst(cardinal, decimal)
+            money_graph = money.fst
             # telephone = TelephoneFst(cardinal)
             # telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
@@ -106,7 +106,7 @@ class ClassifyFst(GraphFst):
                 # | pynutil.add_weight(date_graph, 1.1)
                 # | pynutil.add_weight(time_graph, 1.1)
                 # | pynutil.add_weight(measure_graph, 1.1)
-                # | pynutil.add_weight(money_graph, 1.1)
+                | pynutil.add_weight(money_graph, 1.1)
                 # | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(exceptions_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
