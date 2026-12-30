@@ -31,7 +31,8 @@ NEMO_CHAR = utf8.VALID_UTF8_CHAR
 
 graph_digit = pynini.string_file(get_abs_path("data/numbers/digit.tsv"))
 
-NEMO_KN_DIGIT = pynini.union("೦", "೧", "೨", "೩", "೪", "೫", "೬", "೭", "೮", "೯")
+KANNADA_DIGIT = ["೦", "೧", "೨", "೩", "೪", "೫", "೬", "೭", "೮", "೯"]
+NEMO_KN_DIGIT = pynini.union(*KANNADA_DIGIT).optimize()
 
 
 NEMO_HEX = pynini.union(*string.hexdigits).optimize()
@@ -61,11 +62,11 @@ MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
 INPUT_CASED = "cased"
 INPUT_LOWER_CASED = "lower_cased"
-MINUS = pynini.union("ऋणात्मक", "नकारात्मक").optimize()
+MINUS = pynini.union("ಮೈನಸ್", "ಋಣ", "ಋಣಾತ್ಮಕ").optimize()
 
 
-def integer_to_devanagari(n: int) -> str:
-    return ''.join(DEVANAGARI_DIGIT[int(d)] for d in str(n))
+def integer_to_kannada(n: int) -> str:
+    return ''.join(KANNADA_DIGIT[int(d)] for d in str(n))
 
 
 def generator_main(file_name: str, graphs: Dict[str, 'pynini.FstLike']):
