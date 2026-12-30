@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.cardinal import CardinalFst
+from nemo_text_processing.inverse_text_normalization.de.verbalizers.date import DateFst
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.decimal import DecimalFst
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.fraction import FractionFst
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.measure import MeasureFst
@@ -20,7 +21,6 @@ from nemo_text_processing.inverse_text_normalization.de.verbalizers.money import
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.de.verbalizers.time import TimeFst
-from nemo_text_processing.text_normalization.de.verbalizers.cardinal import CardinalFst as TNCardinalVerbalizer
 from nemo_text_processing.text_normalization.en.graph_utils import GraphFst
 
 
@@ -33,7 +33,6 @@ class VerbalizeFst(GraphFst):
 
     def __init__(self, deterministic: bool = True):
         super().__init__(name="verbalize", kind="verbalize", deterministic=deterministic)
-        tn_cardinal_verbalizer = TNCardinalVerbalizer(deterministic=False)
 
         cardinal = CardinalFst()
         cardinal_graph = cardinal.fst
@@ -46,6 +45,7 @@ class VerbalizeFst(GraphFst):
         time_graph = TimeFst().fst
         ordinal_graph = OrdinalFst().fst
         telephone_graph = TelephoneFst().fst
+        date_graph = DateFst().fst
         graph = (
             time_graph
             | money_graph
@@ -55,5 +55,6 @@ class VerbalizeFst(GraphFst):
             | ordinal_graph
             | fraction_graph
             | telephone_graph
+            | date_graph
         )
         self.fst = graph
