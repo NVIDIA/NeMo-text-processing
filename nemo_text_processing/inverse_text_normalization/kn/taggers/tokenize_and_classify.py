@@ -100,11 +100,12 @@ class ClassifyFst(GraphFst):
             word_graph = WordFst().fst
             # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
             exceptions_graph = insert_field("name", cardinal.weighted_exceptions)
-            # Words that can start a date, time or negative number cost a bit less than those, so that a number after them
-            # is never split: "ಜೂನ್ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ" is ಜೂನ್ ₹೨೦೦೦, not ಜೂನ್ ೨ ₹೧೦೦೦
+            # Words that can start a date, time, percentage or negative number cost a bit less than those, so that a number
+            # after them is never split: "ಜೂನ್ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ" is ಜೂನ್ ₹೨೦೦೦, not ಜೂನ್ ೨ ₹೧೦೦೦
             months = pynini.string_file(get_abs_path("data/date/months.tsv")).project("input")
             day_parts = pynini.string_file(get_abs_path("data/time/day_parts.tsv")).project("input")
-            leading_word_graph = insert_field("name", months | day_parts | MINUS)
+            percent_words = pynini.string_file(get_abs_path("data/measure/percent_prefix.tsv")).project("input")
+            leading_word_graph = insert_field("name", months | day_parts | percent_words | MINUS)
 
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)

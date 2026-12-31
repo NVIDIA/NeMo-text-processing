@@ -15,6 +15,8 @@
 import pynini
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_KN_DIGIT,
+    NEMO_KN_LETTER,
     NEMO_SIGMA,
     GraphFst,
     insert_field,
@@ -43,9 +45,14 @@ class OrdinalFst(GraphFst):
         # ಐದು + ನೇ -> ಐದನೇ, but scales keep their form: ಸಾವಿರ + ನೇ -> ಸಾವಿರನೇ or ಸಾವಿರದನೇ
         ends_in_scale = (NEMO_SIGMA + scale_endings) @ cardinal.graph_with_genitive
         self.graph_integer = (cardinal.graph_stem | ends_in_scale | first).optimize()
+        # ಇಪ್ಪತ್ತೈದನೆಯದು -> ೨೫ನೆಯದು, but ಎರಡನೆಯದಾಗಿ, "secondly", is a word
+        above_nine = self.graph_integer @ (NEMO_KN_DIGIT ** (2, ...))
         self.graph = (
             insert_field("integer", self.graph_integer)
             + insert_space
             + insert_field("morphosyntactic_features", suffixes)
+            | insert_field("integer", above_nine)
+            + insert_space
+            + insert_field("morphosyntactic_features", "ನೆಯ" + pynini.closure(NEMO_KN_LETTER, 1))
         ).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

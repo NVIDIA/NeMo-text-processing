@@ -19,7 +19,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     INPUT_LOWER_CASED,
     MINUS,
     NEMO_KN_DIGIT,
-    NEMO_NOT_SPACE,
+    NEMO_KN_LETTER,
     NEMO_SIGMA,
     GraphFst,
     delete_required_space,
@@ -37,6 +37,15 @@ BARE_SCALE_WEIGHT = 5.0
 
 def _load_inverted_tsv(rel_path: str) -> pynini.FstLike:
     return pynini.string_file(get_abs_path(rel_path)).invert().optimize()
+
+
+def _accept_ending(ending: str) -> pynini.FstLike:
+    """
+    An ending may have another vowel and may go on with a verb or more endings: ರಲ್ಲಿ also stands for ರಲ್ಲೇ and ರಲ್ಲಿದೆ.
+    An ending with a single consonant, e.g. the genitive ರ, has to end the word.
+    """
+    beginning = ending.rstrip("ಾಿೀುೂೃೆೇೈೊೋೌ")
+    return pynini.accep(ending) if len(beginning) == 1 else beginning + pynini.closure(NEMO_KN_LETTER)
 
 
 class CardinalFst(GraphFst):
@@ -79,8 +88,8 @@ class CardinalFst(GraphFst):
         self.graph_two_digit = (self.graph_teens_and_ties | self.graph_digit).optimize()
         two_digit_padded = (self.graph_teens_and_ties | pynutil.insert(ZERO) + self.graph_digit).optimize()
 
-        # ನೂರ + ಐವತ್ತು is often written as one word, ನೂರೈವತ್ತು. Not with ಆ, as ನೂರಾರು and ಸಾವಿರಾರು mean "hundreds of"
-        # and "thousands of"
+        # ನೂರ + ಐವತ್ತು is often written as one word, ನೂರೈವತ್ತು, and ನೂರ + ಅರವತ್ತು as ನೂರರವತ್ತು. Not with ಆ, as ನೂರಾರು and
+        # ಸಾವಿರಾರು mean "hundreds of" and "thousands of"
         joining = pynini.string_file(get_abs_path("data/numbers/joining_vowels.tsv"))
 
         def joined(graph: pynini.FstLike) -> pynini.FstLike:
@@ -110,9 +119,9 @@ class CardinalFst(GraphFst):
         thousands = scale_slot("thousand") + after_thousand
         after_lakh = delete_required_space + thousands | pynutil.insert(ZERO * 2) + after_thousand
 
-        # ಹತ್ತೊಂಬತ್ತು ನೂರು ಹನ್ನೆರಡು -> ೧೯೧೨
+        # ಹತ್ತೊಂಬತ್ತು ನೂರು ಹನ್ನೆರಡು -> ೧೯೧೨, but ಐವತ್ತು ನೂರು ರೂಪಾಯಿ is "fifty or a hundred rupees"
         teen_hundreds = (
-            self.graph_teens_and_ties
+            self.graph_teens_and_ties @ pynini.difference(NEMO_KN_DIGIT**2, NEMO_KN_DIGIT + ZERO)
             + delete_space
             + delete_scale("hundred")
             + (delete_space + two_digit_padded | pynutil.insert(ZERO * 2))
@@ -169,8 +178,9 @@ class CardinalFst(GraphFst):
         self.graph_with_genitive = (integers @ strip_leading_zeros).optimize()
 
         # The genitive of a scale links it to the rest of the number. At the end of a number it is an ending to keep.
-        linking = pynini.closure(NEMO_SIGMA) + pynini.union("ಸಾವಿರದ", "ಸಾವಿರದಾ", "ಲಕ್ಷದ", "ಕೋಟಿಯ", "ನೂರಾ")
-        self.graph_positive = (pynini.difference(NEMO_SIGMA, linking) @ self.graph_with_genitive).optimize()
+        self.linking_scales = pynini.union("ಸಾವಿರದ", "ಸಾವಿರದಾ", "ಲಕ್ಷದ", "ಕೋಟಿಯ", "ನೂರಾ")
+        ends_in_link = NEMO_SIGMA + self.linking_scales
+        self.graph_positive = (pynini.difference(NEMO_SIGMA, ends_in_link) @ self.graph_with_genitive).optimize()
 
         # numbers that are already written with digits stay as they are
         written_digits = pynutil.add_weight(pynini.closure(NEMO_KN_DIGIT, 1), 20.0)
@@ -191,24 +201,22 @@ class CardinalFst(GraphFst):
 
         # Case endings replace the final ಉ: ಹತ್ತು + ಅಲ್ಲಿ -> ಹತ್ತರಲ್ಲಿ, written ೧೦ರಲ್ಲಿ
         self.graph_stem = ((NEMO_SIGMA + pynutil.insert("ು")) @ self.graph_positive).optimize()
-        case_endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
+        case_endings = load_labels(get_abs_path("data/numbers/case_endings.tsv"))
+        self.case_endings = pynini.union(*[_accept_ending(row[0]) for row in case_endings]).optimize()
         words = pynini.union("೧", "೨", "೩")
         inflected = (
             insert_field("integer", self.graph_stem @ pynini.difference(pynini.closure(NEMO_KN_DIGIT, 1), words))
             + insert_space
-            + insert_field("morphosyntactic_features", case_endings)
+            + insert_field("morphosyntactic_features", self.case_endings)
         )
 
-        # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word. Some endings are followed by a verb or by
-        # more endings: ಮೂವತ್ತು ಲಕ್ಷವಿದ್ದು, ಹತ್ತು ಸಾವಿರದಷ್ಟಿದೆ, ಐದು ಸಾವಿರಗಳಷ್ಟು
-        open_endings = pynini.string_file(get_abs_path("data/numbers/scale_open_endings.tsv")).project("input")
-        open_endings += pynini.closure(NEMO_NOT_SPACE, 1)
+        # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word
         scales_with_ending = []
         scale_endings = {}
         for scale, ending in load_labels(get_abs_path("data/numbers/scale_endings.tsv")):
-            scale_endings.setdefault(scale, []).append(ending)
+            scale_endings.setdefault(scale, []).append(_accept_ending(ending))
         for scale, endings in scale_endings.items():
-            ending = (pynini.union(*endings) | open_endings).optimize()
+            ending = pynini.union(*endings).optimize()
             scales_with_ending.append(pynini.accep(scale) + ending)
             multiplied = pynini.difference(NEMO_SIGMA + scale, scale) @ self.graph_positive
             inflected |= (

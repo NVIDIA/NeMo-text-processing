@@ -18,12 +18,16 @@ from pynini.lib import pynutil
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     NEMO_DIGIT,
     NEMO_KN_DIGIT,
+    NEMO_KN_LETTER,
     NEMO_NOT_SPACE,
+    NEMO_SIGMA,
+    NEMO_SPACE,
     GraphFst,
     delete_extra_space,
     delete_required_space,
     insert_field,
     insert_space,
+    integer_to_kannada,
 )
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path, load_labels
 
@@ -35,8 +39,9 @@ class ContextFst(GraphFst):
         ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆ ಮೂವತ್ತು ನಿಮಿಷ ಪ್ರಯಾಣ -> ಬೆಳಿಗ್ಗೆ ೧೦:೩೦ ಪ್ರಯಾಣ, as the part of the day makes it a clock time
         ಐದು ಪೌಂಡ್ ತೂಕ -> ೫ lb ತೂಕ, a weight and not the amount £೫
         ಮೂರನೇ ಎರಡು ಭಾಗ -> ೨/೩ ಭಾಗ, but "ಮೂರನೇ ಎರಡು ದಿನ" is not a fraction
-        ವಾರ್ಡ್ ಹತ್ತರಲ್ಲಿ ಮೂರು ಮನೆ -> ವಾರ್ಡ್ ೧೦ರಲ್ಲಿ ೩ ಮನೆ, not the fraction ೩/೧೦
+        ವಾರ್ಡ್ ಹತ್ತರಲ್ಲಿ ಐದು ಮನೆ -> ವಾರ್ಡ್ ೧೦ರಲ್ಲಿ ೫ ಮನೆ, not the fraction ೫/೧೦
         ರಾತ್ರಿ ಒಂದೂವರೆ ಮಾತ್ರೆ -> ರಾತ್ರಿ ೧ ೧/೨ ಮಾತ್ರೆ, not the time ೧:೩೦
+        ನೂರ ಇಪ್ಪತ್ತೈದಾಗಿದೆ -> ೧೨೫ ಆಗಿದೆ, a number joined to a verb
         ಎರಡು ಮೂರು ಸಾವಿರ, "two or three thousand", ನಾಲ್ಕೈದು ಸಾವಿರ, and ೨೫ ಸಾವಿರ, already written, are left alone
 
     The output is a sequence of ordinary cardinal, measure and word tokens, without the outer "tokens { }":
@@ -63,9 +68,12 @@ class ContextFst(GraphFst):
         number = pynutil.insert("cardinal { ") + insert_field("integer", cardinal.graph_no_exception)
         number += pynutil.insert(" }")
 
-        hours = number + next_token + word(pynini.accep("ಗಂಟೆ")) + next_token + number + next_token
-        duration = hours + (
-            listed("minutes_plural") | word(pynini.accep("ನಿಮಿಷ")) + next_token + listed("after_duration")
+        hour, minute = word(pynini.accep("ಗಂಟೆ")), word(pynini.accep("ನಿಮಿಷ"))
+        seconds_plural = word("ಸೆಕೆಂಡ" + pynini.closure(NEMO_KN_LETTER) + "ಗಳ" + pynini.closure(NEMO_KN_LETTER))
+        duration = (number + next_token + hour + next_token + number + next_token) + (
+            listed("minutes_plural")
+            | minute + next_token + listed("after_duration")
+            | minute + next_token + number + next_token + seconds_plural
         )
 
         clock_time = pynutil.insert("time { ") + time.graph_spoken_in_day_part + pynutil.insert(" }")
@@ -89,22 +97,33 @@ class ContextFst(GraphFst):
         numbered += insert_field("morphosyntactic_features", pynini.accep("ರಲ್ಲಿ")) + pynutil.insert(" }")
 
         halves = pynutil.insert("fraction { ") + fraction.graph_lengthened + pynutil.insert(" }")
-        halves += next_token + listed("after_half")
+        halves += next_token + (listed("after_half") | hour + next_token + listed("after_duration"))
 
         # The unit is taken in as well, or else "೫ ಸಾವಿರ ರೂಪಾಯಿ" would become ೫ ₹೧೦೦೦
         written = pynini.closure(NEMO_KN_DIGIT | NEMO_DIGIT, 1)
-        written += pynini.closure(pynini.union(".", ",") + pynini.closure(NEMO_KN_DIGIT | NEMO_DIGIT, 1))
+        written += pynini.closure(pynini.union(".", ",", "-") + pynini.closure(NEMO_KN_DIGIT | NEMO_DIGIT, 1))
 
-        def spoken(number: str) -> pynini.FstLike:
+        def spoken(number: pynini.FstLike) -> pynini.FstLike:
             return pynini.project(cardinal.graph_two_digit @ number, "input").rmepsilon()
 
-        approximate = load_labels(get_abs_path("data/context/approximate_pairs.tsv"))
-        two_or_three = pynini.union(*[word(spoken(a)) + next_token + word(spoken(b)) for a, b in approximate])
-        linking = pynini.union("ನೂರ", "ನೂರಾ", "ಸಾವಿರದ", "ಸಾವಿರದಾ", "ಲಕ್ಷದ", "ಕೋಟಿಯ")
+        # Two numbers that are close: "two or three", "ten or fifteen", also ಐದು ಐದು, "five each"
+        two_or_three = pynini.Fst()
+        for first in range(1, 100):
+            close = [n for n in range(first, 100) if n - first <= 3 or n - first <= 10 and n % 5 == first % 5 == 0]
+            second = pynini.union(*[integer_to_kannada(n) for n in close])
+            two_or_three |= word(spoken(integer_to_kannada(first))) + next_token + word(spoken(second))
+        # ಎರಡೂವರೆ ಮೂರು ಸಾವಿರ and ಎರಡು ಎರಡೂವರೆ ಸಾವಿರ
+        half = pynini.project(cardinal.graph_with_lengthened_ending, "input").rmepsilon() + "ವರೆ"
+        any_number = spoken(NEMO_KN_DIGIT ** (1, 2)) @ pynini.closure(NEMO_NOT_SPACE, 1)
+        two_or_three |= word(half) + next_token + word(any_number) | word(any_number) + next_token + word(half)
+        # ಎರಡು-ಮೂರು ಸಾವಿರ, and ಒಂದು ಲಕ್ಷ ಇಪ್ಪತ್ತು ಮೂವತ್ತು ಸಾವಿರ, "a lakh and twenty or thirty thousand"
+        two_or_three |= word(any_number + "-" + any_number)
+        larger_scale = word(pynini.union("ಲಕ್ಷ", "ಲಕ್ಷದ", "ಕೋಟಿ", "ಕೋಟಿಯ"))
+        two_or_three = pynini.closure(word(any_number) + next_token + larger_scale + next_token, 0, 1) + two_or_three
         markers = pynini.union(*[scale for _, scale in load_labels(get_abs_path("data/numbers/scale_markers.tsv"))])
         markers |= cardinal.scales_with_ending
         # "ಮೂರು ನಾಲ್ಕು ಸಾವಿರದ ಐನೂರು" goes on, so it is not "three or four thousand"
-        scale = pynini.difference(markers, linking)
+        scale = pynini.difference(markers, cardinal.linking_scales | "ನೂರ")
         currency = pynini.string_file(get_abs_path("data/money/currency_major.tsv")).project("output")
         # units of several words are not needed here
         units = pynini.string_file(get_abs_path("data/measure/units.tsv")).project("output")
@@ -112,6 +131,7 @@ class ContextFst(GraphFst):
         unscaled = pynini.union(
             word(written) + pynini.closure(next_token + word(markers), 1, 2),
             pynutil.add_weight(two_or_three, 0.1) + pynini.closure(next_token + word(scale), 1, 2),
+            pynutil.add_weight(two_or_three, 0.1) + next_token + word(unit),
         )
         # ನಾಲ್ಕೈದು ಸಾವಿರ, "four or five thousand", ಹತ್ತಾರು ಸಾವಿರ, "tens of thousands"
         unscaled |= listed("vague_numbers") + pynini.closure(next_token + word(scale), 1, 2)
@@ -119,4 +139,16 @@ class ContextFst(GraphFst):
         unscaled |= pynini.union(*[word(scale) + next_token + word(scale) for scale in ("ಲಕ್ಷ", "ಕೋಟಿ")])
         unscaled += pynini.closure(next_token + word(unit), 0, 1)
 
-        self.fst = pynini.union(duration, clock_time, weight, part, numbered, halves, unscaled).optimize()
+        # ನೂರ ಇಪ್ಪತ್ತೈದಾಗಿದೆ -> ೧೨೫ ಆಗಿದೆ. A number of one word stays with its verb, as ಒಂದಾಗಿದೆ is also "has united"
+        several_words = (NEMO_SIGMA + NEMO_SPACE + NEMO_SIGMA) @ cardinal.graph_stem
+        verb = pynini.string_file(get_abs_path("data/context/joined_verbs.tsv")) + pynini.closure(NEMO_KN_LETTER)
+        with_verb = pynutil.insert("cardinal { ") + insert_field("integer", several_words) + pynutil.insert(" }")
+        with_verb += pynutil.insert(" } tokens { ") + word(verb)
+        # ನೂರ ಇಪ್ಪತ್ತೈದೇ, "only 125", and ನೂರ ಇಪ್ಪತ್ತೈದೂ, "all 125", cannot be written with digits
+        any_word = word(pynini.closure(NEMO_NOT_SPACE, 1))
+        emphasized = pynini.project(several_words, "input") + pynini.union("ೇ", "ೂ")
+        emphasized = emphasized.optimize() @ (any_word + pynini.closure(next_token + any_word, 1))
+
+        self.fst = pynini.union(
+            duration, clock_time, weight, part, numbered, halves, unscaled, with_verb, emphasized
+        ).optimize()

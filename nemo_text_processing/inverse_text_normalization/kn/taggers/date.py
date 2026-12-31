@@ -43,14 +43,13 @@ class DateFst(GraphFst):
         super().__init__(name="date", kind="classify")
 
         months = pynini.string_file(get_abs_path("data/date/months.tsv")).project("input")
-        endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
 
         def numbers(first: int, last: int) -> pynini.FstLike:
             return pynini.union(*[integer_to_kannada(i) for i in range(first, last + 1)]).optimize()
 
         def field(name: str, number, stem) -> pynini.FstLike:
             """Number field, plain or with a case ending"""
-            ending = insert_space + insert_field("morphosyntactic_features", endings)
+            ending = insert_space + insert_field("morphosyntactic_features", cardinal.case_endings)
             return insert_field(name, number) | insert_field(name, stem) + ending
 
         day_range = numbers(1, 31)
