@@ -175,6 +175,9 @@ class Normalizer:
         elif lang == 'rw':
             from nemo_text_processing.text_normalization.rw.taggers.tokenize_and_classify import ClassifyFst
             from nemo_text_processing.text_normalization.rw.verbalizers.verbalize_final import VerbalizeFinalFst
+        elif lang == 'uz':
+            from nemo_text_processing.text_normalization.uz.taggers.tokenize_and_classify import ClassifyFst
+            from nemo_text_processing.text_normalization.uz.verbalizers.verbalize_final import VerbalizeFinalFst
         elif lang == 'ja':
             from nemo_text_processing.text_normalization.ja.taggers.tokenize_and_classify import ClassifyFst
             from nemo_text_processing.text_normalization.ja.verbalizers.post_processing import PostProcessingFst
@@ -749,7 +752,7 @@ def parse_args():
     parser.add_argument(
         "--language",
         help="language",
-        choices=["en", "de", "es", "fr", "hu", "sv", "zh", "ar", "it", "hy", "ja", "hi", "ko", "vi", "pt"],
+        choices=["en", "de", "es", "fr", "hu", "sv", "zh", "ar", "it", "hy", "ja", "hi", "ko", "vi", "pt", "uz"],
         default="en",
         type=str,
     )

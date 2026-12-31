@@ -1,0 +1,30 @@
+0~nol
+1~bir
+4~toʻrt
+9~toʻqqiz
+10~oʻn
+11~oʻn bir
+19~oʻn toʻqqiz
+20~yigirma
+21~yigirma bir
+40~qirq
+55~ellik besh
+99~toʻqson toʻqqiz
+100~yuz
+101~yuz bir
+150~yuz ellik
+200~ikki yuz
+999~toʻqqiz yuz toʻqson toʻqqiz
+1000~ming
+1001~bir ming bir
+1990~bir ming toʻqqiz yuz toʻqson
+2025~ikki ming yigirma besh
+10000~oʻn ming
+21000~yigirma bir ming
+100000~yuz ming
+1000000~bir million
+1 500 000~bir million besh yuz ming
+2000005~ikki million besh
+1000000000~bir milliard
+123456789~yuz yigirma uch million toʻrt yuz ellik olti ming yetti yuz sakson toʻqqiz
+u 25 yoshda~u yigirma besh yoshda
