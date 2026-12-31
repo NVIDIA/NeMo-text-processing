@@ -37,7 +37,7 @@ class ContextFst(GraphFst):
         ಮೂರನೇ ಎರಡು ಭಾಗ -> ೨/೩ ಭಾಗ, but "ಮೂರನೇ ಎರಡು ದಿನ" is not a fraction
         ವಾರ್ಡ್ ಹತ್ತರಲ್ಲಿ ಮೂರು ಮನೆ -> ವಾರ್ಡ್ ೧೦ರಲ್ಲಿ ೩ ಮನೆ, not the fraction ೩/೧೦
         ರಾತ್ರಿ ಒಂದೂವರೆ ಮಾತ್ರೆ -> ರಾತ್ರಿ ೧ ೧/೨ ಮಾತ್ರೆ, not the time ೧:೩೦
-        ಎರಡು ಮೂರು ಸಾವಿರ, "two or three thousand", and ೨೫ ಸಾವಿರ, already written, are left alone
+        ಎರಡು ಮೂರು ಸಾವಿರ, "two or three thousand", ನಾಲ್ಕೈದು ಸಾವಿರ, and ೨೫ ಸಾವಿರ, already written, are left alone
 
     The output is a sequence of ordinary cardinal, measure and word tokens, without the outer "tokens { }":
         cardinal { integer: "೨" } } tokens { name: "ಗಂಟೆ" } tokens { cardinal { integer: "೧೦" } } tokens { name: "ನಿಮಿಷ" }
@@ -102,9 +102,9 @@ class ContextFst(GraphFst):
         two_or_three = pynini.union(*[word(spoken(a)) + next_token + word(spoken(b)) for a, b in approximate])
         linking = pynini.union("ನೂರ", "ನೂರಾ", "ಸಾವಿರದ", "ಸಾವಿರದಾ", "ಲಕ್ಷದ", "ಕೋಟಿಯ")
         markers = pynini.union(*[scale for _, scale in load_labels(get_abs_path("data/numbers/scale_markers.tsv"))])
+        markers |= cardinal.scales_with_ending
         # "ಮೂರು ನಾಲ್ಕು ಸಾವಿರದ ಐನೂರು" goes on, so it is not "three or four thousand"
-        endings = load_labels(get_abs_path("data/numbers/scale_endings.tsv"))
-        scale = pynini.difference(markers | pynini.union(*[scale + ending for scale, ending in endings]), linking)
+        scale = pynini.difference(markers, linking)
         currency = pynini.string_file(get_abs_path("data/money/currency_major.tsv")).project("output")
         # units of several words are not needed here
         units = pynini.string_file(get_abs_path("data/measure/units.tsv")).project("output")
@@ -113,6 +113,10 @@ class ContextFst(GraphFst):
             word(written) + pynini.closure(next_token + word(markers), 1, 2),
             pynutil.add_weight(two_or_three, 0.1) + pynini.closure(next_token + word(scale), 1, 2),
         )
+        # ನಾಲ್ಕೈದು ಸಾವಿರ, "four or five thousand", ಹತ್ತಾರು ಸಾವಿರ, "tens of thousands"
+        unscaled |= listed("vague_numbers") + pynini.closure(next_token + word(scale), 1, 2)
+        # ಕೋಟಿ ಕೋಟಿ, "crores and crores"
+        unscaled |= pynini.union(*[word(scale) + next_token + word(scale) for scale in ("ಲಕ್ಷ", "ಕೋಟಿ")])
         unscaled += pynini.closure(next_token + word(unit), 0, 1)
 
         self.fst = pynini.union(duration, clock_time, weight, part, numbered, halves, unscaled).optimize()
