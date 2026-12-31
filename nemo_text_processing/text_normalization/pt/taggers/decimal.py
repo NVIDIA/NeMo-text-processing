@@ -25,6 +25,7 @@ class DecimalFst(GraphFst):
     Finite state transducer for classifying Portuguese decimal numbers, e.g.
         "1,26" -> decimal { integer_part: "um" fractional_part: "dois seis" }
         "0,01" -> decimal { integer_part: "zero" fractional_part: "zero um" }
+        "1.234,5" -> decimal { integer_part: "mil duzentos e trinta e quatro" fractional_part: "cinco" }
         "-1,26" -> decimal { negative: "true" ... }
         "1,33 milhões" / "1 milhão" -> decimal { ... quantity: "milhões" / "milhão" }
 
@@ -63,7 +64,8 @@ class DecimalFst(GraphFst):
 
         graph_integer_pos = (
             pynutil.insert('integer_part: "')
-            + (non_zero_lead + pynini.closure(NEMO_DIGIT, 0, 11)) @ cardinal_graph
+            # "." is the thousands separator; cardinal_graph only accepts it between groups of three
+            + (non_zero_lead + pynini.closure(pynini.union(NEMO_DIGIT, "."), 0, 14)) @ cardinal_graph
             + pynutil.insert('"')
             + insert_space
         )

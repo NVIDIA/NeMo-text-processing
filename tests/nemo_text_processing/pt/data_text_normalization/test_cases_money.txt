@@ -23,3 +23,15 @@ $ 1000000~um milhão de dólares
 R$ 181809~cento e oitenta e um mil oitocentos e nove reais
 R$ 181819~cento e oitenta e um mil oitocentos e dezenove reais
 R$ 1811605~um milhão oitocentos e onze mil seiscentos e cinco reais
+R$ 1.234~mil duzentos e trinta e quatro reais
+R$ 1.234,56~mil duzentos e trinta e quatro reais e cinquenta e seis centavos
+R$1.234,56~mil duzentos e trinta e quatro reais e cinquenta e seis centavos
+1.234,56 R$~mil duzentos e trinta e quatro reais e cinquenta e seis centavos
+R$ 1.001,01~mil e um reais e um centavo
+R$ 10.000,50~dez mil reais e cinquenta centavos
+US$ 1.234,56~mil duzentos e trinta e quatro dólares americanos e cinquenta e seis centavos
+R$ 0,00~zero reais
+R$ 1,00~um real
+R$ 12,00~doze reais
+R$ 1.000,00~mil reais
+R$ 1.000.000,00~um milhão de reais
