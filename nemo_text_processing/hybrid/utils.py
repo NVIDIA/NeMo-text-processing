@@ -1,4 +1,4 @@
-# Copyright (c) 2022, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+# Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -21,13 +21,17 @@ import re
 import string
 from typing import List, Optional, Tuple, Union
 
-import pandas as pd
 import pynini
 from pynini.lib.rewrite import top_rewrite
 from tqdm import tqdm
 
 from nemo_text_processing.inverse_text_normalization.en.taggers.cardinal import CardinalFst
 from nemo_text_processing.inverse_text_normalization.inverse_normalize import InverseNormalizer
+
+try:
+    import pandas as pd
+except ImportError as e:
+    raise ImportError("pandas is not installed: pip install nemo_text_processing[hybrid]") from e
 
 DELIMITER = '~~'
 

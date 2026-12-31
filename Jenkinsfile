@@ -18,7 +18,7 @@ pipeline {
     HI_EN_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/06-04-26-4'
     FR_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/04-07-25-0'
     HU_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/07-16-24-0'
-    PT_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/05-01-26-1'
+    PT_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/09-24-26-1'
     RU_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/06-08-23-0'
     VI_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/10-29-25-0'
     SV_TN_CACHE='/home/jenkins/TestData/text_norm/ci/grammars/06-08-23-0'
@@ -45,7 +45,9 @@ pipeline {
 
     stage('NeMo Installation') {
       steps {
-        sh './reinstall.sh release'
+        sh 'pip install uv==0.9.14'
+        sh 'uv build --wheel --out-dir dist'
+        sh 'uv pip install --system "$(ls dist/*.whl)[all]"'
       }
     }
 
@@ -338,7 +340,7 @@ pipeline {
         }
       }
     }
-    stage('L0: Create JA ITN Grammars') {
+    stage('L0: Create JA TN/ITN Grammars') {
       when {
         anyOf {
           branch 'main' 
@@ -352,6 +354,11 @@ pipeline {
         stage('L0: JA ITN grammars') {
           steps {
             sh 'CUDA_VISIBLE_DEVICES="" python nemo_text_processing/inverse_text_normalization/inverse_normalize.py --lang=ja --text="100" --cache_dir ${JA_TN_CACHE}'
+          }
+        }
+        stage('L0: JA TN grammars') {
+          steps {
+            sh 'CUDA_VISIBLE_DEVICES="" python nemo_text_processing/text_normalization/normalize.py --lang=ja --text="100" --cache_dir ${JA_TN_CACHE}'
           }
         }
       }
@@ -492,7 +499,7 @@ pipeline {
       }
     }
 
-     stage('L2: EN Sparrowhawk Tests') {
+    stage('L2: EN Sparrowhawk Tests') {
       when {
         anyOf {
           branch 'main' 
