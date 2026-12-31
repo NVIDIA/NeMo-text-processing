@@ -19,6 +19,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     INPUT_LOWER_CASED,
     MINUS,
     NEMO_KN_DIGIT,
+    NEMO_NOT_SPACE,
     NEMO_SIGMA,
     GraphFst,
     delete_required_space,
@@ -69,6 +70,12 @@ class CardinalFst(GraphFst):
         self.graph_teens_and_ties = (
             accept_variants @ _load_inverted_tsv("data/numbers/teens_and_ties.tsv")
         ).optimize()
+        # ಎಂಬತ್ತ ನಾಲ್ಕು, written apart
+        tens_stem = (NEMO_SIGMA + pynutil.insert("ು")) @ self.graph_teens_and_ties
+        tens = tens_stem @ (pynini.difference(NEMO_KN_DIGIT, pynini.union(ZERO, "೧")) + pynutil.delete(ZERO))
+        self.graph_teens_and_ties |= tens + delete_required_space + self.graph_digit
+        self.graph_teens_and_ties.optimize()
+
         self.graph_two_digit = (self.graph_teens_and_ties | self.graph_digit).optimize()
         two_digit_padded = (self.graph_teens_and_ties | pynutil.insert(ZERO) + self.graph_digit).optimize()
 
@@ -121,6 +128,9 @@ class CardinalFst(GraphFst):
             pynutil.insert(ZERO) + pynutil.add_weight(hundred_thousands, 0.01),
         ).optimize()
 
+        # ನೂರು ಲಕ್ಷ ಕೋಟಿ. More than 99 lakhs are only counted in lakhs of crores
+        hundred_lakhs = pynutil.add_weight(hundred + delete_space + delete_scale("lakh") + after_lakh, 0.01)
+
         # ಎರಡೂವರೆ -> ೨೫೦, i.e. the number in hundredths. The final ಉ of the number is lengthened, or it stands apart.
         quarters = _load_inverted_tsv("data/numbers/quarters.tsv")
         lengthened = pynini.closure(NEMO_SIGMA) + pynini.cross("ೂ", "ು")
@@ -144,7 +154,7 @@ class CardinalFst(GraphFst):
             amount + delete_scale("crore") + (delete_required_space + thousands | pynutil.insert(ZERO * 5))
         )
 
-        crore_multiplier = (below_crore | scaled_quarters) + delete_space | pynutil.insert(
+        crore_multiplier = (below_crore | hundred_lakhs | scaled_quarters) + delete_space | pynutil.insert(
             "೧", weight=BARE_SCALE_WEIGHT
         )
         crores = (
@@ -154,7 +164,7 @@ class CardinalFst(GraphFst):
         strip_leading_zeros = pynutil.delete(pynini.closure(ZERO)) + (
             pynini.difference(NEMO_KN_DIGIT, ZERO) + pynini.closure(NEMO_KN_DIGIT)
         )
-        integers = below_crore | crores | scaled_quarters | pynutil.add_weight(quarter_crores, 0.01)
+        integers = below_crore | hundred_lakhs | crores | scaled_quarters | pynutil.add_weight(quarter_crores, 0.01)
         # integers of one or more, without zero. May end in a genitive: ಐದು ಸಾವಿರದ
         self.graph_with_genitive = (integers @ strip_leading_zeros).optimize()
 
@@ -189,14 +199,23 @@ class CardinalFst(GraphFst):
             + insert_field("morphosyntactic_features", case_endings)
         )
 
-        # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word
+        # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word. Some endings are followed by a verb or by
+        # more endings: ಮೂವತ್ತು ಲಕ್ಷವಿದ್ದು, ಹತ್ತು ಸಾವಿರದಷ್ಟಿದೆ, ಐದು ಸಾವಿರಗಳಷ್ಟು
+        open_endings = pynini.string_file(get_abs_path("data/numbers/scale_open_endings.tsv")).project("input")
+        open_endings += pynini.closure(NEMO_NOT_SPACE, 1)
+        scales_with_ending = []
+        scale_endings = {}
         for scale, ending in load_labels(get_abs_path("data/numbers/scale_endings.tsv")):
+            scale_endings.setdefault(scale, []).append(ending)
+        for scale, endings in scale_endings.items():
+            ending = (pynini.union(*endings) | open_endings).optimize()
+            scales_with_ending.append(pynini.accep(scale) + ending)
             multiplied = pynini.difference(NEMO_SIGMA + scale, scale) @ self.graph_positive
             inflected |= (
-                insert_field("integer", multiplied)
-                + insert_space
-                + insert_field("morphosyntactic_features", pynini.accep(ending))
+                insert_field("integer", multiplied) + insert_space + insert_field("morphosyntactic_features", ending)
             )
+
+        self.scales_with_ending = pynini.union(*scales_with_ending).optimize()  # for ContextFst
 
         self.negative = pynutil.insert('negative: "-" ') + pynutil.delete(MINUS) + delete_required_space
         self.optional_minus = pynini.closure(self.negative, 0, 1)
