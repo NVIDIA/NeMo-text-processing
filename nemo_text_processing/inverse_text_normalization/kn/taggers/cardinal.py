@@ -72,12 +72,24 @@ class CardinalFst(GraphFst):
         self.graph_two_digit = (self.graph_teens_and_ties | self.graph_digit).optimize()
         two_digit_padded = (self.graph_teens_and_ties | pynutil.insert(ZERO) + self.graph_digit).optimize()
 
+        # ನೂರ + ಐವತ್ತು is often written as one word, ನೂರೈವತ್ತು. Not with ಆ, as ನೂರಾರು and ಸಾವಿರಾರು mean "hundreds of"
+        # and "thousands of"
+        joining = pynini.string_file(get_abs_path("data/numbers/joining_vowels.tsv"))
+
+        def joined(graph: pynini.FstLike) -> pynini.FstLike:
+            return ((joining + pynini.closure(NEMO_SIGMA)) @ graph).optimize()
+
         # ನೂರ, ಇನ್ನೂರು, ಐನೂರ ... or the spelled out ಐದು ನೂರು
+        hundred_stem = _load_inverted_tsv("data/numbers/hundred.tsv")
         hundred_digit = (
-            _load_inverted_tsv("data/numbers/hundred.tsv") + pynini.closure(pynutil.delete("ು"), 0, 1)
+            hundred_stem + pynini.closure(pynutil.delete(pynini.union("ು", "ಾ")), 0, 1)
             | self.graph_digit + delete_space + delete_scale("hundred")
         ).optimize()
-        hundred = hundred_digit + (delete_space + two_digit_padded | pynutil.insert(ZERO * 2))
+        hundred = (
+            hundred_digit + (delete_space + two_digit_padded | pynutil.insert(ZERO * 2))
+            | hundred_stem + joined(two_digit_padded)
+            | self.graph_digit + delete_space + pynutil.delete("ನೂರ") + joined(two_digit_padded)
+        )
         hundred_padded = (hundred | pynutil.insert(ZERO) + two_digit_padded).optimize()
 
         def scale_slot(name: str) -> pynini.FstLike:
@@ -86,6 +98,8 @@ class CardinalFst(GraphFst):
             return (multiplier + delete_scale(name)).optimize()
 
         after_thousand = delete_required_space + hundred_padded | pynutil.insert(ZERO * 3)
+        # ಎರಡು ಸಾವಿರದ ಐನೂರು or ಎರಡು ಸಾವಿರದೈನೂರು
+        after_thousand |= joined(hundred_padded)
         thousands = scale_slot("thousand") + after_thousand
         after_lakh = delete_required_space + thousands | pynutil.insert(ZERO * 2) + after_thousand
 
@@ -145,9 +159,8 @@ class CardinalFst(GraphFst):
         self.graph_with_genitive = (integers @ strip_leading_zeros).optimize()
 
         # The genitive of a scale links it to the rest of the number. At the end of a number it is an ending to keep.
-        genitives = load_labels(get_abs_path("data/numbers/scale_genitives.tsv"))
-        ends_in_genitive = pynini.closure(NEMO_SIGMA) + pynini.union(*[scale + ending for scale, ending in genitives])
-        self.graph_positive = (pynini.difference(NEMO_SIGMA, ends_in_genitive) @ self.graph_with_genitive).optimize()
+        linking = pynini.closure(NEMO_SIGMA) + pynini.union("ಸಾವಿರದ", "ಸಾವಿರದಾ", "ಲಕ್ಷದ", "ಕೋಟಿಯ", "ನೂರಾ")
+        self.graph_positive = (pynini.difference(NEMO_SIGMA, linking) @ self.graph_with_genitive).optimize()
 
         # numbers that are already written with digits stay as they are
         written_digits = pynutil.add_weight(pynini.closure(NEMO_KN_DIGIT, 1), 20.0)
@@ -176,8 +189,8 @@ class CardinalFst(GraphFst):
             + insert_field("morphosyntactic_features", case_endings)
         )
 
-        # ಇಪ್ಪತ್ತು ಸಾವಿರದ -> ೨೦೦೦೦ದ, but a bare ಸಾವಿರದ is a word
-        for scale, ending in genitives:
+        # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word
+        for scale, ending in load_labels(get_abs_path("data/numbers/scale_endings.tsv")):
             multiplied = pynini.difference(NEMO_SIGMA + scale, scale) @ self.graph_positive
             inflected |= (
                 insert_field("integer", multiplied)
@@ -189,4 +202,4 @@ class CardinalFst(GraphFst):
         self.optional_minus = pynini.closure(self.negative, 0, 1)
         plain = insert_field("integer", self.graph)
         negative_plain = self.negative + insert_field("integer", self.graph_no_exception)
-        self.fst = self.add_tokens(plain | negative_plain | inflected).optimize()
+        self.fst = self.add_tokens(plain | negative_plain | self.optional_minus + inflected).optimize()
