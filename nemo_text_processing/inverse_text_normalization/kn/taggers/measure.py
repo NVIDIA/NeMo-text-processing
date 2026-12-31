@@ -63,7 +63,7 @@ class MeasureFst(GraphFst):
             + insert_space
             + insert_field("fractional_part", load("quarters").invert())
         )
-        value = (
+        self.value = (
             wrap("cardinal", insert_field("integer", cardinal.graph_no_exception))
             | wrap("decimal", decimal.graph)
             | wrap("decimal", lengthened | parts)
@@ -75,7 +75,7 @@ class MeasureFst(GraphFst):
         delete_percent_prefix = pynutil.delete(load("percent_prefix").project("input"))
 
         self.graph = pynini.union(
-            value + delete_required_space + insert_space + (units | delete_percent + percent),
-            delete_percent_prefix + delete_required_space + value + insert_space + percent,
+            self.value + delete_required_space + insert_space + (units | delete_percent + percent),
+            delete_percent_prefix + delete_required_space + self.value + insert_space + percent,
         ).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

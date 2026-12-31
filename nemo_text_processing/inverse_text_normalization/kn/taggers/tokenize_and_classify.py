@@ -27,6 +27,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     insert_field,
 )
 from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import CardinalFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.context import ContextFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
@@ -89,6 +90,7 @@ class ClassifyFst(GraphFst):
             measure_graph = measure.fst
             money = MoneyFst(cardinal, decimal)
             money_graph = money.fst
+            context_graph = ContextFst(cardinal, measure).fst
             telephone = TelephoneFst(cardinal)
             telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
@@ -107,6 +109,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(measure_graph, 1.1)
                 | pynutil.add_weight(money_graph, 1.1)
                 | pynutil.add_weight(telephone_graph, 1.1)
+                | pynutil.add_weight(context_graph, 1.1)
                 | pynutil.add_weight(exceptions_graph, 1.1)
                 | pynutil.add_weight(word_graph, 100)
                 | pynutil.add_weight(whitelist_graph, 1.01)
