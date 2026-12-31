@@ -82,12 +82,11 @@ class ClassifyFst(GraphFst):
             # "5-sinf" -> ordinal "5-" followed by the word "sinf", written without a space
             # (the apostrophe is kept inside words such as "o'quvchi")
             punct_chars = pynini.union(*[c for c in "!#$%&()*+,-./:;<=>?@^_`{|}~\"" if c != "'"])
-            following_word = (
-                pynutil.insert("name: \"")
-                + NEMO_ALPHA
-                + pynini.closure(NEMO_NOT_SPACE - punct_chars)
-                + pynutil.insert("\"")
+            # the ordinal suffixes themselves ("5-chi") are handled by OrdinalFst, not as a following word
+            word_after_hyphen = pynini.difference(
+                NEMO_ALPHA + pynini.closure(NEMO_NOT_SPACE - punct_chars), pynini.union("chi", "inchi", "nchi")
             )
+            following_word = pynutil.insert("name: \"") + word_after_hyphen + pynutil.insert("\"")
             ordinal_with_word = (
                 pynutil.insert("tokens { ")
                 + ordinal.hyphen_fst
