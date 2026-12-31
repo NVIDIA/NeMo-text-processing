@@ -17,7 +17,6 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import GraphFst, delete_extra_space, delete_space
-from nemo_text_processing.inverse_text_normalization.kn.verbalizers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.verbalize import VerbalizeFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.word import WordFst
 
@@ -25,7 +24,7 @@ from nemo_text_processing.inverse_text_normalization.kn.verbalizers.word import 
 class VerbalizeFinalFst(GraphFst):
     """
     Finite state transducer that verbalizes an entire sentence, e.g.
-    tokens { name: "अब" } tokens { time { hours: "१२" minutes: "३०" } } tokens { name: "बज" } tokens { name: "गए" } tokens { name: "हैं" } -> अब १२:३० बज गए हैं
+    tokens { name: "ಈಗ" } tokens { time { hours: "೧೨" minutes: "೩೦" } } tokens { name: "ಆಗಿದೆ" } -> ಈಗ ೧೨:೩೦ ಆಗಿದೆ
     """
 
     def __init__(self):

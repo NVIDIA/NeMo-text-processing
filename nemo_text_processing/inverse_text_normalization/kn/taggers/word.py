@@ -22,7 +22,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import NEMO_
 class WordFst(GraphFst):
     """
     Finite state transducer for classifying plain tokens, that do not belong to any special class. This can be considered as the default class.
-        e.g. नींद -> tokens { name: "नींद" }
+        e.g. ನಿದ್ರೆ -> tokens { name: "ನಿದ್ರೆ" }
     """
 
     def __init__(self):

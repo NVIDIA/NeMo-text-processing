@@ -15,18 +15,14 @@
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import GraphFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.cardinal import CardinalFst
-
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.date import DateFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.decimal import DecimalFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.fraction import FractionFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.measure import MeasureFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.money import MoneyFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.date import DateFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.decimal import DecimalFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.fraction import FractionFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.measure import MeasureFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.kn.verbalizers.ordinal import OrdinalFst
-
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.telephone import TelephoneFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.time import TimeFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.whitelist import WhiteListFst
-# from nemo_text_processing.inverse_text_normalization.kn.verbalizers.word import WordFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.telephone import TelephoneFst
+from nemo_text_processing.inverse_text_normalization.kn.verbalizers.time import TimeFst
 
 
 class VerbalizeFst(GraphFst):
@@ -40,30 +36,25 @@ class VerbalizeFst(GraphFst):
         super().__init__(name="verbalize", kind="verbalize")
         cardinal = CardinalFst()
         cardinal_graph = cardinal.fst
-        ordinal = OrdinalFst()
-        ordinal_graph = ordinal.fst
-        # decimal = DecimalFst()
-        # decimal_graph = decimal.fst
-        # fraction_graph = FractionFst().fst
-        # date_graph = DateFst(cardinal, ordinal).fst
-        # time_graph = TimeFst().fst
-        # measure_graph = MeasureFst(cardinal, decimal).fst
-        # money_graph = MoneyFst(cardinal, decimal).fst
-        # telephone_graph = TelephoneFst(cardinal).fst
-        # word_graph = WordFst().fst
-        # whitelist_graph = WhiteListFst().fst
+        ordinal_graph = OrdinalFst().fst
+        decimal = DecimalFst(cardinal)
+        decimal_graph = decimal.fst
+        fraction_graph = FractionFst(cardinal).fst
+        date_graph = DateFst().fst
+        time_graph = TimeFst().fst
+        measure_graph = MeasureFst(cardinal, decimal).fst
+        money_graph = MoneyFst(decimal).fst
+        telephone_graph = TelephoneFst().fst
 
         graph = (
             cardinal_graph
-            # | whitelist_graph
-            # | word_graph
             | ordinal_graph
-            # | decimal_graph
-            # | fraction_graph
-            # | date_graph
-            # | time_graph
-            # | measure_graph
-            # | money_graph
-            # | telephone_graph
+            | decimal_graph
+            | fraction_graph
+            | date_graph
+            | time_graph
+            | measure_graph
+            | money_graph
+            | telephone_graph
         )
         self.fst = graph

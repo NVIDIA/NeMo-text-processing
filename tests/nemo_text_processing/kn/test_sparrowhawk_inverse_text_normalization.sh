@@ -8,7 +8,7 @@ runtest () {
 
   while read testcase; do
     IFS='~' read spoken written <<< $testcase
-    denorm_pred=$(echo $spoken | normalizer_main --config=sparrowhawk_configuration.ascii_proto 2>&1 | tail -n 1)Expand commentComment on line R11Resolved
+    denorm_pred=$(echo $spoken | normalizer_main --config=sparrowhawk_configuration.ascii_proto 2>&1 | tail -n 1)
 
     written="$(echo -e "${written}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
     denorm_pred="$(echo -e "${denorm_pred}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
@@ -22,4 +22,55 @@ testITNCardinal() {
   runtest $input
 }
 
+testITNDecimal() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_decimal.txt
+  runtest $input
+}
+
+testITNOrdinal() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_ordinal.txt
+  runtest $input
+}
+
+testITNFraction() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_fraction.txt
+  runtest $input
+}
+
+testITNMoney() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_money.txt
+  runtest $input
+}
+
+testITNMeasure() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_measure.txt
+  runtest $input
+}
+
+testITNDate() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_date.txt
+  runtest $input
+}
+
+testITNTime() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_time.txt
+  runtest $input
+}
+
+testITNTelephone() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_telephone.txt
+  runtest $input
+}
+
+testITNWhitelist() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_whitelist.txt
+  runtest $input
+}
+
+testITNWord() {
+  input=$PROJECT_DIR/kn/data_inverse_text_normalization/test_cases_word.txt
+  runtest $input
+}
+
+# Load shUnit2
 . $PROJECT_DIR/../shunit2/shunit2

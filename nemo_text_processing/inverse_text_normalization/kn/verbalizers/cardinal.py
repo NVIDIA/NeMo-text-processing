@@ -13,33 +13,20 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib import pynutil
 
-from nemo_text_processing.inverse_text_normalization.kn.graph_utils import NEMO_NOT_QUOTE, GraphFst, delete_space
+from nemo_text_processing.inverse_text_normalization.kn.graph_utils import GraphFst, delete_field, delete_space
 
 
 class CardinalFst(GraphFst):
+    """
+    Finite state transducer for verbalizing cardinals, e.g.
+        cardinal { negative: "-" integer: "೧೨೩" } -> -೧೨೩
+        cardinal { integer: "೧೦" morphosyntactic_features: "ರಲ್ಲಿ" } -> ೧೦ರಲ್ಲಿ
+    """
 
     def __init__(self):
         super().__init__(name="cardinal", kind="verbalize")
-        optional_sign = pynini.closure(
-            pynutil.delete("negative:")
-            + delete_space
-            + pynutil.delete("\"")
-            + NEMO_NOT_QUOTE
-            + pynutil.delete("\"")
-            + delete_space,
-            0,
-            1,
-        )
-        graph = (
-            pynutil.delete("integer:")
-            + delete_space
-            + pynutil.delete("\"")
-            + pynini.closure(NEMO_NOT_QUOTE, 1)
-            + pynutil.delete("\"")
-        )
-        self.numbers = graph
-        graph = optional_sign + graph
-        delete_tokens = self.delete_tokens(graph)
-        self.fst = delete_tokens.optimize()
+        self.optional_sign = pynini.closure(delete_field("negative") + delete_space, 0, 1)
+        self.numbers = delete_field("integer")
+        ending = pynini.closure(delete_space + delete_field("morphosyntactic_features"), 0, 1)
+        self.fst = self.delete_tokens(self.optional_sign + self.numbers + ending).optimize()

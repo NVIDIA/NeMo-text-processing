@@ -20,25 +20,27 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    MINUS,
     GraphFst,
     delete_extra_space,
     delete_space,
     generator_main,
+    insert_field,
 )
 from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import CardinalFst
-
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import MeasureFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.context import ContextFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.date import DateFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.decimal import DecimalFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import MeasureFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
-
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.word import WordFst
+from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
 
 
 class ClassifyFst(GraphFst):
@@ -66,7 +68,8 @@ class ClassifyFst(GraphFst):
         far_file = None
         if cache_dir is not None and cache_dir != "None":
             os.makedirs(cache_dir, exist_ok=True)
-            far_file = os.path.join(cache_dir, f"hi_itn.far")
+            whitelist_name = "" if whitelist is None else "_" + os.path.basename(whitelist)
+            far_file = os.path.join(cache_dir, f"kn_itn{whitelist_name}.far")
         if not overwrite_cache and far_file and os.path.exists(far_file):
             self.fst = pynini.Far(far_file, mode="r")["tokenize_and_classify"]
             logging.info(f"ClassifyFst.fst was restored from {far_file}.")
@@ -75,38 +78,50 @@ class ClassifyFst(GraphFst):
             cardinal = CardinalFst()
             cardinal_graph = cardinal.fst
 
-            # ordinal = OrdinalFst(cardinal)
-            # ordinal_graph = ordinal.fst
-            # decimal = DecimalFst(cardinal)
-            # decimal_graph = decimal.fst
-            # fraction = FractionFst(cardinal)
-            # fraction_graph = fraction.fst
-            # date = DateFst(cardinal, ordinal)
-            # date_graph = date.fst
-            # time = TimeFst(cardinal)
-            # time_graph = time.fst
-            # measure = MeasureFst(cardinal, decimal)
-            # measure_graph = measure.fst
-            # money = MoneyFst(cardinal, decimal)
-            # money_graph = money.fst
-            # telephone = TelephoneFst(cardinal)
-            # telephone_graph = telephone.fst
+            ordinal = OrdinalFst(cardinal)
+            ordinal_graph = ordinal.fst
+            decimal = DecimalFst(cardinal)
+            decimal_graph = decimal.fst
+            fraction = FractionFst(cardinal)
+            fraction_graph = fraction.fst
+            date = DateFst(cardinal)
+            date_graph = date.fst
+            time = TimeFst(cardinal)
+            time_graph = time.fst
+            measure = MeasureFst(cardinal, decimal)
+            measure_graph = measure.fst
+            money = MoneyFst(cardinal, decimal)
+            money_graph = money.fst
+            context_graph = ContextFst(cardinal, fraction, measure, money, time).fst
+            telephone = TelephoneFst(cardinal)
+            telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
-            # whitelist_graph = WhiteListFst().fst
+            whitelist_graph = WhiteListFst(input_file=whitelist).fst
             word_graph = WordFst().fst
+            # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
+            exceptions_graph = insert_field("name", cardinal.weighted_exceptions)
+            # Words that can start a date, time, percentage or negative number cost a bit less than those, so that a number
+            # after them is never split: "ಜೂನ್ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ" is ಜೂನ್ ₹೨೦೦೦, not ಜೂನ್ ೨ ₹೧೦೦೦
+            months = pynini.string_file(get_abs_path("data/date/months.tsv")).project("input")
+            day_parts = pynini.string_file(get_abs_path("data/time/day_parts.tsv")).project("input")
+            percent_words = pynini.string_file(get_abs_path("data/measure/percent_prefix.tsv")).project("input")
+            leading_word_graph = insert_field("name", months | day_parts | percent_words | MINUS)
 
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
-                # | pynutil.add_weight(ordinal_graph, 1.1)
-                # | pynutil.add_weight(decimal_graph, 1.1)
-                # | pynutil.add_weight(fraction_graph, 1.1)
-                # | pynutil.add_weight(date_graph, 1.1)
-                # | pynutil.add_weight(time_graph, 1.1)
-                # | pynutil.add_weight(measure_graph, 1.1)
-                # | pynutil.add_weight(money_graph, 1.1)
-                # | pynutil.add_weight(telephone_graph, 1.1)
+                | pynutil.add_weight(ordinal_graph, 1.1)
+                | pynutil.add_weight(decimal_graph, 1.1)
+                | pynutil.add_weight(fraction_graph, 1.1)
+                | pynutil.add_weight(date_graph, 1.1)
+                | pynutil.add_weight(time_graph, 1.1)
+                | pynutil.add_weight(measure_graph, 1.1)
+                | pynutil.add_weight(money_graph, 1.1)
+                | pynutil.add_weight(telephone_graph, 1.1)
+                | pynutil.add_weight(context_graph, 1.1)
+                | pynutil.add_weight(exceptions_graph, 1.1)
+                | pynutil.add_weight(leading_word_graph, 1.05)
                 | pynutil.add_weight(word_graph, 100)
-                # | pynutil.add_weight(whitelist_graph, 1.01)
+                | pynutil.add_weight(whitelist_graph, 1.01)
             )
 
             punct = pynutil.insert("tokens { ") + pynutil.add_weight(punct_graph, weight=1.1) + pynutil.insert(" }")
