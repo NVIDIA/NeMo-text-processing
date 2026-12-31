@@ -71,11 +71,20 @@ class TelephoneFst(GraphFst):
         digit_run = pynini.difference(pin_code | NEMO_KN_DIGIT ** (7, 19), pynini.union(*counting))
 
         # ೯೮ ೪೫ ... in pairs is common for mobile numbers. But a row of numbers of two digits can also be marks, scores or
-        # ages, so more than three of them need a cue
+        # ages, so more than three of them need a cue. Without one, four pairs and two single digits are a mobile
+        # number if the first is a pair or the pairs come last, and so is any row with ಡಬಲ್
         mobile_number = insert_field("number_part", sequence(pairs, mobile))
         two_digits = cardinal.graph_teens_and_ties.copy().project("input").rmepsilon()
-        singles = pynini.closure(single.copy().project("input").rmepsilon() + NEMO_SPACE)
+        any_single = single.copy().project("input").rmepsilon()
+        singles = pynini.closure(any_single + NEMO_SPACE)
         many_pairs = (singles + two_digits + NEMO_SPACE) ** 3 + singles + two_digits + pynini.closure(NEMO_CHAR)
+        pairs_last = singles + two_digits + (NEMO_SPACE + two_digits) ** 3
+        pair_first = two_digits + (NEMO_SPACE + singles + two_digits) ** 3 + pynini.closure(NEMO_SPACE + any_single)
+        repeats = pynini.union(*[name for _, name in load_labels(get_abs_path("data/telephone/repeat.tsv"))])
+        with_repeat = pynini.closure(NEMO_CHAR) + repeats + pynini.closure(NEMO_CHAR)
+        five_pairs = two_digits + (NEMO_SPACE + two_digits) ** 4
+        without_cue = pynini.difference((pairs_last | pair_first).optimize(), five_pairs.optimize()) | with_repeat
+        many_pairs = pynini.difference(many_pairs.optimize(), without_cue.optimize())
         few_pairs = pynini.difference(pynini.closure(NEMO_CHAR), many_pairs.optimize()).optimize()
         number = few_pairs @ mobile_number | insert_field("number_part", sequence(single, digit_run))
 

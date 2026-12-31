@@ -16,6 +16,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_CHAR,
     GraphFst,
     convert_space,
     delete_required_space,
@@ -60,11 +61,17 @@ class MeasureFst(GraphFst):
         delete_percent = pynutil.delete(load("percent").project("input"))
         delete_percent_prefix = pynutil.delete(load("percent_prefix").project("input"))
 
+        percent_after = pynutil.add_weight(delete_percent, 0.001) + percent
+        # ಮಾತ್ರೆ ಪಾಯಿಂಟ್ ಎರಡು ಮಿಲಿಗ್ರಾಂ -> .೨ mg, but in "ಪಿಕಪ್ ಪಾಯಿಂಟ್ ಎರಡು ಕಿಲೋಮೀಟರ್ ದೂರ" it is a place, and in
+        # "ಮೆಲ್ಟಿಂಗ್ ಪಾಯಿಂಟ್ ಐವತ್ತು ಡಿಗ್ರಿ" a temperature
+        symbols = pynini.project(load("units"), "input")
+        small = pynini.difference(symbols, pynini.union("km", "m", "mi", "ft", "°" + pynini.closure(NEMO_CHAR)))
+        small_units = insert_field("units", convert_space(load("units").invert() @ small))
+        after_point = wrap("decimal", decimal.graph_after_point)
+
         self.graph = pynini.union(
-            self.value
-            + delete_required_space
-            + insert_space
-            + (units | pynutil.add_weight(delete_percent, 0.001) + percent),
-            delete_percent_prefix + delete_required_space + self.value + insert_space + percent,
+            self.value + delete_required_space + insert_space + (units | percent_after),
+            after_point + delete_required_space + insert_space + (small_units | percent_after),
+            delete_percent_prefix + delete_required_space + (self.value | after_point) + insert_space + percent,
         ).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

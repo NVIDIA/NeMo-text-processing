@@ -21,6 +21,7 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     NEMO_KN_DIGIT,
     NEMO_KN_LETTER,
     NEMO_SIGMA,
+    NEMO_SPACE,
     GraphFst,
     delete_required_space,
     delete_space,
@@ -202,12 +203,32 @@ class CardinalFst(GraphFst):
         # Case endings replace the final ಉ: ಹತ್ತು + ಅಲ್ಲಿ -> ಹತ್ತರಲ್ಲಿ, written ೧೦ರಲ್ಲಿ
         self.graph_stem = ((NEMO_SIGMA + pynutil.insert("ು")) @ self.graph_positive).optimize()
         case_endings = load_labels(get_abs_path("data/numbers/case_endings.tsv"))
+        # After a scale without a genitive, 1 to 10 can be a word of its own: ಐನೂರು ಎರಡನ್ನೂ, "500, both", not ನೂರ ಎರಡನ್ನೂ.
+        # The endings of a year always join them: ಎರಡು ಸಾವಿರ ಎಂಟರಲ್ಲಿ, "in 2008"
+        one_to_ten = pynini.project(self.graph_stem @ (NEMO_KN_DIGIT | pynini.accep("೧೦")), "input").rmepsilon()
+        self.plain_scale = pynini.union("ನೂರು", "ಸಾವಿರ", "ಲಕ್ಷ", "ಕೋಟಿ")
+        self.linked_stem = pynini.difference(
+            NEMO_SIGMA, NEMO_SIGMA + self.plain_scale + NEMO_SPACE + one_to_ten
+        ).optimize()
+
         self.case_endings = pynini.union(*[_accept_ending(row[0]) for row in case_endings]).optimize()
         words = pynini.union("೧", "೨", "೩")
+        inflected_stem = (self.graph_stem @ pynini.difference(pynini.closure(NEMO_KN_DIGIT, 1), words)).optimize()
+        # ರಲ್ಲಿದೆ and ರಿಂದಲೇ join as well. ೂ, "also" or "both", only joins in the endings that are listed
+        year_endings = [row[0] for row in load_labels(get_abs_path("data/numbers/year_endings.tsv"))]
+        longer = pynini.union(*[_accept_ending(e) for e in year_endings if e not in ("ನ್ನು", "ಕ್ಕೆ", "ಕ್ಕೂ")])
+        longer = pynini.difference(longer.optimize().rmepsilon(), NEMO_SIGMA + "ೂ")
+        year_endings = pynini.union(longer, *year_endings)
+        other_endings = pynini.difference(self.case_endings, year_endings.optimize().rmepsilon())
         inflected = (
-            insert_field("integer", self.graph_stem @ pynini.difference(pynini.closure(NEMO_KN_DIGIT, 1), words))
+            insert_field("integer", inflected_stem)
             + insert_space
-            + insert_field("morphosyntactic_features", self.case_endings)
+            + insert_field("morphosyntactic_features", year_endings)
+        )
+        inflected |= (
+            insert_field("integer", self.linked_stem @ inflected_stem)
+            + insert_space
+            + insert_field("morphosyntactic_features", other_endings)
         )
 
         # ಎರಡು ಲಕ್ಷ ಐವತ್ತು ಸಾವಿರಕ್ಕೆ -> ೨೫೦೦೦೦ಕ್ಕೆ, but a bare ಸಾವಿರಕ್ಕೆ is a word

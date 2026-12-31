@@ -58,17 +58,25 @@ class DecimalFst(GraphFst):
         ).optimize()
         self.graph = (self.graph_without_quantity + pynini.closure(self.graph_quantity, 0, 1)).optimize()
 
-        # ದಶಾಂಶ ಐದು -> .೫, but ಬಿಂದು and ಪಾಯಿಂಟ್ are also a dot, a place or a score: "ಪಿಕಪ್ ಪಾಯಿಂಟ್ ಎರಡು ಕಿಲೋಮೀಟರ್ ದೂರ".
-        # So ಪಾಯಿಂಟ್ needs more digits, and not two in a row, because ಎರಡು ಮೂರು can be "two or three"
+        # Before a unit or a currency, ದಶಾಂಶ ಐದು is .೫. But ಬಿಂದು and ಪಾಯಿಂಟ್ are also a dot, a place or a score, as in
+        # "ಪಿಕಪ್ ಪಾಯಿಂಟ್ ಎರಡು ಕಿಲೋಮೀಟರ್ ದೂರ". So ಪಾಯಿಂಟ್ needs more digits, and not two in a row, because ಎರಡು ಮೂರು can be
+        # "two or three". MeasureFst accepts one digit as well for units that do not measure a distance.
         in_a_row = pynini.union(*[integer_to_kannada(11 * first + 1) for first in range(1, 9)])
         more_digits = digits @ pynini.difference(NEMO_KN_DIGIT ** (2, ...), in_a_row)
         spoken_points = pynini.union("ಪಾಯಿಂಟ್", "ಪಾಯಿಂಟ")
         decimal_words = pynini.difference(points, "ಬಿಂದು" | spoken_points)
-        without_integer = pynutil.delete(decimal_words) + delete_required_space + fraction
-        without_integer |= (
-            pynutil.delete(spoken_points) + delete_required_space + insert_field("fractional_part", more_digits)
-        )
-        self.graph_without_integer = (without_integer + pynini.closure(self.graph_quantity, 0, 1)).optimize()
+        after_decimal_word = pynutil.delete(decimal_words) + delete_required_space
+        after_point = pynutil.delete(spoken_points) + delete_required_space
+        self.graph_after_point = (after_point + fraction).optimize()
+        more_after_point = after_point + insert_field("fractional_part", more_digits)
+        optional_quantity = pynini.closure(self.graph_quantity, 0, 1)
+        self.graph_without_integer = (
+            (after_decimal_word + fraction | more_after_point) + optional_quantity
+        ).optimize()
+        # In "ದಶಾಂಶ ಎರಡು ಸ್ಥಾನಗಳು", two decimal places, it is a noun
+        two_digits = insert_field("fractional_part", digit + pynini.closure(delete_required_space + digit, 1))
+        without_integer = after_decimal_word + (two_digits + optional_quantity | fraction + self.graph_quantity)
+        without_integer |= more_after_point + optional_quantity
 
         # ಏಳು ಬಿಂದು ಐದರಷ್ಟು -> ೭.೫ರಷ್ಟು
         last_digits = pynini.closure(digit + delete_required_space) + cardinal.graph_stem @ NEMO_KN_DIGIT
@@ -95,4 +103,4 @@ class DecimalFst(GraphFst):
         self.graph_quarters = (whole + insert_space + insert_field("fractional_part", quarters) | parts).optimize()
 
         graph = cardinal.optional_minus + (self.graph | inflected) | cardinal.negative + point + fraction
-        self.fst = self.add_tokens(graph | self.graph_without_integer).optimize()
+        self.fst = self.add_tokens(graph | without_integer).optimize()
