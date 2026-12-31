@@ -82,5 +82,6 @@ class TimeFst(GraphFst):
             spoken_out, at_quarter_hour, quarter_hour + pynini.closure(word("hour") | short_dative, 0, 1)
         )
 
+        self.graph_spoken_in_day_part = (day_part + spoken_out).optimize()  # for ContextFst
         graph = spoken_out | at_quarter_hour | day_part + in_day_part
         self.fst = self.add_tokens(graph).optimize()

@@ -16,7 +16,9 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_CHAR,
     NEMO_KN_DIGIT,
+    NEMO_SPACE,
     GraphFst,
     convert_space,
     delete_required_space,
@@ -67,23 +69,30 @@ class TelephoneFst(GraphFst):
         # the ten digits from 9 to 0 are a valid mobile number
         counting.remove("೯೮೭೬೫೪೩೨೧೦")
         digit_run = pynini.difference(pin_code | NEMO_KN_DIGIT ** (7, 19), pynini.union(*counting))
-        # five round numbers in a row are more likely marks or prices than a mobile number
-        round_pairs = (NEMO_KN_DIGIT + pynini.union("೦", "೫")) ** 5
 
-        # ೯೮ ೪೫ ... in pairs is common for mobile numbers
-        mobile_number = insert_field("number_part", sequence(pairs, pynini.difference(mobile, round_pairs)))
-        number = mobile_number | insert_field("number_part", sequence(single, digit_run))
+        # ೯೮ ೪೫ ... in pairs is common for mobile numbers. But five numbers of two digits in a row can also be marks,
+        # scores or ages, so they need a cue
+        mobile_number = insert_field("number_part", sequence(pairs, mobile))
+        two_digits = cardinal.graph_teens_and_ties.copy().project("input").rmepsilon()
+        only_pairs = (two_digits + (pynini.accep(NEMO_SPACE) + two_digits) ** 4).optimize()
+        not_only_pairs = pynini.difference(pynini.closure(NEMO_CHAR), only_pairs).optimize()
+        number = not_only_pairs @ mobile_number | insert_field("number_part", sequence(single, digit_run))
 
         plus = pynini.cross(load("plus").project("input"), "+") + delete_required_space
         country_code = insert_field("country_code", plus + sequence(single, NEMO_KN_DIGIT ** (1, 3)))
         international = country_code + delete_required_space + insert_space + mobile_number
 
-        cue = insert_field("extension", convert_space(load("cues").project("input")))
-        with_cue = (
-            cue
-            + delete_required_space
-            + insert_space
-            + (insert_field("number_part", sequence(single, NEMO_KN_DIGIT ** (3, 19))) | mobile_number | international)
+        def after(cues: pynini.FstLike, graph: pynini.FstLike) -> pynini.FstLike:
+            return insert_field("extension", convert_space(cues)) + delete_required_space + insert_space + graph
+
+        cues = load("cues").project("input")
+        # ಆಧಾರ್ is also an ID card: "ಆಧಾರ್ ಎರಡು ಮೂರು ನಾಲ್ಕು ದಿನ ಬೇಕು"
+        any_code = insert_field("number_part", sequence(single, NEMO_KN_DIGIT ** (3, 19)))
+        long_code = insert_field("number_part", sequence(single, NEMO_KN_DIGIT ** (4, 19)))
+        with_cue = pynini.union(
+            after(pynini.difference(cues, "ಆಧಾರ್"), any_code),
+            after(pynini.accep("ಆಧಾರ್"), long_code),
+            after(cues | load("mobile_cues").project("input"), mobile_number | international),
         )
 
         self.fst = self.add_tokens(number | international | with_cue).optimize()

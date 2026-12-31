@@ -60,7 +60,8 @@ class DateFst(GraphFst):
 
         # ಎರಡು ಸಾವಿರದ ಹನ್ನೆರಡು, ಹತ್ತೊಂಬತ್ತು ನೂರ ನಲವತ್ತೇಳು and the short ಹತ್ತೊಂಬತ್ತು ನಲವತ್ತೇಳು.
         # The short form starts at 18, so that "ಮಾರ್ಚ್ ಹತ್ತು ಹನ್ನೆರಡು ಜನ" is not the year 1012
-        four_digits = NEMO_KN_DIGIT**4
+        # and years end at 2199, so that "ಮಾರ್ಚ್ ಎಂಟು ಒಂಬತ್ತು ಸಾವಿರ ಜನ" is not the year 9000
+        four_digits = ("೧" + NEMO_KN_DIGIT | "೨" + pynini.union("೦", "೧")) + NEMO_KN_DIGIT**2
         century = (cardinal.graph_two_digit @ numbers(18, 20)) + delete_required_space
         year = cardinal.graph_positive @ four_digits | century + cardinal.graph_teens_and_ties
         year_stem = cardinal.graph_stem @ four_digits | century + (cardinal.graph_stem @ (NEMO_KN_DIGIT**2))

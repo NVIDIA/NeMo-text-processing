@@ -79,8 +79,8 @@ class FractionFst(GraphFst):
             + insert_space
             + insert_field("denominator", number)
         )
-        # "೨೦೧೦ರಲ್ಲಿ ಐದು" must win over "೨೦೦೦" followed by "೫/೧೦"
-        proper = pynutil.add_weight(locative, 0.05) | by
+        # "೨೦೧೦ರಲ್ಲಿ ಐದು" must win over "೨೦೦೦" followed by "೫/೧೦", and "ಜೂನ್ ೧೦ರಲ್ಲಿ ಐದು" over "ಜೂನ್ ೫/೧೦"
+        proper = pynutil.add_weight(locative, 0.1) | by
 
         # ಮೂರನೇ ಒಂದು -> ೧/೩, ಮೂರನೇ ಎರಡರಷ್ಟು -> ೨/೩ರಷ್ಟು. Only proper fractions up to tenths. "ಮೂರನೇ ಎರಡು" also needs a
         # word such as ಭಾಗ after it, see ContextFst: "ಐದನೇ ಮೂರು ವಿದ್ಯಾರ್ಥಿಗಳು" are three pupils
@@ -107,8 +107,10 @@ class FractionFst(GraphFst):
 
         # ಎಂಟೂವರೆ, ಎಂಟೂಕಾಲು
         self.quarters = (load("quarters") @ as_fields).optimize()
-        lengthened = insert_field("integer_part", cardinal.graph_with_lengthened_ending) + insert_space + self.quarters
+        self.graph_lengthened = (
+            insert_field("integer_part", cardinal.graph_with_lengthened_ending) + insert_space + self.quarters
+        ).optimize()
 
         standalone = load("standalone") @ as_fields
-        self.graph = pynini.union(proper, nth, mixed, lengthened, standalone).optimize()
+        self.graph = pynini.union(proper, nth, mixed, self.graph_lengthened, standalone).optimize()
         self.fst = self.add_tokens(cardinal.optional_minus + self.graph).optimize()
