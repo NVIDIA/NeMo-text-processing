@@ -16,7 +16,12 @@ import os
 
 import pynini
 
-from nemo_text_processing.inverse_text_normalization.kn.graph_utils import GraphFst, convert_space, insert_field
+from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_SIGMA,
+    NEMO_SPACE,
+    GraphFst,
+    insert_field,
+)
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
 
 
@@ -38,4 +43,6 @@ class WhiteListFst(GraphFst):
         if not os.path.exists(input_file):
             raise ValueError(f"Whitelist file {input_file} not found")
         whitelist = pynini.string_file(input_file).invert()
-        self.fst = insert_field("name", convert_space(whitelist)).optimize()
+        # ನಾಕು ತಂತಿ is two tokens, as Sparrowhawk writes the name of a token as it is, so a space cannot be marked in it
+        next_token = pynini.cdrewrite(pynini.cross(NEMO_SPACE, "\" } tokens { name: \""), "", "", NEMO_SIGMA)
+        self.fst = insert_field("name", whitelist @ next_token).optimize()
