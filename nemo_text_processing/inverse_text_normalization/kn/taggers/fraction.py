@@ -54,15 +54,23 @@ class FractionFst(GraphFst):
             + insert_field("denominator", NEMO_KN_DIGIT)
         )
 
-        # Four digits before ರಲ್ಲಿ are nearly always a year: "ಎರಡು ಸಾವಿರದ ಹತ್ತರಲ್ಲಿ ಮೂರು ಜನ" is "in 2010 three people"
-        denominator = cardinal.graph_stem @ pynini.closure(NEMO_KN_DIGIT, 1, 3)
+        # Only proper fractions up to hundredths. Otherwise ರಲ್ಲಿ usually has another meaning, such as
+        # "ಎರಡು ಸಾವಿರದ ಹತ್ತರಲ್ಲಿ ಮೂರು ಜನ", "in 2010 three people"
+        proper_pairs = pynini.union(
+            *[f"{integer_to_kannada(i)}/{integer_to_kannada(j)}" for i in range(1, 101) for j in range(1, i + 1)]
+        ).optimize()
+        digits = pynini.closure(NEMO_KN_DIGIT, 1)
         locative = (
-            insert_field("denominator", denominator)
-            + pynutil.delete(load("locative").project("input"))
-            + delete_required_space
-            + insert_space
-            + insert_field("numerator", number)
-        )
+            (
+                cardinal.graph_stem
+                + pynutil.delete(load("locative").project("input"))
+                + pynutil.insert("/")
+                + delete_required_space
+                + number
+            )
+            @ proper_pairs
+            @ (insert_field("denominator", digits) + pynini.cross("/", " ") + insert_field("numerator", digits))
+        ).optimize()
         by = (
             insert_field("numerator", number)
             + delete_required_space
@@ -74,24 +82,23 @@ class FractionFst(GraphFst):
         # "೨೦೧೦ರಲ್ಲಿ ಐದು" must win over "೨೦೦೦" followed by "೫/೧೦"
         proper = pynutil.add_weight(locative, 0.05) | by
 
-        # ಮೂರನೇ ಒಂದು ಭಾಗ -> ೧/೩ ಭಾಗ, ಮೂರನೇ ಎರಡರಷ್ಟು -> ೨/೩ರಷ್ಟು. Only proper fractions up to tenths, as an ordinal
-        # followed by a number is not a fraction in general
+        # ಮೂರನೇ ಒಂದು -> ೧/೩, ಮೂರನೇ ಎರಡರಷ್ಟು -> ೨/೩ರಷ್ಟು. Only proper fractions up to tenths. "ಮೂರನೇ ಎರಡು" also needs a
+        # word such as ಭಾಗ after it, see ContextFst: "ಐದನೇ ಮೂರು ವಿದ್ಯಾರ್ಥಿಗಳು" are three pupils
         ordinal_suffix = pynutil.delete(load("ordinal_suffixes").project("input"))
         endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
         ending = insert_space + insert_field("morphosyntactic_features", endings)
-        nths = []
+        nths, self.nths_with_part = [], []
         for i in range(3, 11):
             smaller = pynini.union(*[integer_to_kannada(j) for j in range(1, i)])
-            nths.append(
+            nth = (
                 insert_field("denominator", cardinal.graph_stem @ integer_to_kannada(i))
                 + ordinal_suffix
                 + delete_required_space
                 + insert_space
-                + (
-                    insert_field("numerator", cardinal.graph_two_digit @ smaller)
-                    | insert_field("numerator", cardinal.graph_stem @ smaller) + ending
-                )
             )
+            one = insert_field("numerator", cardinal.graph_two_digit @ pynini.accep("೧"))
+            nths.append(nth + (one | insert_field("numerator", cardinal.graph_stem @ smaller) + ending))
+            self.nths_with_part.append(nth + insert_field("numerator", cardinal.graph_two_digit @ smaller))
         nth = pynutil.add_weight(pynini.union(*nths), 0.05)
 
         integer = insert_field("integer_part", number) + insert_space

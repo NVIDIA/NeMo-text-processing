@@ -16,9 +16,11 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_KN_DIGIT,
     GraphFst,
     convert_space,
     delete_required_space,
+    delete_space,
     insert_field,
     insert_space,
 )
@@ -38,7 +40,8 @@ class DecimalFst(GraphFst):
     def __init__(self, cardinal: GraphFst):
         super().__init__(name="decimal", kind="classify")
 
-        point = pynutil.delete(pynini.string_file(get_abs_path("data/decimal/point.tsv")).project("input"))
+        points = pynini.string_file(get_abs_path("data/decimal/point.tsv")).project("input")
+        point = pynutil.delete(points) + delete_required_space
         quantities = pynini.string_file(get_abs_path("data/numbers/quantities.tsv")).project("input")
 
         digit = cardinal.graph_digit | cardinal.graph_zero
@@ -47,12 +50,39 @@ class DecimalFst(GraphFst):
         fractional = digits | cardinal.graph_teens_and_ties
 
         integer = insert_field("integer_part", cardinal.graph_no_exception) + insert_space + delete_required_space
-        self.graph_without_quantity = (
-            pynini.closure(integer, 0, 1) + point + delete_required_space + insert_field("fractional_part", fractional)
-        ).optimize()
+        fraction = insert_field("fractional_part", fractional)
+        self.graph_without_quantity = (integer + point + fraction).optimize()
+        # ಬಿಂದು is also a name and a dot, so ".೫" needs another word for the point, or a minus
+        without_integer = pynutil.delete(pynini.difference(points, "ಬಿಂದು")) + delete_required_space + fraction
         self.graph_quantity = (
             delete_required_space + insert_space + insert_field("quantity", convert_space(quantities))
         ).optimize()
         self.graph = (self.graph_without_quantity + pynini.closure(self.graph_quantity, 0, 1)).optimize()
 
-        self.fst = self.add_tokens(cardinal.optional_minus + self.graph).optimize()
+        # ಏಳು ಬಿಂದು ಐದರಷ್ಟು -> ೭.೫ರಷ್ಟು
+        endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
+        last_digits = pynini.closure(digit + delete_required_space) + cardinal.graph_stem @ NEMO_KN_DIGIT
+        inflected = (
+            integer
+            + point
+            + insert_field("fractional_part", last_digits | cardinal.graph_stem @ NEMO_KN_DIGIT**2)
+            + insert_space
+            + insert_field("morphosyntactic_features", endings)
+        )
+
+        # ಎರಡೂವರೆ, ಎರಡು ಕಾಲು, ಅರ್ಧ. Only decimals next to a unit or currency: "ಅರ್ಧ ಕಿಲೋ" -> ೦.೫ kg
+        as_fields = (
+            insert_field("integer_part", NEMO_KN_DIGIT)
+            + pynini.cross(".", " ")
+            + insert_field("fractional_part", pynini.closure(NEMO_KN_DIGIT, 1))
+        )
+        parts = pynini.string_file(get_abs_path("data/decimal/parts.tsv")).invert() @ as_fields
+        quarters = pynini.string_file(get_abs_path("data/decimal/quarters.tsv")).invert()
+        whole = (
+            insert_field("integer_part", cardinal.graph_with_lengthened_ending) + delete_space
+            | insert_field("integer_part", cardinal.graph_two_digit) + delete_required_space
+        )
+        self.graph_quarters = (whole + insert_space + insert_field("fractional_part", quarters) | parts).optimize()
+
+        graph = cardinal.optional_minus + (self.graph | inflected) | cardinal.negative + point + fraction
+        self.fst = self.add_tokens(graph | without_integer).optimize()

@@ -65,17 +65,19 @@ class DateFst(GraphFst):
         year = cardinal.graph_positive @ four_digits | century + cardinal.graph_teens_and_ties
         year_stem = cardinal.graph_stem @ four_digits | century + (cardinal.graph_stem @ (NEMO_KN_DIGIT**2))
         last_year = field("year", year, year_stem)
+        full_year = field("year", cardinal.graph_positive @ four_digits, cardinal.graph_stem @ four_digits)
 
         month = insert_field("month", months)
         space = delete_required_space + insert_space
-        # the parser may reorder the fields, and only day before month is the default order
+        # the parser may reorder the fields otherwise
         keep_order = pynutil.insert(" preserve_order: true")
 
         graph = pynini.union(
-            plain_day + space + month,
-            plain_day + space + month + space + last_year,
+            plain_day + space + month + keep_order,
+            plain_day + space + month + space + last_year + keep_order,
             month + space + last_day + keep_order,
             month + space + plain_day + space + last_year + keep_order,
-            month + space + last_year + keep_order,
+            # not the short form: "ಜೂನ್ ಇಪ್ಪತ್ತು ಹತ್ತು ಗಂಟೆಗೆ" is not the year 2010
+            month + space + full_year + keep_order,
         )
         self.fst = self.add_tokens(graph).optimize()

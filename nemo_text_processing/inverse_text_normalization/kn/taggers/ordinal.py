@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
     NEMO_SIGMA,
@@ -42,7 +41,7 @@ class OrdinalFst(GraphFst):
         scale_endings = pynini.string_file(get_abs_path("data/ordinals/scale_endings.tsv")).project("input")
 
         # ಐದು + ನೇ -> ಐದನೇ, but scales keep their form: ಸಾವಿರ + ನೇ -> ಸಾವಿರನೇ or ಸಾವಿರದನೇ
-        ends_in_scale = (NEMO_SIGMA + scale_endings) @ cardinal.graph_positive
+        ends_in_scale = (NEMO_SIGMA + scale_endings) @ cardinal.graph_with_genitive
         self.graph_integer = (cardinal.graph_stem | ends_in_scale | first).optimize()
         self.graph = (
             insert_field("integer", self.graph_integer)

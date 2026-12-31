@@ -29,6 +29,9 @@ from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
 from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path, load_labels
 
 ZERO = "೦"
+# A scale without a multiplier (ಸಾವಿರದ ಐನೂರು -> ೧೫೦೦) is dearer than the few tokens around it, so that
+# "ಎರಡು ಸಾವಿರ" is never split into ೨ and ೧೦೦೦, but cheaper than a plain word
+BARE_SCALE_WEIGHT = 5.0
 
 
 def _load_inverted_tsv(rel_path: str) -> pynini.FstLike:
@@ -62,7 +65,7 @@ class CardinalFst(GraphFst):
         accept_variants = pynini.cdrewrite(variants, "", "", NEMO_SIGMA, mode="opt").optimize()
 
         self.graph_zero = _load_inverted_tsv("data/numbers/zero.tsv")
-        self.graph_digit = _load_inverted_tsv("data/numbers/digit.tsv")
+        self.graph_digit = (accept_variants @ _load_inverted_tsv("data/numbers/digit.tsv")).optimize()
         self.graph_teens_and_ties = (
             accept_variants @ _load_inverted_tsv("data/numbers/teens_and_ties.tsv")
         ).optimize()
@@ -79,7 +82,7 @@ class CardinalFst(GraphFst):
 
         def scale_slot(name: str) -> pynini.FstLike:
             """Two digits of a scale. A bare scale word stands for one of it: ಸಾವಿರದ ಐನೂರು -> ೧೫೦೦"""
-            multiplier = two_digit_padded + delete_space | pynutil.insert(ZERO + "೧")
+            multiplier = two_digit_padded + delete_space | pynutil.insert(ZERO + "೧", weight=BARE_SCALE_WEIGHT)
             return (multiplier + delete_scale(name)).optimize()
 
         after_thousand = delete_required_space + hundred_padded | pynutil.insert(ZERO * 3)
@@ -104,16 +107,6 @@ class CardinalFst(GraphFst):
             pynutil.insert(ZERO) + pynutil.add_weight(hundred_thousands, 0.01),
         ).optimize()
 
-        crore_multiplier = below_crore + delete_space | pynutil.insert("೧")
-        crores = (
-            crore_multiplier + delete_scale("crore") + (delete_required_space + below_crore | pynutil.insert(ZERO * 7))
-        )
-
-        strip_leading_zeros = pynutil.delete(pynini.closure(ZERO)) + (
-            pynini.difference(NEMO_KN_DIGIT, ZERO) + pynini.closure(NEMO_KN_DIGIT)
-        )
-        integer = ((below_crore | crores) @ strip_leading_zeros).optimize()
-
         # ಎರಡೂವರೆ -> ೨೫೦, i.e. the number in hundredths. The final ಉ of the number is lengthened, or it stands apart.
         quarters = _load_inverted_tsv("data/numbers/quarters.tsv")
         lengthened = pynini.closure(NEMO_SIGMA) + pynini.cross("ೂ", "ು")
@@ -122,22 +115,52 @@ class CardinalFst(GraphFst):
             self.graph_with_lengthened_ending + delete_space + quarters
             | self.graph_two_digit + delete_required_space + quarters
         ).optimize()
-        scaled_quarters = pynini.union(
-            *[
-                in_hundredths + delete_space + delete_scale(name) + pynutil.insert(ZERO * zeros)
-                for name, zeros in (("hundred", 0), ("thousand", 1), ("lakh", 3), ("crore", 5))
-            ]
+        # ಅರ್ಧ ಕೋಟಿ -> ೫೦೦೦೦೦೦
+        part = _load_inverted_tsv("data/numbers/parts.tsv") + delete_required_space
+        amount = in_hundredths + delete_space | part
+        scaled_quarters = pynutil.add_weight(
+            pynini.union(
+                in_hundredths + delete_space + delete_scale("hundred"),
+                amount + delete_scale("thousand") + pynutil.insert(ZERO),
+                amount + delete_scale("lakh") + after_thousand,
+            ),
+            0.01,
+        ).optimize()
+        quarter_crores = (
+            amount + delete_scale("crore") + (delete_required_space + thousands | pynutil.insert(ZERO * 5))
         )
+
+        crore_multiplier = (below_crore | scaled_quarters) + delete_space | pynutil.insert(
+            "೧", weight=BARE_SCALE_WEIGHT
+        )
+        crores = (
+            crore_multiplier + delete_scale("crore") + (delete_required_space + below_crore | pynutil.insert(ZERO * 7))
+        )
+
+        strip_leading_zeros = pynutil.delete(pynini.closure(ZERO)) + (
+            pynini.difference(NEMO_KN_DIGIT, ZERO) + pynini.closure(NEMO_KN_DIGIT)
+        )
+        integers = below_crore | crores | scaled_quarters | pynutil.add_weight(quarter_crores, 0.01)
+        # integers of one or more, without zero. May end in a genitive: ಐದು ಸಾವಿರದ
+        self.graph_with_genitive = (integers @ strip_leading_zeros).optimize()
+
+        # The genitive of a scale links it to the rest of the number. At the end of a number it is an ending to keep.
+        genitives = load_labels(get_abs_path("data/numbers/scale_genitives.tsv"))
+        ends_in_genitive = pynini.closure(NEMO_SIGMA) + pynini.union(*[scale + ending for scale, ending in genitives])
+        self.graph_positive = (pynini.difference(NEMO_SIGMA, ends_in_genitive) @ self.graph_with_genitive).optimize()
 
         # numbers that are already written with digits stay as they are
         written_digits = pynutil.add_weight(pynini.closure(NEMO_KN_DIGIT, 1), 20.0)
 
-        # integers of one or more, without zero
-        self.graph_positive = (integer | pynutil.add_weight(scaled_quarters, 0.01)).optimize()
         self.graph_no_exception = (self.graph_positive | self.graph_zero | written_digits).optimize()
 
         # ಒಂದು, ಎರಡು, ಮೂರು and a bare ಲಕ್ಷ or ಕೋಟಿ are more often words than numbers: "ಕೋಟಿ ನಮನ"
         self.exceptions = pynini.string_file(get_abs_path("data/numbers/labels_exception.tsv")).project("input")
+        # As a word, a scale is as dear as one without a multiplier, so that "ಎರಡೂವರೆ ಲಕ್ಷ" is not split either
+        scales = pynini.union(*[word for _, word in scale_markers])
+        self.weighted_exceptions = pynini.difference(self.exceptions, scales) | pynutil.add_weight(
+            pynini.intersect(self.exceptions, scales), BARE_SCALE_WEIGHT
+        )
         self.graph = (
             pynini.difference(pynini.project(self.graph_no_exception, "input").rmepsilon(), self.exceptions).optimize()
             @ self.graph_no_exception
@@ -153,8 +176,17 @@ class CardinalFst(GraphFst):
             + insert_field("morphosyntactic_features", case_endings)
         )
 
-        negative = pynutil.insert('negative: "-" ') + pynutil.delete(MINUS) + delete_required_space
-        self.optional_minus = pynini.closure(negative, 0, 1)
+        # ಇಪ್ಪತ್ತು ಸಾವಿರದ -> ೨೦೦೦೦ದ, but a bare ಸಾವಿರದ is a word
+        for scale, ending in genitives:
+            multiplied = pynini.difference(NEMO_SIGMA + scale, scale) @ self.graph_positive
+            inflected |= (
+                insert_field("integer", multiplied)
+                + insert_space
+                + insert_field("morphosyntactic_features", pynini.accep(ending))
+            )
+
+        self.negative = pynutil.insert('negative: "-" ') + pynutil.delete(MINUS) + delete_required_space
+        self.optional_minus = pynini.closure(self.negative, 0, 1)
         plain = insert_field("integer", self.graph)
-        negative_plain = negative + insert_field("integer", self.graph_no_exception)
+        negative_plain = self.negative + insert_field("integer", self.graph_no_exception)
         self.fst = self.add_tokens(plain | negative_plain | inflected).optimize()

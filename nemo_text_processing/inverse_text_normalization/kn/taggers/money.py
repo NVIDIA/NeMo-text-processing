@@ -16,6 +16,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    NEMO_KN_DIGIT,
     GraphFst,
     delete_required_space,
     insert_field,
@@ -51,14 +52,14 @@ class MoneyFst(GraphFst):
         minor_default = [row[0] for row in load_labels(get_abs_path("data/money/minor_default.tsv"))]
 
         number = cardinal.graph_no_exception
-        hundredths = cardinal.graph_teens_and_ties | pynutil.insert("೦") + cardinal.graph_digit
+        hundredths = cardinal.graph_teens_and_ties | pynutil.insert("೦") + cardinal.graph_digit | NEMO_KN_DIGIT**2
         integer = insert_field("integer_part", number)
         space = delete_required_space + insert_space
 
         graphs = []
         for symbol, unit in major.items():
             currency = insert_field("currency_maj", pynutil.insert(pynini.escape(symbol)))
-            graphs.append((integer | decimal.graph) + space + unit + currency)
+            graphs.append((integer | decimal.graph | decimal.graph_quarters) + space + unit + currency)
             if symbol in minor:
                 fractional = insert_field("fractional_part", hundredths) + delete_required_space + minor[symbol]
                 graphs.append(integer + delete_required_space + unit + space + fractional + insert_space + currency)

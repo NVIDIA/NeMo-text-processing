@@ -31,4 +31,5 @@ class DecimalFst(GraphFst):
         fractional = pynutil.insert(".") + delete_field("fractional_part")
         quantity = pynini.closure(delete_space + pynutil.insert(" ") + delete_field("quantity"), 0, 1)
         self.numbers = (integer + fractional + quantity).optimize()
-        self.fst = self.delete_tokens(cardinal.optional_sign + self.numbers).optimize()
+        ending = pynini.closure(delete_space + delete_field("morphosyntactic_features"), 0, 1)
+        self.fst = self.delete_tokens(cardinal.optional_sign + self.numbers + ending).optimize()

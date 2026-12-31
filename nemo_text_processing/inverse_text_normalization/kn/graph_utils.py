@@ -35,6 +35,7 @@ KANNADA_DIGIT = ["೦", "೧", "೨", "೩", "೪", "೫", "೬", "೭", "೮", 
 NEMO_KN_DIGIT = pynini.union(*KANNADA_DIGIT).optimize()
 
 
+NEMO_DIGIT = byte.DIGIT
 NEMO_HEX = pynini.union(*string.hexdigits).optimize()
 NEMO_NON_BREAKING_SPACE = u"\u00a0"
 NEMO_ZWNJ = u"\u200c"
@@ -63,7 +64,7 @@ MIN_NEG_WEIGHT = -0.0001
 MIN_POS_WEIGHT = 0.0001
 INPUT_CASED = "cased"
 INPUT_LOWER_CASED = "lower_cased"
-MINUS = pynini.union("ಮೈನಸ್", "ಋಣ", "ಋಣಾತ್ಮಕ").optimize()
+MINUS = pynini.union("ಮೈನಸ್", "ಋಣಾತ್ಮಕ").optimize()
 
 
 def integer_to_kannada(n: int) -> str:
