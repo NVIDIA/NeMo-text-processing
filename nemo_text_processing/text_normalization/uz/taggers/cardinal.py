@@ -15,12 +15,7 @@
 import pynini
 from pynini.lib import pynutil
 
-from nemo_text_processing.text_normalization.en.graph_utils import (
-    NEMO_DIGIT,
-    NEMO_NOT_SPACE,
-    GraphFst,
-    insert_space,
-)
+from nemo_text_processing.text_normalization.en.graph_utils import NEMO_DIGIT, NEMO_NOT_SPACE, GraphFst, insert_space
 from nemo_text_processing.text_normalization.uz.utils import get_abs_path
 
 
@@ -70,9 +65,9 @@ class CardinalFst(GraphFst):
         lead = (
             (pynutil.insert("00") + (NEMO_DIGIT - "0"))
             | (pynutil.insert("0") + (NEMO_DIGIT - "0") + NEMO_DIGIT)
-            | ((NEMO_DIGIT - "0") + NEMO_DIGIT ** 2)
+            | ((NEMO_DIGIT - "0") + NEMO_DIGIT**2)
         )
-        group = NEMO_DIGIT ** 3
+        group = NEMO_DIGIT**3
 
         up_to_hundreds = lead @ block_nonzero
         last_group = group @ (block_nonzero | pynutil.delete("000"))
@@ -89,7 +84,7 @@ class CardinalFst(GraphFst):
         separated = (
             (NEMO_DIGIT - "0")
             + pynini.closure(NEMO_DIGIT, 0, 2)
-            + pynini.closure(pynutil.delete(pynini.union(" ", " ")) + NEMO_DIGIT ** 3, 1)
+            + pynini.closure(pynutil.delete(pynini.union(" ", " ")) + NEMO_DIGIT**3, 1)
         )
         graph = graph | (separated @ graph)
 
