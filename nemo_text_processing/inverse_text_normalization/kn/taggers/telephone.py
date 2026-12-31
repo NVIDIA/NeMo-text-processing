@@ -70,13 +70,14 @@ class TelephoneFst(GraphFst):
         counting.remove("೯೮೭೬೫೪೩೨೧೦")
         digit_run = pynini.difference(pin_code | NEMO_KN_DIGIT ** (7, 19), pynini.union(*counting))
 
-        # ೯೮ ೪೫ ... in pairs is common for mobile numbers. But five numbers of two digits in a row can also be marks,
-        # scores or ages, so they need a cue
+        # ೯೮ ೪೫ ... in pairs is common for mobile numbers. But a row of numbers of two digits can also be marks, scores or
+        # ages, so more than three of them need a cue
         mobile_number = insert_field("number_part", sequence(pairs, mobile))
         two_digits = cardinal.graph_teens_and_ties.copy().project("input").rmepsilon()
-        only_pairs = (two_digits + (pynini.accep(NEMO_SPACE) + two_digits) ** 4).optimize()
-        not_only_pairs = pynini.difference(pynini.closure(NEMO_CHAR), only_pairs).optimize()
-        number = not_only_pairs @ mobile_number | insert_field("number_part", sequence(single, digit_run))
+        singles = pynini.closure(single.copy().project("input").rmepsilon() + NEMO_SPACE)
+        many_pairs = (singles + two_digits + NEMO_SPACE) ** 3 + singles + two_digits + pynini.closure(NEMO_CHAR)
+        few_pairs = pynini.difference(pynini.closure(NEMO_CHAR), many_pairs.optimize()).optimize()
+        number = few_pairs @ mobile_number | insert_field("number_part", sequence(single, digit_run))
 
         plus = pynini.cross(load("plus").project("input"), "+") + delete_required_space
         country_code = insert_field("country_code", plus + sequence(single, NEMO_KN_DIGIT ** (1, 3)))

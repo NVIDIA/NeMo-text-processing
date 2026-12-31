@@ -43,6 +43,8 @@ NEMO_SPACE = " "
 NEMO_WHITE_SPACE = pynini.union(" ", "\t", "\n", "\r", u"\u00a0").optimize()
 NEMO_NOT_SPACE = pynini.difference(NEMO_CHAR, NEMO_WHITE_SPACE).optimize()
 NEMO_NOT_QUOTE = pynini.difference(NEMO_CHAR, r'"').optimize()
+# letters, vowel signs and joiners, but no digits or punctuation
+NEMO_KN_LETTER = pynini.union(*map(chr, range(0x0C81, 0x0CE4)), NEMO_ZWNJ, u"\u200d").optimize()
 
 NEMO_PUNCT = pynini.union(*map(pynini.escape, string.punctuation)).optimize()
 NEMO_GRAPH = pynini.union(NEMO_CHAR, NEMO_PUNCT).optimize()

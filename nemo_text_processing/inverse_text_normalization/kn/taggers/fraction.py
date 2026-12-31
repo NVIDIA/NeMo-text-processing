@@ -85,8 +85,7 @@ class FractionFst(GraphFst):
         # ಮೂರನೇ ಒಂದು -> ೧/೩, ಮೂರನೇ ಎರಡರಷ್ಟು -> ೨/೩ರಷ್ಟು. Only proper fractions up to tenths. "ಮೂರನೇ ಎರಡು" also needs a
         # word such as ಭಾಗ after it, see ContextFst: "ಐದನೇ ಮೂರು ವಿದ್ಯಾರ್ಥಿಗಳು" are three pupils
         ordinal_suffix = pynutil.delete(load("ordinal_suffixes").project("input"))
-        endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")
-        ending = insert_space + insert_field("morphosyntactic_features", endings)
+        ending = insert_space + insert_field("morphosyntactic_features", cardinal.case_endings)
         nths, self.nths_with_part = [], []
         for i in range(3, 11):
             smaller = pynini.union(*[integer_to_kannada(j) for j in range(1, i)])
