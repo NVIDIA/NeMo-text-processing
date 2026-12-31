@@ -56,3 +56,6 @@
 3,1415926535~três vírgula um quatro um cinco nove dois seis cinco três cinco
 12,27~doze vírgula dois sete
 87,69~oitenta e sete vírgula seis nove
+1.234,5~mil duzentos e trinta e quatro vírgula cinco
+-1.234,5~menos mil duzentos e trinta e quatro vírgula cinco
+12.345.678,9~doze milhões trezentos e quarenta e cinco mil seiscentos e setenta e oito vírgula nove

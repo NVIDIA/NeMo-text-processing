@@ -4,6 +4,7 @@
 200 m~duzentos metros
 1 km~um quilômetro
 5 km~cinco quilômetros
+1.234,5 km~mil duzentos e trinta e quatro vírgula cinco quilômetros
 100 m~cem metros
 1 l~um litro
 2 l~dois litros

@@ -33,6 +33,9 @@ class MoneyFst(GraphFst):
         R$ 12 -> money { currency_maj: "reais" integer_part: "doze" }
         R$ 12,05 -> money { currency_maj: "reais" integer_part: "doze" fractional_part: "cinco"
             currency_min: "centavos" preserve_order: true }
+        R$ 1.234,56 -> money { integer_part: "mil duzentos e trinta e quatro" currency_maj: "reais"
+            fractional_part: "cinquenta e seis" currency_min: "centavos" preserve_order: true }
+        R$ 12,00 -> money { integer_part: "doze" currency_maj: "reais" }
         R$ 0,20 -> money { fractional_part: "vinte" currency_min: "centavos" preserve_order: true }
 
     Args:
@@ -116,7 +119,10 @@ class MoneyFst(GraphFst):
                 graph_integer + insert_space + pynutil.insert(curr_symbol) @ graph_maj_plural,
                 graph_integer_one + insert_space + pynutil.insert(curr_symbol) @ graph_maj_singular,
             )
-            integer_plus_maj = (pynini.closure(NEMO_DIGIT) - "0") @ integer_plus_maj
+            integer_plus_maj = pynini.closure(pynini.union(NEMO_DIGIT, "."), 1) @ integer_plus_maj
+            # zero cents are not read: "R$ 12,00" -> "doze reais"
+            integer_without_minor = integer_plus_maj + pynutil.delete(",00")
+            integer_plus_maj = (NEMO_SIGMA - "0") @ integer_plus_maj
 
             graph_fractional_one = (
                 pynutil.insert('fractional_part: "')
@@ -151,10 +157,8 @@ class MoneyFst(GraphFst):
             decimal_graph_with_minor_curr = pynini.union(
                 pynutil.delete(curr_symbol)
                 + pynini.closure(delete_space, 0, 1)
-                + decimal_graph_with_minor_curr
-                + preserve_order,
-                decimal_graph_with_minor_curr
-                + preserve_order
+                + (decimal_graph_with_minor_curr + preserve_order | integer_without_minor),
+                (decimal_graph_with_minor_curr + preserve_order | integer_without_minor)
                 + pynini.closure(delete_space, 0, 1)
                 + pynutil.delete(curr_symbol),
             )

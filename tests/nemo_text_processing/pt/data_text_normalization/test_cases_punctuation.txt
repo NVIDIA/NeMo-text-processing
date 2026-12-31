@@ -1,7 +1,8 @@
 A versão beta sai às 17:00; a compilação 42 está pronta.~A versão beta sai às dezessete horas; a compilação quarenta e dois está pronta.
 Ela terminou em 1.º, depois em 23.º e por fim em 100.º.~Ela terminou em primeiro, depois em vigésimo terceiro e por fim em centésimo.
-O preço é R$ 4,99 e o outro valor é € 1.234,78.~O preço é quatro reais e noventa e nove centavos e o outro valor é euro um ponto dois três quatro vírgula sete oito.
+O preço é R$ 4,99 e o outro valor é € 1.234,78.~O preço é quatro reais e noventa e nove centavos e o outro valor é mil duzentos e trinta e quatro euros e setenta e oito centavos.
 A reunião começa às 14:00 e termina às 23:59.~A reunião começa às catorze horas e termina às vinte e três horas e cinquenta e nove.
+De R$ 1.999,90 por R$ 1.499,00, à vista.~De mil novecentos e noventa e nove reais e noventa centavos por mil quatrocentos e noventa e nove reais, à vista.
 O resultado foi 95% e depois 3,5%.~O resultado foi noventa e cinco por cento e depois três vírgula cinco por cento.
 301(a)~trezentos e um (a)
 42(b)(1)~quarenta e dois (b)(um)
