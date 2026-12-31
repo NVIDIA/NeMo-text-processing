@@ -52,12 +52,18 @@ class DecimalFst(GraphFst):
         integer = insert_field("integer_part", cardinal.graph_no_exception) + insert_space + delete_required_space
         fraction = insert_field("fractional_part", fractional)
         self.graph_without_quantity = (integer + point + fraction).optimize()
-        # ಬಿಂದು is also a name and a dot, so ".೫" needs another word for the point, or a minus
-        without_integer = pynutil.delete(pynini.difference(points, "ಬಿಂದು")) + delete_required_space + fraction
+        # ಬಿಂದು is also a name and a dot, so ".೫" needs another word for the point, or a minus. ಪಾಯಿಂಟ್ is also a point in
+        # a list or a game, so it needs a unit, a quantity or a second digit as well: "ಪಾಯಿಂಟ್ ಐದು ಕಿಲೋ" -> .೫ kg
+        no_integer = pynutil.delete(pynini.difference(points, "ಬಿಂದು")) + delete_required_space
         self.graph_quantity = (
             delete_required_space + insert_space + insert_field("quantity", convert_space(quantities))
         ).optimize()
         self.graph = (self.graph_without_quantity + pynini.closure(self.graph_quantity, 0, 1)).optimize()
+        with_quantity = no_integer + fraction + self.graph_quantity
+        # for measure and money
+        self.graph_without_integer = (no_integer + fraction | with_quantity).optimize()
+        two_digits = digit + pynini.closure(delete_required_space + digit, 1)
+        without_integer = no_integer + insert_field("fractional_part", two_digits) | with_quantity
 
         # ಏಳು ಬಿಂದು ಐದರಷ್ಟು -> ೭.೫ರಷ್ಟು
         endings = pynini.string_file(get_abs_path("data/numbers/case_endings.tsv")).project("input")

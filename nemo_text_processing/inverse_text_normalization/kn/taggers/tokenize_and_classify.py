@@ -92,7 +92,7 @@ class ClassifyFst(GraphFst):
             measure_graph = measure.fst
             money = MoneyFst(cardinal, decimal)
             money_graph = money.fst
-            context_graph = ContextFst(cardinal, fraction, measure).fst
+            context_graph = ContextFst(cardinal, fraction, measure, time).fst
             telephone = TelephoneFst(cardinal)
             telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst

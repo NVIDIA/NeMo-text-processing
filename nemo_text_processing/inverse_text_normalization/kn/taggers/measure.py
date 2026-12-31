@@ -52,6 +52,7 @@ class MeasureFst(GraphFst):
             wrap("cardinal", insert_field("integer", cardinal.graph_no_exception))
             | wrap("decimal", decimal.graph)
             | wrap("decimal", decimal.graph_quarters)
+            | wrap("decimal", decimal.graph_without_integer)
         ).optimize()
 
         units = insert_field("units", convert_space(load("units").invert()))

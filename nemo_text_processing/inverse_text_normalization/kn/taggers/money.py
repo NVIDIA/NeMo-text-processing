@@ -59,7 +59,8 @@ class MoneyFst(GraphFst):
         graphs = []
         for symbol, unit in major.items():
             currency = insert_field("currency_maj", pynutil.insert(pynini.escape(symbol)))
-            graphs.append((integer | decimal.graph | decimal.graph_quarters) + space + unit + currency)
+            amount = integer | decimal.graph | decimal.graph_quarters | decimal.graph_without_integer
+            graphs.append(amount + space + unit + currency)
             if symbol in minor:
                 fractional = insert_field("fractional_part", hundredths) + delete_required_space + minor[symbol]
                 graphs.append(integer + delete_required_space + unit + space + fractional + insert_space + currency)
