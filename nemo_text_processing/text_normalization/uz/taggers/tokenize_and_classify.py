@@ -95,7 +95,9 @@ class ClassifyFst(GraphFst):
                 + pynutil.insert(" }")
             )
 
-            punct = pynutil.insert("tokens { ") + pynutil.add_weight(punctuation.fst, weight=1.1) + pynutil.insert(" }")
+            punct = (
+                pynutil.insert("tokens { ") + pynutil.add_weight(punctuation.fst, weight=1.1) + pynutil.insert(" }")
+            )
             token = (pynutil.insert("tokens { ") + classify + pynutil.insert(" }")) | pynutil.add_weight(
                 ordinal_with_word, 1.1
             )

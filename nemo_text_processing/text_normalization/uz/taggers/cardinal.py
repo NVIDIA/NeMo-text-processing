@@ -75,14 +75,10 @@ class CardinalFst(GraphFst):
         group = NEMO_DIGIT ** 3
 
         up_to_hundreds = lead @ block_nonzero
-        up_to_thousands = (lead @ scale("ming")) + (group @ (block_nonzero | pynutil.delete("000")))
-        up_to_millions = (lead @ scale("million")) + (group @ scale("ming")) + (group @ (block_nonzero | pynutil.delete("000")))
-        up_to_billions = (
-            (lead @ scale("milliard"))
-            + (group @ scale("million"))
-            + (group @ scale("ming"))
-            + (group @ (block_nonzero | pynutil.delete("000")))
-        )
+        last_group = group @ (block_nonzero | pynutil.delete("000"))
+        up_to_thousands = (lead @ scale("ming")) + last_group
+        up_to_millions = (lead @ scale("million")) + (group @ scale("ming")) + last_group
+        up_to_billions = (lead @ scale("milliard")) + (group @ scale("million")) + (group @ scale("ming")) + last_group
         graph = (up_to_hundreds | up_to_thousands | up_to_millions | up_to_billions) @ squeeze
 
         # "1000" alone is "ming"; every other number keeps "bir ming"
