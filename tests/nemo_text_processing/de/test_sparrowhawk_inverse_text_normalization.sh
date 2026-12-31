@@ -84,5 +84,10 @@ testITNWord() {
   runtest $input
 }
 
+testITNSerial() {
+  input=$PROJECT_DIR/de/data_inverse_text_normalization/test_cases_serial.txt
+  runtest $input
+}
+
 # Load shUnit2
 . $PROJECT_DIR/../shunit2/shunit2

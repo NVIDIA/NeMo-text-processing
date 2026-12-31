@@ -1,0 +1,36 @@
+a vier~A4
+h achthundert~H800
+a drei zwei null~A320
+a dreihundertzwanzig~A320
+b zweiundfünfzig~B52
+b strich zweiundfünfzig~B-52
+a k siebenundvierzig~AK47
+a k strich siebenundvierzig~AK-47
+drei d~3D
+g sieben~G7
+u drei~U3
+s eins~S1
+a eins b zwei~A1B2
+h null acht eins zwei~H0812
+eins zwei drei schrägstrich a b~123/AB
+a zwei tausend~A2000
+das papier ist a vier~das papier ist A4
+der airbus a drei zwei null ist gelandet~der airbus A320 ist gelandet
+die s eins fährt um acht uhr~die S1 fährt um 8 Uhr
+die g sieben staaten~die G7 staaten
+ein drei d film~ein 3D film
+plan b~plan b
+das a und o~das a und o
+vitamin c~vitamin c
+a ein~a ein
+ich habe zwei katzen~ich habe zwei katzen
+eins strich zwei strich drei~1-2-3
+eins strich zwei~eins strich zwei
+einunddreißig schrägstrich einunddreißig schrägstrich hundert~31/31/100
+zwölf slash vierunddreißig~12/34
+b strich zweiundfünfzig strich x strich sieben~B-52-X-7
+m i g strich fünfundzwanzig schrägstrich zwei drei fünf zwei eins zwei strich a s d g~MIG-25/235212-ASDG
+a hundert zwanzig~A120
+a zwo~A2
+eins strich zwei d~1-2D
+einunddreißig schrägstrich hundert~31/100

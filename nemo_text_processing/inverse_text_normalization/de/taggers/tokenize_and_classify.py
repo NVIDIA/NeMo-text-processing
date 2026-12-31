@@ -25,6 +25,7 @@ from nemo_text_processing.inverse_text_normalization.de.taggers.fraction import 
 from nemo_text_processing.inverse_text_normalization.de.taggers.measure import MeasureFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.money import MoneyFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.ordinal import OrdinalFst
+from nemo_text_processing.inverse_text_normalization.de.taggers.serial import SerialFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.telephone import TelephoneFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.de.taggers.whitelist import WhiteListFst
@@ -113,7 +114,7 @@ class ClassifyFst(GraphFst):
                 tn_electronic_tagger=tn_electronic_tagger, tn_electronic_verbalizer=tn_electronic_verbalizer
             ).fst
             telephone_graph = TelephoneFst(cardinal=cardinal).fst
-
+            serial_graph = SerialFst(cardinal=cardinal).fst
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
                 | pynutil.add_weight(whitelist_graph, 1.0)
@@ -126,6 +127,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(money_graph, 1.1)
                 | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(electronic_graph, 1.1)
+                | pynutil.add_weight(serial_graph, 1.12)  # should be higher than the rest of the classes
                 | pynutil.add_weight(word_graph, 100)
             )
 
