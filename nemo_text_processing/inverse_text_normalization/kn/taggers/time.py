@@ -70,8 +70,7 @@ class TimeFst(GraphFst):
 
         quarter_hour = (
             insert_field("hours", cardinal.graph_with_lengthened_ending @ hours)
-            + delete_space
-            + insert_space
+            + insert_space  # but not "ಎರಡೂ ಕಾಲು", both legs
             + insert_field("minutes", load("quarters").invert())
         )
         at_quarter_hour = quarter_hour + dative

@@ -20,6 +20,7 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
+    MINUS,
     GraphFst,
     delete_extra_space,
     delete_space,
@@ -39,6 +40,7 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import
 from nemo_text_processing.inverse_text_normalization.kn.taggers.time import TimeFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.whitelist import WhiteListFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.word import WordFst
+from nemo_text_processing.inverse_text_normalization.kn.utils import get_abs_path
 
 
 class ClassifyFst(GraphFst):
@@ -90,14 +92,19 @@ class ClassifyFst(GraphFst):
             measure_graph = measure.fst
             money = MoneyFst(cardinal, decimal)
             money_graph = money.fst
-            context_graph = ContextFst(cardinal, measure).fst
+            context_graph = ContextFst(cardinal, fraction, measure).fst
             telephone = TelephoneFst(cardinal)
             telephone_graph = telephone.fst
             punct_graph = PunctuationFst().fst
             whitelist_graph = WhiteListFst(input_file=whitelist).fst
             word_graph = WordFst().fst
             # ಒಂದು, ಎರಡು, ಮೂರು kept as words cost as much as a number, so they do not distort the tokens around them
-            exceptions_graph = insert_field("name", cardinal.exceptions)
+            exceptions_graph = insert_field("name", cardinal.weighted_exceptions)
+            # Words that can start a date, time or negative number cost a bit less than those, so that a number after them
+            # is never split: "ಜೂನ್ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ" is ಜೂನ್ ₹೨೦೦೦, not ಜೂನ್ ೨ ₹೧೦೦೦
+            months = pynini.string_file(get_abs_path("data/date/months.tsv")).project("input")
+            day_parts = pynini.string_file(get_abs_path("data/time/day_parts.tsv")).project("input")
+            leading_word_graph = insert_field("name", months | day_parts | MINUS)
 
             classify = (
                 pynutil.add_weight(cardinal_graph, 1.1)
@@ -111,6 +118,7 @@ class ClassifyFst(GraphFst):
                 | pynutil.add_weight(telephone_graph, 1.1)
                 | pynutil.add_weight(context_graph, 1.1)
                 | pynutil.add_weight(exceptions_graph, 1.1)
+                | pynutil.add_weight(leading_word_graph, 1.05)
                 | pynutil.add_weight(word_graph, 100)
                 | pynutil.add_weight(whitelist_graph, 1.01)
             )

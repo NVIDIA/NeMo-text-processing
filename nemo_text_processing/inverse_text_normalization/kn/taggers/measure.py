@@ -16,11 +16,9 @@ import pynini
 from pynini.lib import pynutil
 
 from nemo_text_processing.inverse_text_normalization.kn.graph_utils import (
-    NEMO_KN_DIGIT,
     GraphFst,
     convert_space,
     delete_required_space,
-    delete_space,
     insert_field,
     insert_space,
 )
@@ -50,23 +48,10 @@ class MeasureFst(GraphFst):
         def wrap(name: str, graph: pynini.FstLike) -> pynini.FstLike:
             return pynutil.insert(f"{name} {{ ") + cardinal.optional_minus + graph + pynutil.insert(" }")
 
-        # ಅರ್ಧ and ಕಾಲು are only numbers next to a unit: "ಅರ್ಧ ಕಿಲೋ" -> ೦.೫ kg
-        as_fields = (
-            insert_field("integer_part", NEMO_KN_DIGIT)
-            + pynini.cross(".", " ")
-            + insert_field("fractional_part", pynini.closure(NEMO_KN_DIGIT, 1))
-        )
-        parts = load("parts").invert() @ as_fields
-        lengthened = (
-            insert_field("integer_part", cardinal.graph_with_lengthened_ending)
-            + delete_space
-            + insert_space
-            + insert_field("fractional_part", load("quarters").invert())
-        )
         self.value = (
             wrap("cardinal", insert_field("integer", cardinal.graph_no_exception))
             | wrap("decimal", decimal.graph)
-            | wrap("decimal", lengthened | parts)
+            | wrap("decimal", decimal.graph_quarters)
         ).optimize()
 
         units = insert_field("units", convert_space(load("units").invert()))
@@ -75,7 +60,10 @@ class MeasureFst(GraphFst):
         delete_percent_prefix = pynutil.delete(load("percent_prefix").project("input"))
 
         self.graph = pynini.union(
-            self.value + delete_required_space + insert_space + (units | delete_percent + percent),
+            self.value
+            + delete_required_space
+            + insert_space
+            + (units | pynutil.add_weight(delete_percent, 0.001) + percent),
             delete_percent_prefix + delete_required_space + self.value + insert_space + percent,
         ).optimize()
         self.fst = self.add_tokens(self.graph).optimize()

@@ -33,8 +33,8 @@ class TelephoneFst(GraphFst):
         ಪ್ಲಸ್ ಒಂಬತ್ತು ಒಂದು ಒಂಬತ್ತು ಎಂಟು ... -> telephone { country_code: "+೯೧" number_part: "೯೮..." }
         ಒಟಿಪಿ ನಾಲ್ಕು ಐದು ಆರು ಏಳು -> telephone { extension: "ಒಟಿಪಿ" number_part: "೪೫೬೭" }
 
-    Without a cue only the lengths of an Indian mobile number (10, first digit 6 to 9), a landline (11, first digit 0)
-    and a PIN code (6, first digit not 0) are joined, so that counting aloud is left alone.
+    Without a cue a PIN code (6 digits, the first is not 0) and any longer run of digits is joined, except for counting
+    aloud: ಒಂದು ಎರಡು ಮೂರು ... Joining runs of all lengths keeps an account number from being cut into a PIN code and a rest.
 
     Args:
         cardinal: CardinalFst
@@ -62,13 +62,17 @@ class TelephoneFst(GraphFst):
 
         zero = pynini.accep("೦")
         mobile = pynini.union("೬", "೭", "೮", "೯") + NEMO_KN_DIGIT**9
-        landline = zero + NEMO_KN_DIGIT**10
-        # counting from one to six is not a PIN code
-        pin_code = pynini.difference(pynini.difference(NEMO_KN_DIGIT, zero) + NEMO_KN_DIGIT**5, "೧೨೩೪೫೬")
+        pin_code = pynini.difference(NEMO_KN_DIGIT, zero) + NEMO_KN_DIGIT**5
+        counting = [text[i:j] for text in ("೦೧೨೩೪೫೬೭೮೯", "೯೮೭೬೫೪೩೨೧೦") for i in range(5) for j in range(i + 6, 11)]
+        # the ten digits from 9 to 0 are a valid mobile number
+        counting.remove("೯೮೭೬೫೪೩೨೧೦")
+        digit_run = pynini.difference(pin_code | NEMO_KN_DIGIT ** (7, 19), pynini.union(*counting))
+        # five round numbers in a row are more likely marks or prices than a mobile number
+        round_pairs = (NEMO_KN_DIGIT + pynini.union("೦", "೫")) ** 5
 
         # ೯೮ ೪೫ ... in pairs is common for mobile numbers
-        mobile_number = insert_field("number_part", sequence(pairs, mobile))
-        number = mobile_number | insert_field("number_part", sequence(single, landline | pin_code))
+        mobile_number = insert_field("number_part", sequence(pairs, pynini.difference(mobile, round_pairs)))
+        number = mobile_number | insert_field("number_part", sequence(single, digit_run))
 
         plus = pynini.cross(load("plus").project("input"), "+") + delete_required_space
         country_code = insert_field("country_code", plus + sequence(single, NEMO_KN_DIGIT ** (1, 3)))
@@ -79,7 +83,7 @@ class TelephoneFst(GraphFst):
             cue
             + delete_required_space
             + insert_space
-            + (insert_field("number_part", sequence(single, NEMO_KN_DIGIT ** (3, 16))) | mobile_number | international)
+            + (insert_field("number_part", sequence(single, NEMO_KN_DIGIT ** (3, 19))) | mobile_number | international)
         )
 
         self.fst = self.add_tokens(number | international | with_cue).optimize()
