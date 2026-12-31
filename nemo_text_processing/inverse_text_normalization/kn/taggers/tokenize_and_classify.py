@@ -32,7 +32,7 @@ from nemo_text_processing.inverse_text_normalization.kn.taggers.cardinal import 
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.fraction import FractionFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.measure import MeasureFst
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.money import MoneyFst
-# from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
+from nemo_text_processing.inverse_text_normalization.kn.taggers.ordinal import OrdinalFst
 from nemo_text_processing.inverse_text_normalization.kn.taggers.punctuation import PunctuationFst
 
 # from nemo_text_processing.inverse_text_normalization.kn.taggers.telephone import TelephoneFst
@@ -66,17 +66,17 @@ class ClassifyFst(GraphFst):
         far_file = None
         if cache_dir is not None and cache_dir != "None":
             os.makedirs(cache_dir, exist_ok=True)
-            far_file = os.path.join(cache_dir, f"hi_itn.far")
+            far_file = os.path.join(cache_dir, "kn_itn.far")
         if not overwrite_cache and far_file and os.path.exists(far_file):
             self.fst = pynini.Far(far_file, mode="r")["tokenize_and_classify"]
             logging.info(f"ClassifyFst.fst was restored from {far_file}.")
         else:
-            logging.info(f"Creating ClassifyFst grammars.")
+            logging.info("Creating ClassifyFst grammars.")
             cardinal = CardinalFst()
             cardinal_graph = cardinal.fst
 
-            # ordinal = OrdinalFst(cardinal)
-            # ordinal_graph = ordinal.fst
+            ordinal = OrdinalFst(cardinal)
+            ordinal_graph = ordinal.fst
             # decimal = DecimalFst(cardinal)
             # decimal_graph = decimal.fst
             # fraction = FractionFst(cardinal)
@@ -96,8 +96,8 @@ class ClassifyFst(GraphFst):
             word_graph = WordFst().fst
 
             classify = (
-                pynutil.add_weight(cardinal_graph, 1.1)
-                # | pynutil.add_weight(ordinal_graph, 1.1)
+                pynutil.add_weight(cardinal_graph, 1.3)
+                | pynutil.add_weight(ordinal_graph, 1.0)
                 # | pynutil.add_weight(decimal_graph, 1.1)
                 # | pynutil.add_weight(fraction_graph, 1.1)
                 # | pynutil.add_weight(date_graph, 1.1)
