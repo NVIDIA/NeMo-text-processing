@@ -109,6 +109,7 @@ def parse_args():
             'ja',
             'rw',
             'ko',
+            'uz',
         ],
         type=str,
         default='en',
@@ -344,6 +345,11 @@ if __name__ == '__main__':
             ClassifyFst as TNClassifyFst,
         )
         from nemo_text_processing.text_normalization.rw.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
+    elif args.language == 'uz':
+        from nemo_text_processing.text_normalization.uz.taggers.tokenize_and_classify import (
+            ClassifyFst as TNClassifyFst,
+        )
+        from nemo_text_processing.text_normalization.uz.verbalizers.verbalize import VerbalizeFst as TNVerbalizeFst
     elif args.language == 'ko':
         from nemo_text_processing.inverse_text_normalization.ko.taggers.tokenize_and_classify import (
             ClassifyFst as ITNClassifyFst,
