@@ -91,7 +91,8 @@ class DecimalFst(GraphFst):
         graph_decimal = pynini.string_file(get_abs_path("data/numbers/digit.tsv"))
         graph_decimal |= pynini.string_file(get_abs_path("data/numbers/zero.tsv")) | pynini.cross("o", "0")
 
-        graph_decimal = pynini.closure(graph_decimal + delete_space) + graph_decimal
+        # "oh" can be an interjection, so it only means zero if a digit follows, e.g. one point oh five -> 1.05
+        graph_decimal = pynini.closure((graph_decimal | pynini.cross("oh", "0")) + delete_space) + graph_decimal
         self.graph = graph_decimal
 
         point = pynutil.delete("point")

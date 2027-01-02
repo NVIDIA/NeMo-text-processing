@@ -104,6 +104,8 @@ class TimeFst(GraphFst):
             | pynutil.delete("o") + delete_space + graph_minute_single
             | graph_minute_double
         )
+        # seven oh five a m -> 07:05 a.m. Needs a suffix, "one oh five" alone can also be a room or a road
+        graph_minute_oh = pynutil.delete("oh") + delete_space + graph_minute_single
         final_suffix = pynutil.insert("suffix: \"") + convert_space(suffix_graph) + pynutil.insert("\"")
         final_suffix = delete_space + insert_space + final_suffix
         final_suffix_optional = pynini.closure(final_suffix, 0, 1)
@@ -168,7 +170,7 @@ class TimeFst(GraphFst):
             final_graph_hour
             + delete_extra_space
             + pynutil.insert("minutes: \"")
-            + (pynutil.insert("00") | graph_minute)
+            + (pynutil.insert("00") | graph_minute | graph_minute_oh)
             + pynutil.insert("\"")
             + final_suffix
             + final_time_zone_optional

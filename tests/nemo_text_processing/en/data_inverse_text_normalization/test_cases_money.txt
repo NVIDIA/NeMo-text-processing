@@ -22,6 +22,7 @@ one dollars~one dollars
 twenty dollar~$20
 twenty point five o six dollars~$20.506
 point five o six dollars~$.506
+twenty point oh five dollars~$20.05
 eighteen dollars~$18
 eighteen million nine hundred twenty five thousand dollars~$18925000
 eighteen thousand eight hundred fifty four dollars~$18854
