@@ -97,7 +97,9 @@ class ElectronicFst(GraphFst):
             )
         else:
             protocol_end = pynini.cross(pynini.union("w w w", "www"), "www")
-            protocol_start = pynini.cross("h t t p", "http") | pynini.cross("h t t p s", "https")
+            protocol_start = pynini.cross(pynini.union("h t t p", "http"), "http") | pynini.cross(
+                pynini.union("h t t p s", "https"), "https"
+            )
 
         protocol_start += pynini.cross(" colon slash slash ", "://")
 
@@ -115,16 +117,20 @@ class ElectronicFst(GraphFst):
             )
         )
 
+        host = server | pynutil.add_weight(pynini.closure(NEMO_ALPHA, 1), weight=0.0001)
+        host_with_ending = (host + pynini.closure(ending, 1)).optimize()
         protocol_default = (
-            (
-                (pynini.closure(delete_extra_space + accepted_username, 1) | server)
-                | pynutil.add_weight(pynini.closure(NEMO_ALPHA, 1), weight=0.0001)
-            )
-            + pynini.closure(ending, 1)
+            host_with_ending | (pynini.closure(delete_extra_space + accepted_username, 1) + pynini.closure(ending, 1))
         ).optimize()
         protocol = (
-            pynini.closure(protocol_start, 0, 1) + protocol_end + delete_extra_space + process_dot + protocol_default
+            pynini.closure(protocol_start, 0, 1)
+            + protocol_end
+            + delete_extra_space
+            + process_dot
+            + (protocol_default | (delete_extra_space + host_with_ending))
         ).optimize()
+        # "www" is optional after the protocol, e.g. h t t p s colon slash slash nvidia dot com -> https://nvidia.com
+        protocol |= protocol_start + host_with_ending
 
         if input_case == INPUT_CASED:
             protocol |= (
