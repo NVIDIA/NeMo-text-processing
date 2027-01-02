@@ -19,9 +19,11 @@ from nemo_text_processing.text_normalization.pt.graph_utils import (
     NEMO_NOT_QUOTE,
     NEMO_WHITE_SPACE,
     GraphFst,
+    convert_space,
     delete_preserve_order,
     delete_space,
 )
+from nemo_text_processing.text_normalization.pt.utils import get_abs_path
 
 
 class MeasureFst(GraphFst):
@@ -29,6 +31,7 @@ class MeasureFst(GraphFst):
     Finite state transducer for verbalizing measure (pt-BR), e.g.
         measure { cardinal { integer: "duzentos" } units: "gramas" } -> duzentos gramas
         measure { cardinal { integer: "um" } units: "hora" } -> uma hora
+        measure { cardinal { integer: "dois" } units: "toneladas" } -> duas toneladas
 
     Args:
         decimal: DecimalFst verbalizer
@@ -41,14 +44,14 @@ class MeasureFst(GraphFst):
     def __init__(self, decimal: GraphFst, cardinal: GraphFst, fraction: GraphFst, deterministic: bool = True):
         super().__init__(name="measure", kind="verbalize", deterministic=deterministic)
 
-        hours_unit = (
+        feminine_names = pynini.string_file(get_abs_path("data/measure/measurements_fem.tsv"))
+        # The tagger joins the words of a unit with non-breaking spaces.
+        feminine_names = pynini.project(convert_space(feminine_names), "output").optimize()
+
+        feminine_unit = pynutil.delete('units: "') + feminine_names + pynutil.delete('"')
+        masculine_unit = (
             pynutil.delete('units: "')
-            + pynini.union(pynini.accep("hora"), pynini.accep("horas"))
-            + pynutil.delete('"')
-        )
-        non_hours_unit = (
-            pynutil.delete('units: "')
-            + pynini.difference(pynini.closure(NEMO_NOT_QUOTE, 1), pynini.union("hora", "horas"))
+            + pynini.difference(pynini.closure(NEMO_NOT_QUOTE, 1), feminine_names)
             + pynutil.delete('"')
         )
 
@@ -59,7 +62,7 @@ class MeasureFst(GraphFst):
             + delete_space
             + pynutil.delete("}")
             + NEMO_WHITE_SPACE
-            + hours_unit
+            + feminine_unit
         )
         graph_cardinal |= (
             pynutil.delete("cardinal {")
@@ -68,7 +71,7 @@ class MeasureFst(GraphFst):
             + delete_space
             + pynutil.delete("}")
             + NEMO_WHITE_SPACE
-            + non_hours_unit
+            + masculine_unit
         )
 
         graph_decimal = (
@@ -78,7 +81,7 @@ class MeasureFst(GraphFst):
             + delete_space
             + pynutil.delete("}")
             + NEMO_WHITE_SPACE
-            + (hours_unit | non_hours_unit)
+            + (feminine_unit | masculine_unit)
         )
 
         graph_fraction = (
@@ -88,7 +91,7 @@ class MeasureFst(GraphFst):
             + delete_space
             + pynutil.delete("}")
             + NEMO_WHITE_SPACE
-            + (hours_unit | non_hours_unit)
+            + (feminine_unit | masculine_unit)
         )
 
         graph = graph_cardinal | graph_decimal | graph_fraction
