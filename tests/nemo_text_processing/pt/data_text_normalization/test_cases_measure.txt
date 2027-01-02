@@ -16,3 +16,21 @@
 2 h~duas horas
 30 min~trinta minutos
 45 s~quarenta e cinco segundos
+1 t~uma tonelada
+2 t~duas toneladas
+21 t~vinte e uma toneladas
+-2 t~menos duas toneladas
+200 t~duzentas toneladas
+200.000 t~duzentas mil toneladas
+2.345.678 t~dois milhões trezentas e quarenta e cinco mil seiscentas e setenta e oito toneladas
+2.200.200 h~dois milhões duzentas mil e duzentas horas
+2.002.200.200 t~dois bilhões dois milhões duzentas mil e duzentas toneladas
+1 mph~uma milha por hora
+200 mph~duzentas milhas por hora
+1 rpm~uma rotação por minuto
+2 rpm~duas rotações por minuto
+2 cal~duas calorias
+1 kcal~uma quilocaloria
+200 kcal~duzentas quilocalorias
+2 kWh~dois quilowatts hora
+2.345.678 kg~dois milhões trezentos e quarenta e cinco mil seiscentos e setenta e oito quilos

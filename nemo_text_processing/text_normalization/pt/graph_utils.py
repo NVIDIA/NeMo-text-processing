@@ -151,6 +151,8 @@ def shift_cardinal_gender_pt(fst: "pynini.FstLike") -> "pynini.FstLike":
     """
     Apply Portuguese masculine-to-feminine conversion for cardinal strings, e.g.
         "um" -> "uma", "dois" -> "duas", "duzentos" -> "duzentas".
+    "milhão", "bilhão" and "trilhão" are masculine nouns, so the number in front of them does not change:
+        "dois milhões duzentos mil" -> "dois milhões duzentas mil".
 
     Args:
         fst: FST producing masculine cardinal verbalization.
@@ -176,7 +178,10 @@ def shift_cardinal_gender_pt(fst: "pynini.FstLike") -> "pynini.FstLike":
         pynini.union(NEMO_SPACE, pynini.accep("[EOS]"), pynini.accep('"')),
         NEMO_SIGMA,
     )
-    return fst @ fem_ones @ fem_twos @ fem_hundreds
+    scale = pynini.union("ilhão", "ilhões")
+    up_to_last_scale = pynini.closure(NEMO_SIGMA + scale, 0, 1)
+    after_last_scale = pynini.difference(NEMO_SIGMA, NEMO_SIGMA + scale + NEMO_SIGMA)
+    return fst @ (up_to_last_scale + (after_last_scale @ fem_ones @ fem_twos @ fem_hundreds))
 
 
 def convert_space(fst) -> "pynini.FstLike":
