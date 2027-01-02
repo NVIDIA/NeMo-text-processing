@@ -20,6 +20,9 @@ eleven forty five a m~11:45 a.m.
 eleven forty p m~11:40 p.m.
 eleven forty six a m~11:46 a.m.
 eleven o six p m~11:06 p.m.
+eleven oh six p m~11:06 p.m.
+twelve oh five a m~12:05 a.m.
+set an alarm for seven oh five am tomorrow~set an alarm for 07:05 a.m. tomorrow
 eleven thirteen a m~11:13 a.m.
 half past twelve~12:30
 quarter past one~01:15

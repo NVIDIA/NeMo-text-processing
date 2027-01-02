@@ -48,6 +48,10 @@ eighteen point o five~18.05
 eighteen point one two~18.12
 eighteen point o one~18.01
 eighteen point o o o~18.000
+eighteen point oh five~18.05
+eighteen point oh oh one~18.001
+one point oh five million~1.05 million
+at one point oh my~at one point oh my
 eighteen point six~18.6
 eighteen point three o o~18.300
 eighteen point three six~18.36
